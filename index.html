@@ -347,6 +347,107 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   html,body{overflow:auto}
   #app{min-width:1500px;min-height:900px;height:auto}
 }
+/* =====================================================================
+   PHONES & TABLETS (up to 1100 px wide): one scrolling page, panels stacked
+   with the most useful first. Tablets get two columns, phones one.
+   ===================================================================== */
+#mnav{display:none}
+.touchonly{display:none}
+@media (max-width:1100px){
+  html{font-size:15px}
+  html,body{height:auto;overflow:visible}
+  #app{display:flex;flex-direction:column;height:auto;min-width:0;min-height:0;padding:.6rem .6rem 0;gap:.6rem;overflow-x:clip}
+  .panel{-webkit-backdrop-filter:none;backdrop-filter:none;scroll-margin-top:3.4rem}
+
+  /* header: logo + score, then the traffic-light banner, then buttons */
+  #top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand stats" "banner banner" "btns btns";gap:.55rem .8rem}
+  #top>*,#grid>*>*,.tele>*,.speed>*,.score>*,.sp-stats>*{min-width:0}
+  .brand{grid-area:brand;gap:.6rem;min-width:0}
+  .brand svg{width:2.6rem;height:2.6rem}
+  h1{font-size:1.3rem;letter-spacing:.18em}
+  .brand .sub{font-size:.52rem;letter-spacing:.16em;margin-top:.25rem}
+  .brand .sub b{display:none}
+  .hstats{grid-area:stats}
+  .hstats div:nth-child(-n+2){display:none}
+  #banner{grid-area:banner;height:auto;min-height:3.2rem;padding:.55rem 1rem;flex-wrap:wrap;gap:.25rem .7rem}
+  #banner b{font-size:1.05rem;letter-spacing:.16em}
+  #banner small,#banner small.list{flex-basis:100%;white-space:normal;max-height:none;font-size:.8rem}
+  .hbtns{grid-area:btns;justify-content:flex-start;flex-wrap:wrap;gap:.4rem}
+  .hbtns .btn{flex:1 1 auto;text-align:center}
+
+  /* jump bar: sticks to the top while scrolling */
+  #mnav{display:flex;gap:.35rem;position:sticky;top:0;z-index:30;overflow-x:auto;scrollbar-width:none;
+    margin:0 -.6rem;padding:.45rem .6rem;background:rgba(2,8,14,.94);border-bottom:1px solid var(--ln)}
+  #mnav::-webkit-scrollbar{display:none}
+  #mnav a{flex:none;font:700 .72rem var(--mono);letter-spacing:.1em;color:var(--cy);border:1px solid var(--ln);padding:.42rem .7rem;background:rgba(60,242,255,.06)}
+
+  /* the grid: columns dissolve, panels re-ordered, most important first */
+  #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;min-height:0}
+  .colA,.colB,.colD{display:contents}
+  #p-score{order:1}#p-exp{order:2}#p-speed{order:3}#p-tools{order:4}#p-prot{order:5}
+  #p-id{order:6}#p-tele{order:7}#p-lib{order:8}#p-mach{order:9}#p-log{order:10}
+  #p-speed,#p-prot,#p-tele,#p-lib,#p-tools{grid-column:1 / -1}
+  .pb,.tools,.sc-right{overflow:visible}
+  #p-log .pb{max-height:22rem;overflow:auto}
+  .ph{flex-wrap:wrap;row-gap:.25rem}
+  .ph .acts{order:3}
+  .ph .sub{order:4;flex-basis:100%;white-space:normal}
+  .ph .gl{display:none}
+
+  /* vital signs */
+  .tele{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+  .chartbox{grid-column:1 / -1;height:14rem}
+  .radarside{grid-column:1 / -1;width:auto;display:grid;grid-template-columns:13rem minmax(0,1fr);align-items:center}
+  .speed{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .radarbox{flex:none;height:13rem}
+  .counters{grid-template-columns:repeat(4,1fr)}
+  .shields{flex-direction:column;align-items:stretch}
+
+  /* warp core */
+  .gwrap{height:auto}
+  .gauge{height:auto;width:100%;max-width:16rem}
+  .sp-stats{grid-template-columns:auto minmax(0,1fr)}
+  .sp-stats>div:last-child{grid-column:1 / -1}
+
+  /* score */
+  .score{grid-template-columns:minmax(0,1fr)}
+  .score svg{height:auto;aspect-ratio:320/300;max-height:19rem}
+
+  /* overlays */
+  .ovbox{width:94vw;max-height:88vh}
+  .ovbox .pb{padding:1rem 1.1rem}
+  .bootbox{width:88vw}
+  .bootbox h3{font-size:1.7rem;letter-spacing:.3em}
+  #bootlines{font-size:.78rem}
+  .tk-right{display:none}
+  #ticker{grid-template-columns:auto 1fr}
+}
+/* phones: one column */
+@media (max-width:700px){
+  html{font-size:14.5px}
+  #grid{grid-template-columns:minmax(0,1fr)}
+  .radarside{grid-template-columns:minmax(0,1fr)}
+  .radarbox{height:12rem}
+  .counters{grid-template-columns:repeat(3,1fr)}
+  .g-read b{font-size:1.8rem}
+  .g-read span{font-size:.62rem}
+  .sp-top .plan:first-of-type{margin-left:0!important}
+  .libgrid,.keys{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tab{min-width:calc(50% - .3rem)}
+  #btnFull{display:none}
+}
+/* touch screens: no keyboard, so hide key hints and make targets bigger */
+@media (hover:none) and (pointer:coarse){
+  kbd{display:none}
+  .keys kbd{display:inline-block}
+  .touchonly{display:block}
+  .btn.small{padding:.5rem .7rem}
+  .hex{width:2rem;height:2.1rem}
+  .lc{padding:.4rem .6rem}
+  select.sel{padding:.45rem .4rem}
+  .pt1{padding:.15rem 0}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -386,6 +487,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       <button class="btn" id="btnHelp">?<kbd>?</kbd></button>
     </nav>
   </header>
+
+  <nav id="mnav" aria-label="Jump to a section">
+    <a href="#p-score">Score</a><a href="#p-exp">Exposure</a><a href="#p-speed">Speed</a><a href="#p-tools">Scanners</a><a href="#p-prot">Checklist</a><a href="#p-id">Identity</a><a href="#p-tele">Ping</a><a href="#p-lib">Library</a><a href="#p-mach">Device</a>
+  </nav>
 
   <!-- ================= MAIN GRID ================= -->
   <main id="grid">
@@ -542,7 +647,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
     <div class="gl glyph" data-n="40"></div>
     <div id="bootlines"></div>
     <div class="bootbar"><i id="bootbar"></i></div>
-    <small>PRESS ANY KEY TO SKIP</small>
+    <small>PRESS ANY KEY OR TAP TO SKIP</small>
   </div>
 </div>
 
@@ -551,6 +656,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub">Press Esc or ? to close</span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
+      <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <div class="keys">
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd>S</kbd><span>Engage the warp (speed + bufferbloat) test</span></div>
@@ -620,6 +726,7 @@ const store = {
 };
 /* Traffic light: ok = green, warn = yellow, bad = red bold, crit = red bold blinking.
    Every level also gets a symbol, so the meaning never depends on colour alone. */
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
 const LV_RANK = { warn: 1, bad: 2, crit: 3 };
 const lv = (level, html) => `<span class="${level}">${LV[level] ? LV[level] + ' ' : ''}${html}</span>`;
@@ -717,7 +824,8 @@ const Bg = {
   c: null, ctx: null, grid: null, w: 0, h: 0, dpr: 1, pulses: [], motes: [], last: 0,
   init() {
     this.c = $('#bgc'); this.ctx = this.c.getContext('2d');
-    this.resize(); addEventListener('resize', () => this.resize());
+    this.resize();
+    let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== this.w || Math.abs(innerHeight - this.h) > 160) this.resize(); }, 200); });
     for (let i = 0; i < 70; i++) this.motes.push(this.mote(true));
   },
   resize() {
@@ -1257,7 +1365,7 @@ const Speed = {
     Gauge.make($('#gDown'), 'DOWNLOAD', ['#3cf2ff', '#b48cff']); Gauge.make($('#gUp'), 'UPLOAD', ['#b48cff', '#ff7ad9']);
     const plan = store.get('plan', ''); $('#plan').value = plan || '';
     $('#plan').addEventListener('input', e => { store.set('plan', +e.target.value || ''); this.renderSummary(); });
-    $('#autoSpeed').checked = store.get('autoSpeed', true);
+    $('#autoSpeed').checked = store.get('autoSpeed', !TOUCH);
     $('#autoSpeed').addEventListener('change', e => { store.set('autoSpeed', e.target.checked); if (!e.target.checked) this.autoCancel = true; Log.add(`Daily automatic speed test ${e.target.checked ? 'ON' : 'OFF'}.`, 'info'); });
     const last = this.history[this.history.length - 1];
     const top = Math.max(+plan || 0, last?.down || 0, last?.up || 0);
@@ -1275,7 +1383,7 @@ const Speed = {
   counting: false, autoCancel: false,
   async autoMaybe() {
     const last = this.history[this.history.length - 1], c = navigator.connection;
-    if (!store.get('autoSpeed', true) || this.running) return;
+    if (!store.get('autoSpeed', !TOUCH) || this.running) return;
     if (last && Date.now() - last.t < 20 * 3600e3) return;
     if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. Press <b>S</b> to run it anyway.', 'info'); return; }
     this.counting = true; this.autoCancel = false;
@@ -1287,7 +1395,7 @@ const Speed = {
     } finally { this.counting = false; }
     if (this.autoCancel || this.running) { this.phase('STANDING BY'); return; }
     Log.add('Running the daily automatic speed test (about 1–2 GB on fast lines). Untick <b>auto daily</b> in Warp Core to stop this.', 'info');
-    this.run();
+    this.run(true);
   },
   makeBlob() {
     if (this.upBlob) return this.upBlob;
@@ -1333,8 +1441,12 @@ const Speed = {
     Gauge.set(el, mbps);
     return { mbps, loaded, bytes };
   },
-  async run() {
+  async run(auto = false) {
     if (this.running) return;
+    if (TOUCH && !auto && !this.phoneOk) {
+      if (!confirm('The speed test downloads and uploads as fast as your connection allows: up to 1–2 GB on a fast line.\n\nOn a phone, use Wi-Fi, not cellular data.\n\nRun it now?')) return;
+      this.phoneOk = true;
+    }
     this.running = true; Monitor.held = true; $('#btnSpeed').disabled = true; $('#btnSpeedTop').disabled = true;
     flash('#p-speed'); Sound.chirp();
     Log.add('Warp test engaged → Cloudflare edge. Live monitor holds during the test.', 'info');
@@ -2010,7 +2122,7 @@ function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flas
 // Jump to where a problem was found: a panel (#p-…) or a checklist item (pi:id).
 function jumpTo(go) {
   if (go.startsWith("pi:")) return Protocols.focus(go.slice(3));
-  const p = $(go); if (!p) return; p.scrollIntoView({ block: "nearest", behavior: "smooth" }); flash(go);
+  const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia("(max-width:1100px)").matches ? "start" : "nearest", behavior: "smooth" }); flash(go);
 }
 function clockTick() {
   $('#clock').textContent = hhmmss();
@@ -2098,7 +2210,8 @@ const Ticker = {
     this.tips = [...TIPS].sort(() => Math.random() - .5);
     this.mq = matchMedia('(prefers-reduced-motion: reduce)');
     this.mq.addEventListener?.('change', () => this.render());
-    addEventListener('resize', () => { clearTimeout(this.rt); this.rt = setTimeout(() => this.render(), 300); });
+    this.w = innerWidth;
+    addEventListener('resize', () => { clearTimeout(this.rt); this.rt = setTimeout(() => { if (innerWidth !== this.w) { this.w = innerWidth; this.render(); } }, 300); });
     this.render();
   },
   render() {
