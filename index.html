@@ -508,7 +508,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
     <!-- ---------- RIGHT COLUMN ---------- -->
     <section class="colD">
       <article class="panel" id="p-prot">
-        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">A to-do list, not a scan · ticks saved in this browser</span><span class="acts"><kbd>[</kbd><kbd>]</kbd></span></div>
+        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">A to-do list, not a scan · ticks saved in this browser</span><span class="acts"><button class="btn small" id="btnBackupSave" title="Save your ticks and settings to a backup file">⇩ Save</button><button class="btn small" id="btnBackupLoad" title="Load ticks and settings from a backup file">⇧ Load</button><input type="file" id="inBackup" accept=".json,application/json" hidden><kbd>[</kbd><kbd>]</kbd></span></div>
         <div class="tabs" id="ptabs"></div>
         <div class="pb" id="pbody"></div>
       </article>
@@ -553,6 +553,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
         <div><kbd>R</kbd><span>Rescan identity, exposure and leaks</span></div>
         <div><kbd>X</kbd><span>Print / save a report (choose “Save as PDF”)</span></div>
         <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / next Defense Protocol tab</span></div>
+        <div><kbd>⇩ Save</kbd> <kbd>⇧ Load</kbd><span>Back up your ticks &amp; settings to a file / restore them in any browser</span></div>
         <div><kbd>L</kbd><span>Next Intel Library category</span></div>
         <div><kbd>T</kbd><span>Type a website to scan for threats</span></div>
         <div><kbd>B</kbd><span>Type a password to check for leaks</span></div>
@@ -2062,6 +2063,45 @@ async function main() {
   Score.update(); Banner.update();
   await sleep(6000); Speed.autoMaybe();
 }
+/* Backup file: browsers keep saved data per web address (and per browser), so ticks don't
+   follow you to another address, browser or computer. Save writes every Lock It Down setting
+   (checklist ticks, router, speed plan and history, outages, ...) to a file; Load puts it back. */
+const Backup = {
+  PREFIX: 'lockitdown.',
+  save() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(this.PREFIX)) data[k.slice(this.PREFIX.length)] = localStorage.getItem(k);
+    }
+    const json = JSON.stringify({ app: 'Lock It Down', version: 1, saved: new Date().toISOString(), data }, null, 1);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = `lock-it-down-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const ticks = Object.keys(Protocols.done).length;
+    Log.add(`Backup saved: ${ticks} ticked item${ticks === 1 ? '' : 's'} plus your settings. Use <b>⇧ Load</b> to put them back in any browser.`, 'info');
+  },
+  async load(file) {
+    try {
+      const j = JSON.parse(await file.text());
+      if (!j || j.app !== 'Lock It Down' || typeof j.data !== 'object') throw new Error('This is not a Lock It Down backup file.');
+      const n = Object.keys(JSON.parse(j.data.protocols || '{}')).length;
+      if (!confirm(`Load this backup from ${new Date(j.saved).toLocaleString()}?\n\n${n} ticked item${n === 1 ? '' : 's'} plus settings will replace what this browser has now.`)) return;
+      for (const [k, v] of Object.entries(j.data)) {
+        if (typeof v === 'string') { JSON.parse(v); localStorage.setItem(this.PREFIX + k, v); }
+      }
+      location.reload();
+    } catch (e) {
+      alert('Could not load that backup:\n' + e.message);
+    }
+  }
+};
+$('#btnBackupSave').addEventListener('click', () => Backup.save());
+$('#btnBackupLoad').addEventListener('click', () => $('#inBackup').click());
+$('#inBackup').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) Backup.load(f); });
+
 main();
 })();
 </script>
