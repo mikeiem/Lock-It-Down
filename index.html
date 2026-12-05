@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOCK IT DOWN · Xeno-Sentinel Home Defense Array</title>
 <meta name="description" content="A browser-only home network and security observatory: live link telemetry, speed and bufferbloat test, exposure scan, leak checks, PC info and a Lock It Down defense checklist.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 61 57H3Z' fill='%2302060b' stroke='%233cf2ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='40' r='7' fill='%2362ffa8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 61 57H3Z' fill='%2302060b' stroke='%233cf2ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='40' r='7' fill='%234dff8f'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#02060b; --p1:rgba(8,28,40,.80); --p2:rgba(2,9,16,.90);
   --ln:rgba(60,242,255,.32); --ln2:rgba(60,242,255,.12);
-  --cy:#3cf2ff; --gr:#62ffa8; --mg:#ff3cac; --am:#ffc53d; --rd:#ff4d5e; --vi:#b48cff;
+  --cy:#3cf2ff; --gr:#4dff8f; --mg:#ff3cac; --am:#ffe03d; --rd:#ff4d5e; --vi:#b48cff;
   --tx:#d9f7ff; --mu:#7ea3b5; --dim:#45677a;
   --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
@@ -45,12 +45,26 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 #banner{height:3.7rem;display:flex;align-items:center;gap:1rem;padding:0 1.6rem;border:1px solid;min-width:0;
   clip-path:polygon(1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%,0 1rem)}
 #banner b{font:800 1.45rem var(--sans);letter-spacing:.24em;white-space:nowrap}
-#banner small{font:500 .85rem var(--mono);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#banner.ok{color:var(--gr);border-color:rgba(98,255,168,.55);background:linear-gradient(90deg,rgba(98,255,168,.17),rgba(98,255,168,.03))}
-#banner.warn{color:var(--am);border-color:rgba(255,197,61,.6);background:linear-gradient(90deg,rgba(255,197,61,.18),rgba(255,197,61,.03))}
-#banner.bad{color:var(--rd);border-color:rgba(255,77,94,.7);background:linear-gradient(90deg,rgba(255,77,94,.25),rgba(255,77,94,.05));animation:alarm 1.2s infinite}
+#banner small{font:500 .85rem var(--mono);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* with problems listed, the line wraps to two rows so every item stays visible */
+#banner small.list{white-space:normal;display:flex;flex-wrap:wrap;align-content:center;gap:.15rem 0;max-height:3.3rem;font-size:.78rem;line-height:1.25}
+#banner small.list .cnt{opacity:.75;margin-right:.7rem;font-weight:700;white-space:nowrap}
+#banner.ok{color:var(--gr);border-color:rgba(77,255,143,.55);background:linear-gradient(90deg,rgba(77,255,143,.17),rgba(77,255,143,.03))}
+#banner.warn{color:var(--am);border-color:rgba(255,224,61,.6);background:linear-gradient(90deg,rgba(255,224,61,.18),rgba(255,224,61,.03))}
+#banner.bad{color:var(--rd);border-color:rgba(255,77,94,.75);border-width:2px;background:linear-gradient(90deg,rgba(255,77,94,.24),rgba(255,77,94,.05))}
+#banner.crit{color:var(--rd);border-color:var(--rd);border-width:3px;background:linear-gradient(90deg,rgba(255,77,94,.3),rgba(255,77,94,.06));animation:alarm 1.1s ease-in-out infinite}
+#banner.crit b{text-shadow:0 0 .8rem rgba(255,77,94,.9)}
 #banner.cal{color:var(--cy);border-color:var(--ln);background:linear-gradient(90deg,rgba(60,242,255,.12),transparent)}
-@keyframes alarm{50%{background:linear-gradient(90deg,rgba(255,77,94,.42),rgba(255,77,94,.08))}}
+@keyframes alarm{50%{background:linear-gradient(90deg,rgba(255,77,94,.5),rgba(255,77,94,.12))}}
+/* the list of problems in the banner: each one jumps to its panel */
+#bannerSub .iss{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer;margin-right:.6rem;padding:.02rem .35rem;border:1px solid transparent;white-space:nowrap}
+#bannerSub .iss.crit{animation:none;text-shadow:none;opacity:1}
+#bannerSub .iss:hover,#bannerSub .iss:focus-visible{border-color:currentColor;outline:none}
+#bannerSub .iss.ok{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:.2rem 0 .8rem;padding:.6rem .8rem;border:1px solid var(--ln2);background:rgba(60,242,255,.03)}
+.legend div{display:flex;flex-direction:column;gap:.1rem;font-size:.78rem}
+.legend div span:first-child{font:800 .8rem var(--mono);letter-spacing:.1em}
+.legend div span+span{color:var(--mu)}
 .orb{flex:none;width:1rem;height:1rem;border-radius:50%;background:currentColor;box-shadow:0 0 1rem currentColor,0 0 2rem currentColor;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
 .hstats{display:flex;gap:1.5rem}
@@ -68,7 +82,7 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 .btn.hot:hover{filter:brightness(1.15);color:#000}
 .btn.big{font-size:.95rem;padding:.8rem 1.3rem}
 .btn.small{font-size:.66rem;padding:.3rem .55rem}
-.btn.on{background:rgba(98,255,168,.2);color:var(--gr);border-color:rgba(98,255,168,.6)}
+.btn.on{background:rgba(77,255,143,.2);color:var(--gr);border-color:rgba(77,255,143,.6)}
 .btn:disabled{opacity:.45;cursor:default}
 kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
 
@@ -103,7 +117,21 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .subh{margin:.85rem 0 .45rem;font:700 .68rem var(--mono);letter-spacing:.24em;color:var(--cy);display:flex;align-items:center;gap:.6rem}
 .subh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
 .note{font-size:.76rem;color:var(--mu);line-height:1.45}
-.ok{color:var(--gr)!important}.warn{color:var(--am)!important}.bad{color:var(--rd)!important}.info{color:var(--cy)!important}.mu{color:var(--mu)!important}
+/* ---------- the four-level traffic light (used everywhere) ----------
+   ok   = green: good, nothing to do
+   warn = yellow: worth a look
+   bad  = red, bold: fix this
+   crit = red, bold, slow blink: act now (kept rare so it stands out)
+   info / mu = cyan / grey: information only, never a judgment */
+.ok{color:var(--gr)!important}.warn{color:var(--am)!important}.info{color:var(--cy)!important}.mu{color:var(--mu)!important}
+.bad{color:var(--rd)!important;font-weight:700}
+.crit{color:var(--rd)!important;font-weight:800;text-shadow:0 0 .6rem rgba(255,77,94,.75);animation:critblink 1.1s ease-in-out infinite}
+@keyframes critblink{50%{opacity:.35;text-shadow:none}}
+.lv{white-space:nowrap}
+@media (prefers-reduced-motion: reduce){
+  .crit,#banner.crit,#banner .orb,.orb{animation:none!important}
+  .crit{outline:2px solid var(--rd);outline-offset:2px}
+}
 
 .kv{display:grid;grid-template-columns:auto 1fr;gap:.26rem .9rem;font-size:.86rem;align-items:baseline}
 .kv dt{color:var(--mu);font:600 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
@@ -124,7 +152,7 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
 .chip{font:600 .74rem var(--mono);padding:.22rem .5rem;border:1px solid var(--ln);background:rgba(60,242,255,.06);color:var(--tx)}
 .chip.bad{border-color:rgba(255,77,94,.7);background:rgba(255,77,94,.12)}
-.chip.warn{border-color:rgba(255,197,61,.6);background:rgba(255,197,61,.1)}
+.chip.warn{border-color:rgba(255,224,61,.6);background:rgba(255,224,61,.1)}
 .shields{margin-top:.6rem;display:flex;gap:1rem;align-items:flex-start}
 .steps{font-size:.76rem;color:var(--mu);line-height:1.5;padding-left:1.1rem}
 .steps b{color:var(--tx)}
@@ -176,11 +204,12 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .grade b{font:900 2.7rem/1 var(--sans);text-shadow:0 0 1rem currentColor}
 .grade label{font:700 .55rem var(--mono);letter-spacing:.2em;color:var(--mu);text-align:center}
 .plan{display:flex;align-items:center;gap:.4rem;font-size:.76rem;color:var(--mu)}
+.plan.auto{gap:.3rem;cursor:pointer;white-space:nowrap}.plan.auto input{width:auto;accent-color:var(--cy)}
 .plan input{width:5.5rem;font:600 .8rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
 .hist{display:flex;align-items:flex-end;gap:3px;height:3.2rem;border-bottom:1px solid var(--ln2)}
 .hist div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%;min-width:0}
 .hist i{flex:1;background:var(--cy);box-shadow:0 0 .4rem var(--cy);min-height:2px}
-.hist i+i{background:var(--gr);box-shadow:0 0 .4rem var(--gr)}
+.hist i+i{background:var(--vi);box-shadow:0 0 .4rem var(--vi)}
 
 /* ---------- score ---------- */
 .score{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:.6rem;padding:.5rem .9rem .7rem 1rem}
@@ -189,8 +218,8 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .bigpct{font:900 3.6rem/1 var(--sans);background:linear-gradient(180deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .6rem rgba(60,242,255,.6))}
 .rank{font:800 .95rem var(--sans);letter-spacing:.24em}
 .wins{list-style:none;display:flex;flex-direction:column;gap:.35rem}
-.wins li{font-size:.78rem;border-left:2px solid var(--am);padding:.25rem .5rem;background:rgba(255,197,61,.06);cursor:pointer}
-.wins li:hover{background:rgba(255,197,61,.15)}
+.wins li{font-size:.78rem;border-left:2px solid var(--cy);padding:.25rem .5rem;background:rgba(60,242,255,.06);cursor:pointer}
+.wins li:hover{background:rgba(60,242,255,.15)}
 .wins li small{display:block;color:var(--mu);font:600 .6rem var(--mono);letter-spacing:.16em}
 .ax-lbl{fill:var(--tx);font:700 9px var(--sans);letter-spacing:.12em;text-anchor:middle}
 .ax-val{fill:var(--cy);font:700 9px var(--mono);text-anchor:middle}
@@ -200,7 +229,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 #log .lg{display:grid;grid-template-columns:5.4rem 1fr;gap:.5rem;padding:.16rem 0;border-bottom:1px dashed rgba(60,242,255,.07);animation:lgin .4s}
 @keyframes lgin{from{opacity:0;transform:translateX(-.5rem)}}
 #log time{color:var(--dim)}
-#log .ok span{color:var(--gr)}#log .warn span{color:var(--am)}#log .bad span{color:var(--rd)}#log .info span{color:var(--tx)}
+#log .ok span{color:var(--gr)}#log .warn span{color:var(--am)}#log .bad span{color:var(--rd);font-weight:700}#log .crit span{color:var(--rd);font-weight:800}#log .info span{color:var(--tx)}
 
 /* ---------- tools (threat + breach) ---------- */
 .tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;gap:.2rem;overflow:auto;padding:.55rem .95rem .75rem 1.05rem}
@@ -222,14 +251,14 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .consoles .rbrand{display:inline-flex;align-items:center;gap:.4rem;color:var(--cy);font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-right:.4rem}
 .consoles .rlbl{margin:0 .15rem 0 .35rem}
 .consoles .rlbl b{color:var(--tx);font-weight:600}
-.rnote{font-size:.72rem;color:var(--mu);margin:-.2rem 0 .55rem;padding:.3rem .6rem;border-left:2px solid var(--am);background:rgba(255,197,61,.05)}
+.rnote{font-size:.72rem;color:var(--mu);margin:-.2rem 0 .55rem;padding:.3rem .6rem;border-left:2px solid var(--cy);background:rgba(60,242,255,.05)}
 .plist{list-style:none;display:flex;flex-direction:column;gap:.38rem}
 .pi{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:.45rem .55rem;border:1px solid var(--ln2);background:rgba(60,242,255,.025);transition:background .2s}
 .pi:hover{background:rgba(60,242,255,.07)}
 .pi.done{opacity:.62}
-.pi.done .pt b{text-decoration:line-through;text-decoration-color:rgba(98,255,168,.6)}
+.pi.done .pt b{text-decoration:line-through;text-decoration-color:rgba(77,255,143,.6)}
 .pi.hl{animation:hl 1.6s}
-@keyframes hl{20%,60%{background:rgba(255,197,61,.25)}}
+@keyframes hl{20%,60%{background:rgba(60,242,255,.22)}}
 .hex{width:1.55rem;height:1.6rem;margin-top:.1rem;border:none;cursor:pointer;background:rgba(60,242,255,.35);
   clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
 .hex::before{content:"";position:absolute;inset:2px;background:#03121a;clip-path:inherit}
@@ -240,9 +269,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .pt1{display:flex;gap:.5rem;align-items:baseline;cursor:pointer}
 .pt1 b{font-size:.88rem;font-weight:650;color:#f0fdff}
 .imp{font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto}
-.imp.w3{color:var(--am)}.imp.w2{color:var(--cy)}.imp.w1{color:var(--mu)}
+.imp.w3{color:#f0fdff}.imp.w2{color:var(--cy)}.imp.w1{color:var(--mu)}
 .pi .dn{display:none;font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--gr)}
 .pi.done .imp{display:none}.pi.done .dn{display:inline-block}
+.ev{font-size:.74rem;margin-top:.25rem;line-height:1.4}
 .pintro{font-size:.74rem;color:var(--mu);margin:0 0 .55rem}.pintro b{color:var(--tx);font-weight:600}
 .why{font-size:.76rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
 .how{font-size:.78rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
@@ -326,7 +356,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   <header id="top">
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf2ff"/><stop offset="1" stop-color="#62ffa8"/></linearGradient></defs>
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf2ff"/><stop offset="1" stop-color="#4dff8f"/></linearGradient></defs>
         <path d="M32 3 61 57H3Z" fill="rgba(60,242,255,.06)" stroke="url(#lg1)" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M23 31v-5a9 9 0 0 1 18 0v5" fill="none" stroke="url(#lg1)" stroke-width="2.6"/>
         <rect x="18.5" y="31" width="27" height="17" rx="2.5" fill="rgba(60,242,255,.14)" stroke="url(#lg1)" stroke-width="2.4"/>
@@ -426,13 +456,14 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
         <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">Engage<kbd>S</kbd></button></span></div>
         <div class="speed">
           <div class="sp-top"><span class="phase" id="phase">STANDING BY</span><span class="note" id="spServer"></span>
-            <label class="plan" style="margin-left:auto">I pay for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label></div>
+            <label class="plan" style="margin-left:auto">I pay for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label>
+            <label class="plan auto" title="Run this test by itself once a day when the page opens (uses about 1–2 GB on fast lines). Skipped on phone hotspots and data-saver connections."><input type="checkbox" id="autoSpeed"> auto daily</label></div>
           <div class="gwrap"><div class="gauge" id="gDown"></div></div>
           <div class="gwrap"><div class="gauge" id="gUp"></div></div>
           <div class="sp-stats">
             <div class="grade" id="gradeBloat"><b class="mu">–</b><label>BUFFERBLOAT</label></div>
             <dl class="kv" id="spkv" style="font-size:.8rem"></dl>
-            <div><div class="note" style="margin-bottom:.25rem">PAST WARP TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--gr)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
+            <div><div class="note" style="margin-bottom:.25rem">PAST WARP TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--vi)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
           </div>
         </div>
       </article>
@@ -527,15 +558,24 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
         <div><kbd>B</kbd><span>Type a password to check for leaks</span></div>
         <div><kbd>A</kbd><span>Sound effects &amp; outage alarm on / off</span></div>
         <div><kbd>F</kbd><span>Full screen on / off</span></div>
-        <div><kbd>Esc</kbd><span>Close this window / leave a text box</span></div>
+        <div><kbd>Esc</kbd><span>Close this window / leave a text box / skip the automatic speed test</span></div>
         <div><kbd>Click</kbd><span>A hexagon ticks a protocol; its title shows how</span></div>
       </div>
+      <div class="legend" aria-label="Colour key">
+        <div><span class="ok">✓ GREEN</span><span>Good — nothing to do</span></div>
+        <div><span class="warn">! YELLOW</span><span>Worth a look</span></div>
+        <div><span class="bad">✕ RED</span><span>Fix this</span></div>
+        <div><span class="crit">⚠ BLINKING RED</span><span>Act now</span></div>
+        <div><span class="info">◈ CYAN</span><span>Information only</span></div>
+      </div>
+      <p>The banner at the top always shows the worst colour on the page and lists what caused it — click an item to jump to it.
+        MUST · SHOULD · NICE on the checklist mean how much an item matters, not that something is wrong.</p>
       <p><b>How it works.</b> Everything runs inside your browser — nothing to install and no server of ours. The page talks directly to:
         <b>ipwho.is</b> and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
         <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
         (5 characters of a password's hash), and Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check). Your ticks, plan speed and test history are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
-        but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line. A web page can't see your router's own log or other
+        but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
         devices on your network — that's what the Network Tester app is for.</p>
       <p><b>Best results:</b> Chrome or Edge on a PC or Mac, plugged in by cable for the speed test. Safari works too (a few machine details are hidden by Safari for privacy).</p>
     </div>
@@ -567,6 +607,19 @@ const hhmmss = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', m
 const store = {
   get(k, d) { try { const v = localStorage.getItem('lockitdown.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('lockitdown.' + k, JSON.stringify(v)); } catch { } }
+};
+/* Traffic light: ok = green, warn = yellow, bad = red bold, crit = red bold blinking.
+   Every level also gets a symbol, so the meaning never depends on colour alone. */
+const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
+const LV_RANK = { warn: 1, bad: 2, crit: 3 };
+const lv = (level, html) => `<span class="${level}">${LV[level] ? LV[level] + ' ' : ''}${html}</span>`;
+// Problems found anywhere on the page. The banner shows the worst level and lists them all.
+const Alerts = {
+  items: new Map(),
+  set(id, level, text, go, tip) {
+    if (!LV_RANK[level]) this.items.delete(id); else this.items.set(id, { level, text, go, tip });
+    Banner.update();   // only called at run time, after Banner exists
+  }
 };
 async function fetchT(url, opts = {}, ms = 6000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -681,7 +734,7 @@ const Bg = {
   pulse() {
     const dirs = [0, 60, 120, 180, 240, 300].map(d => d * Math.PI / 180);
     const a = dirs[Math.floor(Math.random() * 6)];
-    this.pulses.push({ x: Math.random() * this.w, y: Math.random() * this.h, a, len: 0, max: 120 + Math.random() * 380, sp: 1.5 + Math.random() * 2.5, hue: Math.random() < .8 ? '60,242,255' : '98,255,168' });
+    this.pulses.push({ x: Math.random() * this.w, y: Math.random() * this.h, a, len: 0, max: 120 + Math.random() * 380, sp: 1.5 + Math.random() * 2.5, hue: Math.random() < .8 ? '60,242,255' : '77,255,143' });
   },
   draw(t) {
     if (t - this.last < 33) return; this.last = t;
@@ -762,20 +815,22 @@ const Identity = {
       ['Provider', w ? `${esc(org || isp)}${isp && org && isp !== org ? ` <small>via ${esc(isp)}</small>` : ''}` : '<span class="mu">—</span>'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
       ['IPv6', S.ip6 ? `${esc(S.ip6)}` : '<span class="mu">not available on this connection</span>'],
-      ['Connection', hosting ? `<span class="warn">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : 'provider looks like a hosting company')})</small>` : '<span class="ok">Home internet provider</span>'],
-      ['Time zone', tzMatch == null ? '—' : tzMatch ? `<span class="ok">matches your clock</span> <small>${esc(w.timezone.id)}</small>` : `<span class="warn">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — VPN/proxy?</small>`],
+      ['Connection', hosting ? `<span class="info">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : 'provider looks like a hosting company')})</small>` : lv('ok', 'Home internet provider')],
+      ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
     $('#idkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     if (t) {
       const pq = /mlkem|kyber/i.test(t.kex || '');
       const enc = [
-        ['TLS', t.tls === 'TLSv1.3' ? `<span class="ok">TLS 1.3</span> <small>strongest</small>` : `<span class="warn">${esc(t.tls || '?')}</span> <small>update your browser</small>`],
-        ['Quantum-safe', pq ? `<span class="ok">YES</span> <small>${esc(t.kex)} · future-proof</small>` : `<span class="warn">no</span> <small>${esc(t.kex || '?')} — newest Chrome/Edge/Safari add this</small>`],
-        ['Hidden SNI', t.sni === 'encrypted' ? `<span class="ok">encrypted (ECH)</span>` : `<span class="mu">site names visible to your ISP</span> <small>normal today</small>`],
+        ['TLS', t.tls === 'TLSv1.3' ? `${lv('ok', 'TLS 1.3')} <small>strongest</small>` : `${lv('warn', esc(t.tls || '?'))} <small>update your browser</small>`],
+        ['Quantum-safe', pq ? `${lv('ok', 'YES')} <small>${esc(t.kex)} · future-proof</small>` : `<span class="mu">not yet</span> <small>${esc(t.kex || '?')} — newest Chrome/Edge/Safari add this</small>`],
+        ['Hidden SNI', t.sni === 'encrypted' ? lv('ok', 'encrypted (ECH)') : `<span class="mu">site names visible to your ISP</span> <small>normal today</small>`],
         ['Protocol', esc((t.http || '').toUpperCase().replace('HTTP/', 'HTTP/'))]
       ];
       $('#enckv').innerHTML = enc.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+      Alerts.set('tls', t.tls && t.tls !== 'TLSv1.3' ? 'warn' : null, 'Old browser encryption', '#p-id', 'Your browser connects with older encryption — update it');
+      Protocols.refreshEvidence();
     } else $('#enckv').innerHTML = `<dt>Status</dt><dd class="mu">Cloudflare unreachable</dd>`;
   }
 };
@@ -798,18 +853,20 @@ const Leaks = {
   async run() {
     S.rtc = await this.webrtc();
     const r = S.rtc, rows = [];
-    if (!r.supported) rows.push(['WebRTC', '<span class="ok">disabled</span> <small>nothing can leak</small>']);
+    if (!r.supported) rows.push(['WebRTC', `${lv('ok', 'disabled')} <small>nothing can leak</small>`]);
     else {
       const lan = r.host.filter(h => !h.endsWith('.local'));
-      rows.push(['Local IP', lan.length ? `<span class="warn">exposed: ${esc(lan.join(', '))}</span> <small>sites can see your home network address</small>` : `<span class="ok">hidden</span> <small>${r.host.length ? 'masked as .local' : 'not shared'}</small>`]);
+      rows.push(['Local IP', lan.length ? `${lv('warn', 'exposed: ' + esc(lan.join(', ')))} <small>sites can see your home network address</small>` : `${lv('ok', 'hidden')} <small>${r.host.length ? 'masked as .local' : 'not shared'}</small>`]);
       const pub = r.pub.filter(p => !p.includes(':'));
-      if (!pub.length) rows.push(['WebRTC IP', '<span class="ok">not revealed</span>']);
-      else if (S.ip && pub.includes(S.ip)) rows.push(['WebRTC IP', '<span class="ok">matches your IP</span> <small>no VPN bypass</small>']);
-      else rows.push(['WebRTC IP', `<span class="bad">${esc(pub.join(', '))}</span> <small>differs from page IP — a VPN may be leaking</small>`]);
+      const leak = pub.length && S.ip && !pub.includes(S.ip);
+      if (!pub.length) rows.push(['WebRTC IP', lv('ok', 'not revealed')]);
+      else if (!leak) rows.push(['WebRTC IP', `${lv('ok', 'matches your IP')} <small>no VPN bypass</small>`]);
+      else rows.push(['WebRTC IP', `${lv('bad', esc(pub.join(', ')))} <small>differs from page IP — a VPN may be leaking</small>`]);
+      Alerts.set('rtc', leak ? 'bad' : null, 'VPN leak (WebRTC)', '#p-id', 'WebRTC reveals a different IP than this page sees — your VPN may be leaking');
     }
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
-    rows.push(['Do-not-sell', gpc ? '<span class="ok">Global Privacy Control ON</span>' : dnt ? '<span class="ok">Do Not Track ON</span>' : '<span class="mu">off</span> <small>Brave, DuckDuckGo &amp; Firefox can send it</small>']);
-    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">cookies enabled</span> <small>normal; block 3rd-party in settings</small>' : '<span class="ok">cookies blocked</span>']);
+    rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off · optional</span> <small>Brave, DuckDuckGo &amp; Firefox can send it</small>']);
+    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">cookies enabled</span> <small>normal; block 3rd-party in settings</small>' : lv('ok', 'cookies blocked')]);
     $('#leakkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     Score.update();
   }
@@ -844,21 +901,23 @@ const Exposure = {
     const d = S.shodan;
     const risky = (d.ports || []).filter(p => (PORTS[p]?.[1] || 2) >= 3);
     const vulns = d.vulns || [];
-    let cls, text;
-    if (vulns.length) { cls = 'bad'; text = `${vulns.length} KNOWN VULNERABILIT${vulns.length > 1 ? 'IES' : 'Y'} AT YOUR IP`; }
-    else if (risky.length) { cls = 'bad'; text = `${risky.length} RISKY DOOR${risky.length > 1 ? 'S' : ''} OPEN`; }
-    else if ((d.ports || []).length) { cls = 'warn'; text = `${d.ports.length} OPEN PORT${d.ports.length > 1 ? 'S' : ''} SEEN`; }
+    // dangerous open ports or known vulnerabilities = act now; other open ports = worth a look
+    let cls, text, alert = null;
+    if (vulns.length) { cls = 'crit'; text = `${vulns.length} KNOWN VULNERABILIT${vulns.length > 1 ? 'IES' : 'Y'} AT YOUR IP`; alert = `${vulns.length} known vulnerabilit${vulns.length > 1 ? 'ies' : 'y'}`; }
+    else if (risky.length) { cls = 'crit'; text = `${risky.length} DANGEROUS DOOR${risky.length > 1 ? 'S' : ''} OPEN`; alert = `Port${risky.length > 1 ? 's' : ''} ${risky.slice(0, 3).join(', ')}${risky.length > 3 ? '…' : ''} open`; }
+    else if ((d.ports || []).length) { cls = 'warn'; text = `${d.ports.length} OPEN PORT${d.ports.length > 1 ? 'S' : ''} SEEN`; alert = `${d.ports.length} open port${d.ports.length > 1 ? 's' : ''}`; }
     else { cls = 'ok'; text = 'NO OPEN DOORS ON RECORD'; }
-    v.innerHTML = `<span class="orb ${cls}"></span><span class="${cls}">${text}</span>`;
+    Alerts.set('exposure', alert ? cls : null, alert, '#p-exp', 'What Shodan has recorded at your address — see Exposure');
+    v.innerHTML = `<span class="orb ${cls === 'crit' ? 'bad' : cls}"></span><span class="${cls}">${LV[cls]} ${text}</span>`;
     note.innerHTML = d.none
       ? 'Shodan scans the whole internet every week and has <b>nothing</b> recorded at your address — scanners found no open doors. 👽 Excellent.'
       : `Shodan's scanners recorded this at your address${d.hostnames?.length ? ` (${esc(d.hostnames.slice(0, 2).join(', '))})` : ''}. It can be days old — confirm with ShieldsUP!. <a href="https://www.shodan.io/host/${encodeURIComponent(S.ip)}" target="_blank" rel="noopener">Full Shodan record ↗</a>`;
-    ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; return `<span class="chip ${info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''}" title="${esc(info[0])}">${p} · ${esc(info[0])}</span>`; }).join('');
-    vul.innerHTML = vulns.length ? `<b class="bad">Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
+    ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; const c = info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''; return `<span class="chip ${c}" title="${esc(info[0])}">${c ? LV[c] + ' ' : ''}${p} · ${esc(info[0])}</span>`; }).join('');
+    vul.innerHTML = vulns.length ? `<b class="crit">⚠ Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
       : (d.tags?.length ? `<span class="mu">Tags: ${esc(d.tags.join(', '))}</span>` : '');
-    if (cls !== 'ok') Log.add(`Exposure scan: <b>${text.toLowerCase()}</b> — ${esc((d.ports || []).join(', '))}`, cls === 'bad' ? 'bad' : 'warn');
+    if (cls !== 'ok') Log.add(`Exposure scan: <b>${text.toLowerCase()}</b> — ${esc((d.ports || []).join(', '))}`, cls === 'crit' ? 'crit' : 'warn');
     else Log.add('Exposure scan: Shodan has no open ports on record for your IP ✓', 'ok');
-    Score.update(); Banner.update();
+    Score.update(); Banner.update(); Protocols.refreshEvidence();
   },
   shieldsUp() { window.open('https://www.grc.com/shieldsup', '_blank', 'noopener'); Log.add('Launched GRC ShieldsUP! probe in a new tab — click <b>Proceed</b>, then <b>All Service Ports</b>.', 'info'); }
 };
@@ -916,7 +975,7 @@ const Machine = {
     const fp = [ua, navigator.language, (navigator.languages || []).join(), screen.width, screen.height, screen.colorDepth, dpr, tz, navigator.hardwareConcurrency, navigator.deviceMemory, gpu, this.canvasPrint()].join('|');
     S.machine = { os, osNote, arch, browser, ver, gpu, cores: navigator.hardwareConcurrency, mem: navigator.deviceMemory, physW, physH, dpr, hz, hdr, tz, sig: cyrb53(fp).toUpperCase() };
     const tiles = [
-      ['OPERATING SYSTEM', os, (arch ? arch + ' · ' : '') + (osNote || (he.model || ''))],
+      ['OPERATING SYSTEM', os, (arch ? arch + ' · ' : '') + (osNote || (he.model || '')), /ended/.test(osNote) ? 'bad' : ''],
       ['BROWSER', browser ? `${browser} ${ver.split('.')[0]}` : 'Unknown', ver ? 'version ' + ver : ''],
       ['PROCESSOR', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} threads` : '—', arch || 'logical cores'],
       ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? '8 GB or more' : navigator.deviceMemory + ' GB') : 'hidden', navigator.deviceMemory ? 'browser caps this at 8' : 'your browser keeps this private'],
@@ -929,9 +988,10 @@ const Machine = {
       ['POWER', batt ? `${Math.round(batt.level * 100)}% ${batt.charging ? '⚡ charging' : 'on battery'}` : 'mains / hidden', batt ? (batt.charging && batt.level === 1 ? 'desktop or full' : 'battery') : ''],
       ['STORAGE FOR SITES', quota ? (quota / 1e9 >= 1000 ? (quota / 1e12).toFixed(1) + ' TB' : Math.round(quota / 1e9) + ' GB') : '—', 'browser quota (part of your disk)'],
     ];
-    $('#tiles').innerHTML = tiles.map(t => `<div class="tile"><label>${t[0]}</label><b title="${esc(t[1])}">${esc(t[1])}</b><small title="${esc(t[2])}">${esc(t[2] || ' ')}</small></div>`).join('') +
+    $('#tiles').innerHTML = tiles.map(t => `<div class="tile"><label>${t[0]}</label><b class="${t[3] || ''}" title="${esc(t[1])}">${t[3] ? LV[t[3]] + ' ' : ''}${esc(t[1])}</b><small title="${esc(t[2])}">${esc(t[2] || ' ')}</small></div>`).join('') +
       `<div class="tile wide"><label>BROWSER FINGERPRINT · XENO-SIGNATURE</label><b class="sig">${S.machine.sig.match(/.{4}/g).join(' · ')}</b><small>Websites can combine details like these to recognize your browser without cookies. <a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">How unique are you? ↗</a></small></div>`;
-    if (osNote && /ended/.test(osNote)) Log.add('This PC runs <b>Windows 10</b>, which no longer gets free security updates. Upgrade to Windows 11 if the PC supports it.', 'warn');
+    Protocols.refreshEvidence();
+    if (osNote && /ended/.test(osNote)) { Log.add('This PC runs <b>Windows 10</b>, which no longer gets free security updates. Upgrade to Windows 11 if the PC supports it.', 'bad'); Alerts.set('os', 'bad', 'Windows 10 unsupported', '#p-mach', 'Windows 10 no longer gets free security updates'); }
     return S.machine;
   },
   canvasPrint() {
@@ -950,17 +1010,21 @@ function fmtOffset(min) { const s = min >= 0 ? '+' : '−'; min = Math.abs(min);
    ===================================================================== */
 const TARGETS = [
   { id: 'cf', name: 'Cloudflare', short: '1.1.1.1', color: '#3cf2ff', url: () => 'https://1.1.1.1/cdn-cgi/trace?r=' + rnd() },
-  { id: 'gd', name: 'Google DNS', short: '8.8.8.8', color: '#62ffa8', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
-  { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#ffc53d', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
-  { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#c49bff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
+  { id: 'gd', name: 'Google DNS', short: '8.8.8.8', color: '#b48cff', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
+  { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#ff7ad9', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
+  { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#e6f3ff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
 ];
+// Live-link grades: green / yellow / red
+const lagLv = v => v == null ? '' : v < 80 ? 'ok' : v < 200 ? 'warn' : 'bad';
+const jitLv = v => v == null ? '' : v < 20 ? 'ok' : v < 60 ? 'warn' : 'bad';
+const lossLv = v => v == null ? '' : v < 1 ? 'ok' : v < 5 ? 'warn' : 'bad';
 const Monitor = {
   interval: store.get('interval', 2), win: store.get('window', 5), paused: false, held: false, busy: false,
   data: Object.fromEntries(TARGETS.map(t => [t.id, []])), warm: {}, failStreak: 0, firstFail: 0, outage: null, outages: [], samples: 0, since: Date.now(), firstTick: null,
   init() {
     $('#selInt').value = String(this.interval); $('#selWin').value = String(this.win);
     let resolveFirst; this.firstTick = new Promise(r => resolveFirst = r); this._first = resolveFirst;
-    addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'bad'); this.tick(); });
+    addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'crit'); this.tick(); });
     addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); this.tick(); });
     const prev = store.get('outages', []);
     if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString()}).`, 'info');
@@ -993,7 +1057,7 @@ const Monitor = {
         this.failStreak++;
         if (this.failStreak === 2 && !this.outage) {
           this.outage = { start: this.firstFail };
-          Log.add(`<b>UPLINK LOST</b> — no relay has answered since ${hhmmss(new Date(this.firstFail))}.`, 'bad'); Sound.alarm();
+          Log.add(`<b>UPLINK LOST</b> — no relay has answered since ${hhmmss(new Date(this.firstFail))}.`, 'crit'); Sound.alarm();
         }
       } else {
         if (this.outage) {
@@ -1032,16 +1096,18 @@ const Monitor = {
     const win = this.win * 60000;
     $('#ttab').innerHTML = '<tr><th>RELAY</th><th>NOW</th><th>AVG</th><th>JITTER</th><th>LOSS</th></tr>' + TARGETS.map(t => {
       const s = this.stats(t.id, win);
-      return `<tr><td><span class="dot" style="color:${t.color}"></span>${t.name} <span class="mu">${/\d/.test(t.short) ? t.short : ''}</span></td><td class="${s.lastOk === false ? 'bad' : ''}">${s.lastOk === false ? 'LOST' : fmtMs(s.last)}</td><td>${fmtMs(s.avg)}</td><td>${fmtMs(s.jit)}</td><td class="${s.loss > 2 ? 'warn' : ''}">${s.loss == null ? '—' : s.loss.toFixed(s.loss && s.loss < 10 ? 1 : 0) + '%'}</td></tr>`;
+      return `<tr><td><span class="dot" style="color:${t.color}"></span>${t.name} <span class="mu">${/\d/.test(t.short) ? t.short : ''}</span></td><td class="${s.lastOk === false ? 'bad' : ''}">${s.lastOk === false ? '✕ LOST' : fmtMs(s.last)}</td><td class="${lagLv(s.avg)}">${fmtMs(s.avg)}</td><td class="${jitLv(s.jit)}">${fmtMs(s.jit)}</td><td class="${lossLv(s.loss)}">${s.loss == null ? '—' : s.loss.toFixed(s.loss && s.loss < 10 ? 1 : 0) + '%'}</td></tr>`;
     }).join('');
     const o = this.overall(win);
-    $('#cAvg').textContent = o ? fmtMs(o.avg) : '—';
-    $('#cJit').textContent = o ? fmtMs(o.jit) : '—';
-    $('#cLoss').textContent = o?.loss != null ? o.loss.toFixed(1) + '%' : '—';
-    $('#cLoss').className = o?.loss > 2 ? 'warn' : '';
+    const setLv = (id, txt, level) => { const e = $(id); e.textContent = (level && LV[level] && level !== 'ok' ? LV[level] + ' ' : '') + txt; e.className = level || ''; };
+    setLv('#cAvg', o ? fmtMs(o.avg) : '—', o && lagLv(o.avg));
+    setLv('#cJit', o ? fmtMs(o.jit) : '—', o && jitLv(o.jit));
+    setLv('#cLoss', o?.loss != null ? o.loss.toFixed(1) + '%' : '—', o && lossLv(o.loss));
     $('#cSamp').textContent = this.samples.toLocaleString();
     $('#cOut').textContent = this.outages.length + (this.outage ? 1 : 0);
-    $('#cOut').className = (this.outages.length || this.outage) ? 'bad' : '';
+    $('#cOut').className = this.outage ? 'crit' : this.outages.length ? 'warn' : 'ok';
+    const outs = this.outages.length;
+    Alerts.set('outages', outs ? 'warn' : null, `${outs} outage${outs > 1 ? 's' : ''} seen`, '#p-tele', `${outs} internet outage${outs > 1 ? 's' : ''} this session, ${fmtDur(this.downtime())} down in total`);
     $('#cDown').textContent = fmtDur(this.downtime());
     Chart.dirty = true;
   },
@@ -1175,9 +1241,11 @@ const fmtScale = v => v >= 1000 ? (v / 1000) + 'G' : String(Math.round(v));
 const Speed = {
   running: false, history: store.get('speedHistory', []), upBlob: null,
   init() {
-    Gauge.make($('#gDown'), 'DOWNLOAD', ['#3cf2ff', '#b48cff']); Gauge.make($('#gUp'), 'UPLOAD', ['#62ffa8', '#3cf2ff']);
+    Gauge.make($('#gDown'), 'DOWNLOAD', ['#3cf2ff', '#b48cff']); Gauge.make($('#gUp'), 'UPLOAD', ['#b48cff', '#ff7ad9']);
     const plan = store.get('plan', ''); $('#plan').value = plan || '';
     $('#plan').addEventListener('input', e => { store.set('plan', +e.target.value || ''); this.renderSummary(); });
+    $('#autoSpeed').checked = store.get('autoSpeed', true);
+    $('#autoSpeed').addEventListener('change', e => { store.set('autoSpeed', e.target.checked); if (!e.target.checked) this.autoCancel = true; Log.add(`Daily automatic speed test ${e.target.checked ? 'ON' : 'OFF'}.`, 'info'); });
     const last = this.history[this.history.length - 1];
     const top = Math.max(+plan || 0, last?.down || 0, last?.up || 0);
     const base = top ? (SCALES.find(s => s >= top * 1.1) || 10000) : 1000;
@@ -1189,6 +1257,25 @@ const Speed = {
   // so it shows queueing in your router/modem (bufferbloat), not the test's own queue.
   async ping(ms = 2000) { const s = performance.now(); try { await fetchT('https://1.1.1.1/cdn-cgi/trace?r=' + rnd(), { mode: 'no-cors' }, ms); return performance.now() - s; } catch { return null; } },
   phase(t) { $('#phase').textContent = t; },
+  // Once a day, run the test without waiting for a click. A 15-second countdown lets
+  // people skip it (Esc), and it never runs on phone hotspots or data-saver connections.
+  counting: false, autoCancel: false,
+  async autoMaybe() {
+    const last = this.history[this.history.length - 1], c = navigator.connection;
+    if (!store.get('autoSpeed', true) || this.running) return;
+    if (last && Date.now() - last.t < 20 * 3600e3) return;
+    if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. Press <b>S</b> to run it anyway.', 'info'); return; }
+    this.counting = true; this.autoCancel = false;
+    try {
+      for (let s = 15; s > 0; s--) {
+        if (this.autoCancel || this.running) { if (this.autoCancel) { this.phase('STANDING BY'); Log.add('Automatic speed test skipped.', 'info'); } return; }
+        this.phase(`AUTO TEST IN ${s} s · Esc to skip`); await sleep(1000);
+      }
+    } finally { this.counting = false; }
+    if (this.autoCancel || this.running) { this.phase('STANDING BY'); return; }
+    Log.add('Running the daily automatic speed test (about 1–2 GB on fast lines). Untick <b>auto daily</b> in Warp Core to stop this.', 'info');
+    this.run();
+  },
   makeBlob() {
     if (this.upBlob) return this.upBlob;
     const chunk = new Uint8Array(4 * 1024 * 1024);
@@ -1274,13 +1361,17 @@ const Speed = {
     const plan = +$('#plan').value || 0;
     $('#spkv').innerHTML = [
       ['Idle lag', `${fmtMs(last.idle)} <small>jitter ${fmtMs(last.jit)}</small>`],
-      ['Lag downloading', `${fmtMs(last.dl)} <small class="${last.dl - last.idle > 60 ? 'warn' : ''}">+${Math.round(Math.max(0, (last.dl ?? last.idle) - last.idle))} ms</small>`],
-      ['Lag uploading', `${fmtMs(last.ul)} <small class="${last.ul - last.idle > 60 ? 'warn' : ''}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
+      ['Lag downloading', `${fmtMs(last.dl)} <small class="${addLv(last.dl, last.idle)}">+${Math.round(Math.max(0, (last.dl ?? last.idle) - last.idle))} ms</small>`],
+      ['Lag uploading', `${fmtMs(last.ul)} <small class="${addLv(last.ul, last.idle)}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
       ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${last.colo ? ' · ' + esc(last.colo) : ''}`]
     ].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: `Big lag under load. Turn on ${Router.cur.qos}.`, F: `Severe bufferbloat — video calls will freeze during downloads. Fix: ${Router.cur.qos}.` }[last.grade] || '';
+    const gc = gradeClass(last.grade);
+    Alerts.set('bloat', gc === 'ok' ? null : gc, `Bufferbloat ${last.grade}`, '#p-speed', 'Lag jumps when the line is busy — see Warp Core');
+    const pl = plan ? (last.down / plan >= .8 ? 'ok' : last.down / plan >= .5 ? 'warn' : 'bad') : null;
+    Alerts.set('plan', pl === 'ok' ? null : pl, `Speed ${plan ? Math.round(last.down / plan * 100) : 0}% of plan`, '#p-speed', `Last test reached ${plan ? Math.round(last.down / plan * 100) : 0}% of the ${plan} Mbps you pay for`);
     $('#planNote').innerHTML = plan
-      ? `Delivering <b class="${last.down / plan >= .8 ? 'ok' : last.down / plan >= .5 ? 'warn' : 'bad'}">${Math.round(last.down / plan * 100)}%</b> of the ${plan} Mbps you pay for. ${esc(bloatTip)}`
+      ? `Delivering ${lv(pl, '<b>' + Math.round(last.down / plan * 100) + '%</b>')} of the ${plan} Mbps you pay for. ${esc(bloatTip)}`
       : esc(bloatTip) + ' <span class="mu">Enter your plan speed to grade your provider.</span>';
   },
   renderHistory() {
@@ -1288,8 +1379,10 @@ const Speed = {
     $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
   }
 };
+// extra lag under load: green under 60 ms, yellow under 200 ms, red above
+const addLv = (v, idle) => v == null || idle == null ? '' : v - idle < 60 ? 'ok' : v - idle < 200 ? 'warn' : 'bad';
 const bloatGrade = inc => inc < 5 ? 'A+' : inc < 30 ? 'A' : inc < 60 ? 'B' : inc < 200 ? 'C' : inc < 400 ? 'D' : 'F';
-const gradeClass = g => /^A/.test(g) ? 'ok' : g === 'B' ? 'info' : g === 'C' ? 'warn' : 'bad';
+const gradeClass = g => /^A/.test(g) || g === 'B' ? 'ok' : g === 'C' || g === 'D' ? 'warn' : 'bad';
 
 /* =====================================================================
    DEFENSE PROTOCOLS — the Lock It Down checklist
@@ -1521,6 +1614,39 @@ const Router = {
 };
 const howText = it => Router.how(it);
 
+/* Evidence: facts this page measured that bear on a checklist item. It never ticks
+   items itself — Shodan can be days old and can't see inside your home — it shows
+   what it found so people know where they stand. Returns [level, text] or null. */
+const Evidence = {
+  for(id) {
+    const d = S.shodan, ports = d ? (d.ports || []) : null;
+    const open = list => (ports || []).filter(p => list.includes(p));
+    switch (id) {
+      case 'r-ports': {
+        if (!d) return null;
+        if (!ports.length) return ['ok', 'Shodan sees no open ports at your address. Confirm with ShieldsUP! (all Stealth), then tick it.'];
+        const risky = ports.some(p => (PORTS[p]?.[1] || 2) >= 3);
+        return [risky ? 'crit' : 'warn', `Shodan sees open port${ports.length > 1 ? 's' : ''} ${ports.join(', ')} at your address — check port forwarding.`];
+      }
+      case 'r-remote': {
+        if (!d) return null;
+        const adm = open([22, 23, 80, 443, 7547, 8080, 8081, 8443, 8888]);
+        if (!adm.length) return ['ok', 'No router login ports are visible from the internet (Shodan).'];
+        return [adm.includes(23) ? 'crit' : 'bad', `Port ${adm.join(', ')} answers from the internet — it may be your router's login page.`];
+      }
+      case 'r-upnp': {
+        const u = open([1900, 5000]);
+        return u.length ? ['crit', `UPnP answers from the internet (port ${u.join(', ')}) — turn UPnP off now.`] : null;
+      }
+      case 'c-update':
+        return /ended/.test(S.machine?.osNote || '') ? ['bad', 'This PC runs Windows 10, which no longer gets free security updates.'] : null;
+      case 'c-browser':
+        return S.trace?.tls && S.trace.tls !== 'TLSv1.3' ? ['warn', `This browser connects with ${S.trace.tls} — update it.`] : null;
+    }
+    return null;
+  }
+};
+
 const Protocols = {
   done: store.get('protocols', {}), tab: store.get('protocolTab', 0),
   init() {
@@ -1548,6 +1674,7 @@ const Protocols = {
         <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
         <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span></div>
           <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
+          <p class="ev" data-ev="${it.id}" hidden></p>
           <div class="how" hidden>${esc(howText(it))}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
       </li>`).join('') + '</ul>';
     const sel = $('#selRouter');
@@ -1559,6 +1686,7 @@ const Protocols = {
       Log.add(`Router set to <b>${esc(Router.cur.n)}</b> — the Router steps now match its menus.`, 'info');
       $('#selRouter')?.focus();
     });
+    this.refreshEvidence();
     $$('#pbody .hex').forEach(b => b.addEventListener('click', () => this.toggle(b.dataset.id)));
     $$('#pbody .pt1, #pbody .why').forEach(el => el.addEventListener('click', () => { const h = el.closest('.pt').querySelector('.how'); h.hidden = !h.hidden; }));
     this.renderTabs();
@@ -1568,6 +1696,10 @@ const Protocols = {
     const li = $('#pi-' + id); if (li) { li.classList.toggle('done', !!this.done[id]); li.querySelector('.hex').setAttribute('aria-checked', String(!!this.done[id])); }
     if (this.done[id]) Sound.tone(880, .08, 'triangle', .04);
     this.renderTabs(); Score.update();
+  },
+  // What the page measured itself, shown under the matching checklist item.
+  refreshEvidence() {
+    $$('#pbody .ev').forEach(p => { const e = Evidence.for(p.dataset.ev); p.hidden = !e; if (e) p.innerHTML = lv(e[0], esc(e[1])); });
   },
   renderTabs() { $$('#ptabs .tab').forEach((b, k) => { const pc = this.pct(PROTOCOLS[k]); b.querySelector('span').textContent = pc + '%'; b.querySelector('.bar i').style.width = pc + '%'; }); },
   focus(id) {
@@ -1609,15 +1741,15 @@ const Score = {
     const v = this.values(), total = Math.round(mean(v));
     const svg = $('#radarSvg'), cx = 160, cy = 152, R = 104, n = 6;
     const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-    let s = `<defs><radialGradient id="rfill"><stop offset="0" stop-color="rgba(98,255,168,.55)"/><stop offset="1" stop-color="rgba(60,242,255,.18)"/></radialGradient></defs>`;
+    let s = `<defs><radialGradient id="rfill"><stop offset="0" stop-color="rgba(77,255,143,.55)"/><stop offset="1" stop-color="rgba(60,242,255,.18)"/></radialGradient></defs>`;
     [.25, .5, .75, 1].forEach(f => { s += `<polygon points="${Array.from({ length: n }, (_, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="rgba(60,242,255,${f === 1 ? .4 : .14})" stroke-width="1"/>`; });
     for (let i = 0; i < n; i++) { const [x2, y2] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(60,242,255,.14)"/>`; }
-    s += `<polygon points="${v.map((val, i) => pt(i, R * Math.max(.04, val / 100)).join(',')).join(' ')}" fill="url(#rfill)" stroke="#62ffa8" stroke-width="2" style="filter:drop-shadow(0 0 6px #62ffa8)"/>`;
+    s += `<polygon points="${v.map((val, i) => pt(i, R * Math.max(.04, val / 100)).join(',')).join(' ')}" fill="url(#rfill)" stroke="#4dff8f" stroke-width="2" style="filter:drop-shadow(0 0 6px #4dff8f)"/>`;
     v.forEach((val, i) => { const [x, y] = pt(i, R * Math.max(.04, val / 100)); s += `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/>`; });
     this.labels.forEach((l, i) => { const [x, y] = pt(i, R + 22); s += `<text class="ax-lbl" x="${x}" y="${y}">${l}</text><text class="ax-val" x="${x}" y="${y + 11}">${v[i]}%</text>`; });
     svg.innerHTML = s;
     $('#scPct').textContent = total + '%'; $('#hdrScore').textContent = total + '%';
-    const rank = total < 20 ? ['WIDE-OPEN SPECIMEN', 'bad'] : total < 40 ? ['TARGET-RICH ENVIRONMENT', 'bad'] : total < 60 ? ['SHIELDS RISING', 'warn'] : total < 80 ? ['FORTIFIED', 'info'] : total < 95 ? ['LOCKED DOWN', 'ok'] : ['UNBREACHABLE', 'ok'];
+    const rank = total < 20 ? ['WIDE-OPEN SPECIMEN', 'warn'] : total < 40 ? ['TARGET-RICH ENVIRONMENT', 'warn'] : total < 60 ? ['SHIELDS RISING', 'warn'] : total < 80 ? ['FORTIFIED', 'ok'] : total < 95 ? ['LOCKED DOWN', 'ok'] : ['UNBREACHABLE', 'ok'];
     $('#scRank').textContent = rank[0]; $('#scRank').className = 'rank ' + rank[1];
     const todo = PROTOCOLS.flatMap(p => p.items.map(i => ({ ...i, cat: p.name }))).filter(i => !Protocols.done[i.id]).sort((a, b) => b.w - a.w);
     const pickd = [], cats = new Set();
@@ -1632,18 +1764,35 @@ const Score = {
    BANNER
    ===================================================================== */
 const Banner = {
-  set(cls, text, sub) { const b = $('#banner'); b.className = cls; $('#bannerText').textContent = text; $('#bannerSub').textContent = sub || ''; },
+  wired: false,
+  set(cls, text, subHtml) {
+    const b = $('#banner'); if (b.className !== cls) b.className = cls;
+    $('#bannerSub').classList.toggle('list', /class="iss/.test(subHtml || ''));
+    $('#bannerText').textContent = text;
+    const sub = $('#bannerSub'); if (sub.innerHTML !== subHtml) sub.innerHTML = subHtml || '';
+    if (!this.wired) {   // clicking a listed problem jumps to the panel that found it
+      this.wired = true;
+      const go = e => { const i = e.target.closest('.iss'); if (i?.dataset.go) jumpTo(i.dataset.go); };
+      sub.addEventListener('click', go);
+      sub.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+    }
+  },
   update() {
-    const outs = Monitor.outages.length;
-    if (Monitor.outage) return this.set('bad', 'UPLINK LOST', `No relay answering for ${fmtDur(Date.now() - Monitor.outage.start)} — check the router and modem lights`);
-    if (navigator.onLine === false) return this.set('bad', 'ADAPTER OFFLINE', 'This computer reports no network connection');
-    if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
-    if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
-    const deg = Monitor.degraded();
-    if (deg) return this.set('warn', 'LINK DEGRADED', deg);
-    if (S.shodan && ((S.shodan.vulns || []).length || (S.shodan.ports || []).some(p => (PORTS[p]?.[1] || 2) >= 3))) return this.set('warn', 'EXPOSURE DETECTED', 'Open doors at your IP — see Exposure (left) and run ShieldsUP!');
-    const o = Monitor.overall(Monitor.win * 60000);
-    this.set('ok', 'ALL SYSTEMS NOMINAL', `${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}${outs ? outs + ' outage' + (outs > 1 ? 's' : '') + ' this session' : 'no outages'} · watching ${fmtDur(Date.now() - S.started)}`);
+    const list = [...Alerts.items.values()];   // live link problems are added in front, so an outage heads the list
+    // live link problems: computed fresh every time
+    if (Monitor.outage) list.unshift({ level: 'crit', text: `Internet down ${fmtDur(Date.now() - Monitor.outage.start)}`, tip: 'No relay is answering — check the router and modem lights', go: '#p-tele', title: 'UPLINK LOST' });
+    else if (navigator.onLine === false) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
+    else if (Monitor.samples >= 2) { const deg = Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
+    list.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
+    if (!list.length) {
+      if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
+      if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
+      const o = Monitor.overall(Monitor.win * 60000);
+      return this.set('ok', 'ALL SYSTEMS NOMINAL', esc(`${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}no problems found · watching ${fmtDur(Date.now() - S.started)}`));
+    }
+    const worst = list[0].level;
+    const title = list[0].title || { crit: 'ACT NOW', bad: 'FIX THIS', warn: 'WORTH A LOOK' }[worst];
+    this.set(worst, title, `<span class="cnt">${list.length} ITEM${list.length > 1 ? 'S' : ''}:</span>` + list.map(i => `<span class="iss ${i.level}" role="button" tabindex="0" data-go="${esc(i.go || '')}" title="${esc((i.tip || i.text) + ' — click to show')}">${LV[i.level]} ${esc(i.text)}</span>`).join(''));
   }
 };
 
@@ -1660,7 +1809,7 @@ const Threat = {
     let host = String(raw || '').trim().toLowerCase();
     try { if (/^[a-z]+:\/\//.test(host)) host = new URL(host).hostname; else host = host.split(/[\/?#]/)[0]; } catch { }
     host = host.replace(/^\*\./, '').replace(/\.$/, '');
-    if (!/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/.test(host)) { out.innerHTML = '<span class="warn">That doesn’t look like a website name. Example: <b>example.com</b></span>'; return; }
+    if (!/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/.test(host)) { out.innerHTML = lv('warn', 'That doesn’t look like a website name. Example: <b>example.com</b>'); return; }
     out.innerHTML = `<span class="info">Scanning ${esc(host)} against threat intelligence…</span>`;
     try {
       const [sec, fam, plain] = await Promise.all([
@@ -1670,12 +1819,12 @@ const Threat = {
       const blocked = j => (j.Answer || []).some(a => a.data === '0.0.0.0' || a.data === '::');
       const vt = `<a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}" target="_blank" rel="noopener">VirusTotal ↗</a> · <a href="https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(host)}" target="_blank" rel="noopener">Google Safe Browsing ↗</a>`;
       let msg;
-      if (plain.Status === 3) msg = `<b class="warn">◈ ${esc(host)} does not exist.</b> A link to a non-existent site is often a typo — or a scam domain that was already taken down.`;
-      else if (blocked(sec)) { msg = `<b class="bad">⚠ DANGER — ${esc(host)} is flagged as MALWARE or PHISHING.</b> Do not visit it or enter anything there. ${vt}`; Log.add(`Threat scan: <b>${esc(host)}</b> is on Cloudflare's malware/phishing list.`, 'bad'); Sound.alarm(); }
-      else if (blocked(fam)) msg = `<b class="warn">◈ ${esc(host)} is not malware, but is adult content</b> (blocked by family filters). ${vt}`;
+      if (plain.Status === 3) msg = `<b class="warn">! ${esc(host)} does not exist.</b> A link to a non-existent site is often a typo — or a scam domain that was already taken down.`;
+      else if (blocked(sec)) { msg = `<b class="crit">⚠ DANGER — ${esc(host)} is flagged as MALWARE or PHISHING.</b> Do not visit it or enter anything there. ${vt}`; Log.add(`Threat scan: <b>${esc(host)}</b> is on Cloudflare's malware/phishing list.`, 'crit'); Sound.alarm(); }
+      else if (blocked(fam)) msg = `<b class="warn">! ${esc(host)} is not malware, but is adult content</b> (blocked by family filters). ${vt}`;
       else { const ip = (plain.Answer || []).filter(a => a.type === 1).map(a => a.data)[0]; msg = `<b class="ok">✓ ${esc(host)} is not on Cloudflare's threat list</b>${ip ? ` <span class="mu">(${esc(ip)})</span>` : ''}. That's good, not a guarantee — brand-new scam sites appear daily. Double-check: ${vt}`; }
       out.innerHTML = msg;
-    } catch (e) { out.innerHTML = `<span class="bad">Scan failed: ${esc(e.message || e)}</span>`; }
+    } catch (e) { out.innerHTML = lv('warn', `Scan failed: ${esc(e.message || e)} — try again in a moment.`); }
   }
 };
 const COMMON = ['password', '123456', 'qwerty', 'letmein', 'welcome', 'admin', 'iloveyou', 'monkey', 'dragon', 'football', 'baseball', 'sunshine', 'princess', 'abc123', 'master', 'shadow', 'superman', 'trustno1', 'login', 'starwars', 'hello', 'freedom', 'whatever', 'qazwsx', 'password1'];
@@ -1692,16 +1841,16 @@ const Breach = {
     bits = Math.max(0, bits);
     const secs = Math.pow(2, bits) / 2 / 1e10; // offline attack, 10 billion guesses a second
     const t = secs < 1 ? 'instantly' : secs < 60 ? 'in under a minute' : secs < 3600 ? 'in about ' + Math.round(secs / 60) + ' minutes' : secs < 86400 * 2 ? 'in about ' + Math.round(secs / 3600) + ' hours' : secs < 3.15e7 * 2 ? 'in about ' + Math.round(secs / 86400) + ' days' : secs < 3.15e7 * 1e6 ? 'in about ' + Math.round(secs / 3.15e7).toLocaleString() + ' years' : 'in longer than the age of the universe';
-    const cls = bits < 40 ? 'bad' : bits < 60 ? 'warn' : bits < 80 ? 'info' : 'ok';
+    const cls = bits < 40 ? 'bad' : bits < 60 ? 'warn' : 'ok';
     return { bits, t, cls, label: bits < 40 ? 'WEAK' : bits < 60 ? 'FAIR' : bits < 80 ? 'STRONG' : 'FORTRESS' };
   },
   meter(pw) {
     const s = this.strength(pw), m = $('#pwMeter');
     m.style.width = clamp(s.bits / 100 * 100, pw ? 4 : 0, 100) + '%';
-    m.style.background = { bad: '#ff4d5e', warn: '#ffc53d', info: '#3cf2ff', ok: '#62ffa8' }[s.cls] || 'transparent';
+    m.style.background = { bad: '#ff4d5e', warn: '#ffe03d', ok: '#4dff8f' }[s.cls] || 'transparent';
   },
   async check(pw) {
-    const out = $('#resBreach'); if (!pw) { out.innerHTML = '<span class="warn">Type a password first.</span>'; return; }
+    const out = $('#resBreach'); if (!pw) { out.innerHTML = lv('warn', 'Type a password first.'); return; }
     out.innerHTML = '<span class="info">Checking 900+ million leaked passwords…</span>';
     try {
       const h = (await sha1Hex(pw)).toUpperCase(), pre = h.slice(0, 5), suf = h.slice(5);
@@ -1710,10 +1859,10 @@ const Breach = {
       const n = line ? parseInt(line.split(':')[1]) : 0;
       const s = this.strength(pw);
       out.innerHTML = (n
-        ? `<b class="bad">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first. Stop using it everywhere.`
+        ? `<b class="crit">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first. Stop using it everywhere.`
         : `<b class="ok">✓ Not found in any known breach.</b>`) +
-        ` <span class="${s.cls}">Strength: ${s.label}</span> <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`;
-    } catch (e) { out.innerHTML = `<span class="bad">Check failed: ${esc(e.message || e)}</span>`; }
+        ` ${lv(s.cls, 'Strength: ' + s.label)} <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`;
+    } catch (e) { out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)} — try again in a moment.`); }
     $('#inBreach').value = ''; this.meter('');
   }
 };
@@ -1804,6 +1953,11 @@ const TIPS = [
   'Hover before you click: the real address of a link is what counts, not the text.'
 ];
 function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
+// Jump to where a problem was found: a panel (#p-…) or a checklist item (pi:id).
+function jumpTo(go) {
+  if (go.startsWith("pi:")) return Protocols.focus(go.slice(3));
+  const p = $(go); if (!p) return; p.scrollIntoView({ block: "nearest", behavior: "smooth" }); flash(go);
+}
 function clockTick() {
   $('#clock').textContent = hhmmss();
   $('#uptime').textContent = fmtDur(Date.now() - S.started);
@@ -1837,6 +1991,7 @@ async function rescan() {
 function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
   if (e.key === 'Escape') { if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
@@ -1905,6 +2060,7 @@ async function main() {
   Sound.good();
   await sleep(700); Boot.end();
   Score.update(); Banner.update();
+  await sleep(6000); Speed.autoMaybe();
 }
 main();
 })();
