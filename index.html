@@ -776,7 +776,7 @@ const Bg = {
    ===================================================================== */
 const Boot = {
   el: null, n: 0, total: 7, gone: false,
-  start() { this.el = $('#boot'); const skip = () => this.end(); addEventListener('keydown', skip, { once: true }); this.el.addEventListener('click', skip, { once: true }); setTimeout(skip, 9000); },
+  start() { this.el = $('#boot'); const skip = () => this.end(); addEventListener('keydown', skip, { once: true }); this.el.addEventListener('click', skip, { once: true }); setTimeout(skip, 25000); },  // safety net if a check hangs
   line(text) {
     if (this.gone) return null;
     const d = document.createElement('div'); d.innerHTML = `<span>${esc(text)}</span><span class="dots"></span><span class="res">···</span>`;
@@ -1041,7 +1041,9 @@ const Monitor = {
     for (; ;) {
       const t0 = performance.now();
       if (!this.paused && !this.held) await this.tick();
-      await sleep(Math.max(150, this.interval * 1000 - (performance.now() - t0)));
+      // the first round only warms up the connections, so take the first real measurement right away
+      const gap = this.samples === 1 ? 300 : this.interval * 1000;
+      await sleep(Math.max(150, gap - (performance.now() - t0)));
     }
   },
   async ping(t) { const s = performance.now(); try { await fetchT(t.url(), { mode: 'no-cors' }, 4000); return performance.now() - s; } catch { return null; } },
@@ -1075,7 +1077,8 @@ const Monitor = {
         } else if (this.failStreak === 1) Log.add('Blip: every relay missed one measurement, then answered again.', 'warn');
         this.outage = null; this.failStreak = 0;
       }
-      if (this._first) { this._first(); this._first = null; }
+      // "first tick" = first round with a real (non-warm-up) answer; after 3 silent rounds, report no answer
+      if (this._first && (this.overall(60000)?.avg != null || this.samples >= 3)) { this._first(); this._first = null; }
       this.render(); Banner.update(); Score.updateSoon();
     } finally { this.busy = false; }
   },
@@ -2110,7 +2113,7 @@ async function main() {
   await Promise.race([Promise.all([machine, relays, leaks]), sleep(4000)]);
   Boot.ok(Boot.line('DEFENSE GRID ENGAGED'), 'READY', 'ok');
   Sound.good();
-  await sleep(700); Boot.end();
+  await sleep(5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
   Score.update(); Banner.update();
   await sleep(6000); Speed.autoMaybe();
 }
