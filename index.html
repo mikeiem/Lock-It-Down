@@ -232,7 +232,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 #log .ok span{color:var(--gr)}#log .warn span{color:var(--am)}#log .bad span{color:var(--rd);font-weight:700}#log .crit span{color:var(--rd);font-weight:800}#log .info span{color:var(--tx)}
 
 /* ---------- tools (threat + breach) ---------- */
-.tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;gap:.2rem;overflow:auto;padding:.55rem .95rem .75rem 1.05rem}
+.tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto;align-content:start;gap:.7rem;overflow:auto;padding:.55rem .95rem .75rem 1.05rem}
 .trow{display:flex;gap:.4rem}
 .trow input{flex:1;min-width:0;font:600 .85rem var(--mono);color:#fff;background:#03121a;border:1px solid var(--ln);padding:.42rem .55rem;outline:none}
 .trow input:focus{border-color:var(--cy);box-shadow:0 0 .8rem rgba(60,242,255,.35)}
@@ -430,8 +430,8 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       <article class="panel" id="p-tele">
         <div class="ph"><span class="code">ZΞ-04</span><h2>VITAL SIGNS</h2><span class="sub">Live round-trip time to four planetary relays · like the app's ping monitor</span>
           <span class="acts">
-            <select class="sel" id="selInt" title="How often to measure (keys 1 / 2 / 5)"><option value="1">every 1 s</option><option value="2">every 2 s</option><option value="5">every 5 s</option></select>
-            <select class="sel" id="selWin" title="Chart window (key W)"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+            <select class="sel" id="selInt" title="How often to ping the four relays (keys 1 / 2 / 5)"><option value="1">ping every 1 s</option><option value="2">ping every 2 s</option><option value="5">ping every 5 s</option></select>
+            <select class="sel" id="selWin" title="How much history the chart and averages cover (key W)"><option value="1">chart: last 1 min</option><option value="5">chart: last 5 min</option><option value="15">chart: last 15 min</option><option value="30">chart: last 30 min</option></select>
             <button class="btn small" id="btnPause">❚❚ Pause<kbd>P</kbd></button>
           </span></div>
         <div class="tele">
@@ -488,7 +488,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       </article>
 
       <article class="panel" id="p-tools">
-        <div class="ph"><span class="code">ZΞ-08</span><h2>THREAT SCANNERS</h2><span class="sub">Check a website · check a password</span></div>
+        <div class="ph"><span class="code">ZΞ-08</span><h2>THREAT SCANNERS</h2><span class="sub">Check a website · an email · a password</span></div>
         <div class="tools">
           <div>
             <div class="subh" style="margin-top:0">IS THIS WEBSITE DANGEROUS? <kbd>T</kbd></div>
@@ -496,7 +496,12 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
             <div class="result" id="resThreat"><span class="note">Checked against Cloudflare's malware &amp; phishing intelligence. <a href="#" id="tryThreat">Try a test threat</a></span></div>
           </div>
           <div>
-            <div class="subh">HAS THIS PASSWORD LEAKED? <kbd>B</kbd></div>
+            <div class="subh">HAS MY EMAIL BEEN IN A DATA BREACH? <kbd>M</kbd></div>
+            <form class="trow" id="fEmail" autocomplete="off"><input id="inEmail" type="email" placeholder="type your email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Check</button></form>
+            <div class="result" id="resEmail"><span class="note">Checked free with <a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a>, an open breach database (your address goes to them for the lookup; nothing is saved here). For the full story and free alerts about future breaches: <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener" class="hibp">Have I Been Pwned ↗</a></span></div>
+          </div>
+          <div>
+            <div class="subh">HAS THIS PASSWORD LEAKED? <kbd>B</kbd> <span class="mu" style="letter-spacing:0;font-weight:normal">optional</span></div>
             <form class="trow" id="fBreach" autocomplete="off"><input id="inBreach" type="password" placeholder="type a password to test" autocomplete="new-password" spellcheck="false"><button class="btn small" type="button" id="btnShowPw" title="Show / hide">👁</button><button class="btn" type="submit">Check</button></form>
             <div class="meter"><i id="pwMeter"></i></div>
             <div class="result" id="resBreach"><span class="note">The password never leaves this page: only the first 5 characters of its SHA-1 fingerprint go to Have I Been Pwned (k-anonymity). Nothing is saved.</span></div>
@@ -556,6 +561,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
         <div><kbd>⇩ Save</kbd> <kbd>⇧ Load</kbd><span>Back up your ticks &amp; settings to a file / restore them in any browser</span></div>
         <div><kbd>L</kbd><span>Next Intel Library category</span></div>
         <div><kbd>T</kbd><span>Type a website to scan for threats</span></div>
+        <div><kbd>M</kbd><span>Type an email address to check for data breaches</span></div>
         <div><kbd>B</kbd><span>Type a password to check for leaks</span></div>
         <div><kbd>A</kbd><span>Sound effects &amp; outage alarm on / off</span></div>
         <div><kbd>F</kbd><span>Full screen on / off</span></div>
@@ -574,7 +580,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       <p><b>How it works.</b> Everything runs inside your browser — nothing to install and no server of ours. The page talks directly to:
         <b>ipwho.is</b> and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
         <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
-        (5 characters of a password's hash), and Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check). Your ticks, plan speed and test history are saved only in this browser.</p>
+        (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), and Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check). Your ticks, plan speed and test history are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
         but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
         devices on your network — that's what the Network Tester app is for.</p>
@@ -1868,6 +1874,47 @@ const Breach = {
   }
 };
 
+/* EMAIL BREACH CHECK. Have I Been Pwned's email search needs a paid key and refuses web pages,
+   so the lookup uses XposedOrNot's free, open API; the HIBP link copies the address for pasting. */
+const EmailCheck = {
+  last: '',
+  hibpLink: 'Have I Been Pwned ↗',
+  copy() {
+    if (!this.last) return;
+    navigator.clipboard?.writeText(this.last).then(() => Log.add('Email address copied: paste it into Have I Been Pwned.', 'info')).catch(() => { });
+  },
+  async check(raw) {
+    const out = $('#resEmail'), email = String(raw || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { out.innerHTML = lv('warn', 'That doesn’t look like an email address. Example: <b>name@gmail.com</b>'); return; }
+    this.last = email;
+    const hibp = `<a href="https://haveibeenpwned.com/" target="_blank" rel="noopener" class="hibp" title="Opens Have I Been Pwned; your address is copied so you can paste it">${this.hibpLink}</a>`;
+    out.innerHTML = '<span class="info">Searching known data breaches…</span>';
+    try {
+      const r = await fetchT('https://api.xposedornot.com/v1/check-email/' + encodeURIComponent(email), { headers: { accept: 'application/json' } }, 10000);
+      if (r.status === 404) {
+        out.innerHTML = `<b class="ok">✓ ${esc(email)} was not found in any known breach.</b> <span class="mu">Good news, though no database sees every leak.</span> Turn on free alerts for future breaches at ${hibp}`;
+        Log.add('Email breach check: not found in any known breach.', 'ok');
+        return;
+      }
+      if (r.status === 429) throw new Error('too many checks in a row — wait a minute');
+      if (!r.ok) throw new Error('the breach service answered ' + r.status);
+      const j = await r.json();
+      const names = [...new Set((j.breaches || []).flat().filter(Boolean))];
+      if (!names.length) {
+        out.innerHTML = `<b class="ok">✓ ${esc(email)} was not found in any known breach.</b> Free alerts for future breaches: ${hibp}`;
+        return;
+      }
+      const shown = names.slice(0, 12).map(esc).join(', ') + (names.length > 12 ? ` and ${names.length - 12} more` : '');
+      out.innerHTML = `<b class="crit">⚠ Found in ${names.length} data breach${names.length > 1 ? 'es' : ''}:</b> ${shown}.`
+        + ` <span class="mu">Change the password on those sites, and anywhere you reused it. Turn on two-step sign-in for your email first.</span>`
+        + ` Details &amp; alerts: ${hibp} <span class="mu">(clicking it copies your address, ready to paste there)</span>`;
+      Log.add(`Email breach check: found in <b>${names.length}</b> known breach${names.length > 1 ? 'es' : ''}.`, 'warn');
+    } catch (e) {
+      out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)}. You can search directly at `) + hibp;
+    }
+  }
+};
+
 /* =====================================================================
    INTEL LIBRARY
    ===================================================================== */
@@ -2003,6 +2050,7 @@ function keys(e) {
     'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
     '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
     't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
+    'm': () => { $('#inEmail').focus(); flash('#p-tools'); },
     'a': () => Sound.toggle(), 'f': () => toggleFull()
   }[k.length === 1 ? k.toLowerCase() : k];
   if (act) { e.preventDefault(); act(); }
@@ -2024,6 +2072,9 @@ function wire() {
   $('#fThreat').onsubmit = e => { e.preventDefault(); Threat.scan($('#inThreat').value); };
   $('#tryThreat').onclick = e => { e.preventDefault(); $('#inThreat').value = 'malware.testcategory.com'; Threat.scan('malware.testcategory.com'); };
   $('#fBreach').onsubmit = e => { e.preventDefault(); Breach.check($('#inBreach').value); };
+  $('#fEmail').onsubmit = e => { e.preventDefault(); EmailCheck.check($('#inEmail').value); };
+  // Have I Been Pwned can't be asked from this page, so its links copy the typed address for pasting there.
+  $('#resEmail').addEventListener('click', e => { if (e.target.closest('a.hibp')) EmailCheck.copy(); });
   $('#inBreach').addEventListener('input', e => Breach.meter(e.target.value));
   $('#btnShowPw').onclick = () => { const i = $('#inBreach'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $('#btnSound').classList.toggle('on', Sound.on);
