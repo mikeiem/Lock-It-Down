@@ -219,6 +219,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .tab span{float:right;font-family:var(--mono);letter-spacing:0}
 .tab.act{color:#fff;border-color:var(--cy);background:rgba(60,242,255,.14);box-shadow:inset 0 -2px 0 var(--cy)}
 .consoles{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--mu);margin-bottom:.55rem}
+.consoles .rbrand{display:inline-flex;align-items:center;gap:.4rem;color:var(--cy);font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-right:.4rem}
+.consoles .rlbl{margin:0 .15rem 0 .35rem}
+.consoles .rlbl b{color:var(--tx);font-weight:600}
+.rnote{font-size:.72rem;color:var(--mu);margin:-.2rem 0 .55rem;padding:.3rem .6rem;border-left:2px solid var(--am);background:rgba(255,197,61,.05)}
 .plist{list-style:none;display:flex;flex-direction:column;gap:.38rem}
 .pi{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:.45rem .55rem;border:1px solid var(--ln2);background:rgba(60,242,255,.025);transition:background .2s}
 .pi:hover{background:rgba(60,242,255,.07)}
@@ -1271,7 +1275,7 @@ const Speed = {
       ['Lag uploading', `${fmtMs(last.ul)} <small class="${last.ul - last.idle > 60 ? 'warn' : ''}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
       ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${last.colo ? ' · ' + esc(last.colo) : ''}`]
     ].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-    const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: 'Big lag under load. Turn on Adaptive QoS / Smart Queue in the router.', F: 'Severe bufferbloat — video calls will freeze during downloads. Turn on QoS (ASUS: Adaptive QoS → Bandwidth monitor).' }[last.grade] || '';
+    const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: `Big lag under load. Turn on ${Router.cur.qos}.`, F: `Severe bufferbloat — video calls will freeze during downloads. Fix: ${Router.cur.qos}.` }[last.grade] || '';
     $('#planNote').innerHTML = plan
       ? `Delivering <b class="${last.down / plan >= .8 ? 'ok' : last.down / plan >= .5 ? 'warn' : 'bad'}">${Math.round(last.down / plan * 100)}%</b> of the ${plan} Mbps you pay for. ${esc(bloatTip)}`
       : esc(bloatTip) + ' <span class="mu">Enter your plan speed to grade your provider.</span>';
@@ -1290,18 +1294,19 @@ const gradeClass = g => /^A/.test(g) ? 'ok' : g === 'B' ? 'info' : g === 'C' ? '
 const L = (t, u) => ({ t, u });
 const PROTOCOLS = [
   { id: 'router', name: 'ROUTER', axis: 'ROUTER', items: [
-    { id: 'r-admin', w: 3, t: "Change the router's admin password", why: 'A default or weak admin password lets anyone on your Wi-Fi — or malware on any device — rewrite your router.', how: "Open the router page (buttons above). ASUS: Administration → System → Router Login Password. Use a long passphrase and save it in a password manager.", links: [L('RouterSecurity.org checklist', 'https://routersecurity.org/checklist.php')] },
-    { id: 'r-fw', w: 3, t: 'Firmware up to date, auto-update on', why: 'Routers are a top target; criminals use known bugs in old firmware within days of them being published.', how: 'ASUS: Administration → Firmware Upgrade → Check, and turn on Auto Firmware Upgrade. If your router has had no update in years, it is end-of-life — replace it.', links: [L('ASUS security advisories', 'https://www.asus.com/content/asus-product-security-advisory/')] },
-    { id: 'r-remote', w: 3, t: 'Remote management from the internet OFF', why: 'Router login pages exposed to the internet are attacked around the clock by botnets.', how: 'ASUS: Administration → System → Enable Web Access from WAN: No. Turn off SSH and Telnet too. Then confirm with the ShieldsUP! probe (left).', links: [L('GRC ShieldsUP!', 'https://www.grc.com/shieldsup')] },
-    { id: 'r-wpa', w: 3, t: 'Wi-Fi uses WPA3 or WPA2-AES', why: 'WEP and old WPA/TKIP can be cracked in minutes by someone parked outside.', how: "ASUS: Wireless → General → Authentication Method: WPA2/WPA3-Personal, WPA Encryption: AES. Never 'Open System' or WEP." },
+    // k = which brand-specific "where to click" path (ROUTERS[brand].p[k]) goes in front of the how text.
+    { id: 'r-admin', k: 'admin', w: 3, t: "Change the router's admin password", why: 'A default or weak admin password lets anyone on your Wi-Fi — or malware on any device — rewrite your router.', how: 'Use a long passphrase and save it in a password manager.', links: [L('RouterSecurity.org checklist', 'https://routersecurity.org/checklist.php')] },
+    { id: 'r-fw', k: 'fw', w: 3, t: 'Firmware up to date, auto-update on', why: 'Routers are a top target; criminals use known bugs in old firmware within days of them being published.', how: 'If your router has had no update in years, it is end-of-life — replace it.', brandLink: true },
+    { id: 'r-remote', k: 'remote', w: 3, t: 'Remote management from the internet OFF', why: 'Router login pages exposed to the internet are attacked around the clock by botnets.', how: 'Turn off SSH and Telnet too if your router has them. Then confirm with the ShieldsUP! probe (left).', links: [L('GRC ShieldsUP!', 'https://www.grc.com/shieldsup')] },
+    { id: 'r-wpa', k: 'wpa', w: 3, t: 'Wi-Fi uses WPA3 or WPA2-AES', why: 'WEP and old WPA/TKIP can be cracked in minutes by someone parked outside.', how: "Never 'Open', WEP or WPA-TKIP." },
     { id: 'r-wifipass', w: 2, t: "Long, unique Wi-Fi password (not the sticker's)", why: "Sticker passwords can sometimes be predicted from the model, and everyone who ever visited knows the old one.", how: "Use 4+ random words, e.g. 'copper-lantern-river-tulip'. Change it if it has been shared widely, then reconnect your devices." },
-    { id: 'r-wps', w: 2, t: 'WPS turned off', why: "WPS's 8-digit PIN can be brute-forced to reveal your Wi-Fi password.", how: 'ASUS: Wireless → WPS → Enable WPS: Off. Other brands: look for WPS or "Push button connect".' },
-    { id: 'r-upnp', w: 2, t: 'UPnP off (unless a game console truly needs it)', why: 'UPnP lets any device — or malware — open holes in your firewall without asking you.', how: "ASUS: WAN → Internet Connection → Enable UPnP: No. Then run ShieldsUP!'s Instant UPnP test. Consoles may show 'Strict NAT' — fine for most people." },
-    { id: 'r-ports', w: 2, t: "No port forwarding you don't use", why: 'Every forwarded port is an open door from the internet into a device in your home.', how: 'ASUS: WAN → Virtual Server / Port Forwarding — delete old rules (old cameras, game servers). Then ShieldsUP! should show all Stealth.' },
-    { id: 'r-guest', w: 2, t: 'Smart devices on a guest / IoT network', why: 'Washers, TVs, cameras and plugs rarely get security updates. Keep them away from your PCs and phones.', how: "ASUS: Guest Network (or Guest Network Pro → IoT Network). Leave 'Access Intranet' off and move appliances, TVs and cameras onto it." },
-    { id: 'r-dns', w: 2, t: 'Malware-blocking DNS for the whole house', why: 'Free and invisible: blocks known scam and malware sites for every device, even the TV.', how: 'ASUS: WAN → Internet Connection → DNS Server: 1.1.1.2 and 1.0.0.2 (Cloudflare malware blocking) or 9.9.9.9 and 149.112.112.112 (Quad9). Also turn on AiProtection → Malicious Sites Blocking.', links: [L('Cloudflare for Families', 'https://one.one.one.one/family/'), L('Quad9', 'https://quad9.net/')] },
-    { id: 'r-devices', w: 1, t: 'Review the connected-device list monthly', why: 'An unknown device can mean a neighbor — or worse — is on your Wi-Fi.', how: 'ASUS: Network Map → Clients. Give every device a name; if one is unknown and stays, change the Wi-Fi password.' },
-    { id: 'r-eol', w: 2, t: 'Router is still supported by its maker', why: 'An end-of-life router never gets another security fix.', how: "Check the maker's support page for your model. Older than ~5 years with no firmware this year? Replace it — Wi-Fi 6/7 models are faster too." }
+    { id: 'r-wps', k: 'wps', w: 2, t: 'WPS turned off', why: "WPS's 8-digit PIN can be brute-forced to reveal your Wi-Fi password.", how: '' },
+    { id: 'r-upnp', k: 'upnp', w: 2, t: 'UPnP off (unless a game console truly needs it)', why: 'UPnP lets any device — or malware — open holes in your firewall without asking you.', how: "Then run ShieldsUP!'s Instant UPnP test. Consoles may show 'Strict NAT' — fine for most people." },
+    { id: 'r-ports', k: 'ports', w: 2, t: "No port forwarding you don't use", why: 'Every forwarded port is an open door from the internet into a device in your home.', how: 'Delete old rules (old cameras, game servers). Then ShieldsUP! should show all Stealth.' },
+    { id: 'r-guest', k: 'guest', w: 2, t: 'Smart devices on a guest / IoT network', why: 'Washers, TVs, cameras and plugs rarely get security updates. Keep them away from your PCs and phones.', how: "Move appliances, TVs and cameras onto it, and don't let it reach your other devices." },
+    { id: 'r-dns', k: 'dns', w: 2, t: 'Malware-blocking DNS for the whole house', why: 'Free and invisible: blocks known scam and malware sites for every device, even the TV.', how: 'Use 1.1.1.2 and 1.0.0.2 (Cloudflare malware blocking) or 9.9.9.9 and 149.112.112.112 (Quad9). If the router won\'t let you change DNS, set it on each PC and phone instead.', links: [L('Cloudflare for Families', 'https://one.one.one.one/family/'), L('Quad9', 'https://quad9.net/')] },
+    { id: 'r-devices', k: 'devices', w: 1, t: 'Review the connected-device list monthly', why: 'An unknown device can mean a neighbor — or worse — is on your Wi-Fi.', how: 'Give every device a name; if one is unknown and stays, change the Wi-Fi password.' },
+    { id: 'r-eol', w: 2, t: 'Router is still supported by its maker', why: 'An end-of-life router never gets another security fix.', how: "Check the maker's support page for your model. Older than ~5 years with no firmware this year? Replace it — Wi-Fi 6/7 models are faster too. Internet-company boxes are updated by the company; ask for a new one if yours is very old.", brandLink: true }
   ] },
   { id: 'pc', name: 'COMPUTER', axis: 'COMPUTER', items: [
     { id: 'c-update', w: 3, t: 'Automatic updates on (Windows / macOS)', why: 'Most attacks use holes that were already fixed by an update the victim had not installed.', how: "Windows: Settings → Windows Update → turn on 'Get the latest updates as soon as they're available'. Mac: System Settings → General → Software Update → Automatic updates: all on." },
@@ -1338,6 +1343,179 @@ const PROTOCOLS = [
     { id: 'h-public', w: 1, t: 'Careful on public Wi-Fi', why: 'Fake hotspots can impersonate a café or hotel network.', how: "Use your phone's hotspot or a reputable VPN when traveling; never click through certificate warnings." }
   ] }
 ];
+
+/* Router brands: where each setting lives. A web page can't tell what router someone has,
+   so they pick it; the choice is saved in this browser. Menu names vary by model and
+   firmware, so paths say where to look rather than promise exact wording. */
+const ROUTERS = {
+  other: { n: 'Not sure / other', s: 'Where to look', hosts: [], app: '',
+    note: "Not sure? The brand is printed on the router; the sign-in address and password are usually on its sticker. Internet-company boxes are often run from that company's app.",
+    sup: L('RouterSecurity.org checklist', 'https://routersecurity.org/checklist.php'), qos: 'Smart Queue / SQM / QoS', p: {
+      admin: 'Administration, System or Management → admin / login password',
+      fw: 'Administration, System or Advanced → Firmware (or Router) Update → check, and turn on automatic updates',
+      remote: 'Administration or Advanced → Remote Management / Web Access from WAN / Remote Access: off',
+      wpa: 'Wireless or Wi-Fi → Security: WPA3-Personal or WPA2/WPA3, encryption AES',
+      wps: 'Wireless or Wi-Fi → WPS (sometimes called "Push button connect" or "Router PIN"): off',
+      upnp: 'Advanced, NAT or WAN → UPnP: off',
+      ports: 'Advanced, NAT or Firewall → Port Forwarding / Virtual Server / Gaming',
+      guest: 'Wireless or Wi-Fi → Guest Network (or IoT Network): on, with "access my local network" off',
+      dns: 'Internet, WAN or Network → DNS server: set your own',
+      devices: 'Network Map, Attached Devices, Clients or Device List' } },
+  asus: { n: 'ASUS', s: 'ASUS', hosts: ['router.asus.com', '192.168.50.1'], app: 'ASUS Router app',
+    sup: L('ASUS security advisories', 'https://www.asus.com/content/asus-product-security-advisory/'), qos: 'Adaptive QoS (ASUS: Adaptive QoS → Bandwidth monitor)', p: {
+      admin: 'Administration → System → Router Login Password',
+      fw: 'Administration → Firmware Upgrade → Check, and turn on Auto Firmware Upgrade',
+      remote: 'Administration → System → Enable Web Access from WAN: No',
+      wpa: 'Wireless → General → Authentication Method: WPA2/WPA3-Personal, WPA Encryption: AES',
+      wps: 'Wireless → WPS → Enable WPS: Off',
+      upnp: 'WAN → Internet Connection → Enable UPnP: No',
+      ports: 'WAN → Virtual Server / Port Forwarding',
+      guest: "Guest Network (or Guest Network Pro → IoT Network), with 'Access Intranet' off",
+      dns: 'WAN → Internet Connection → DNS Server. Also turn on AiProtection → Malicious Sites Blocking',
+      devices: 'Network Map → Clients' } },
+  netgear: { n: 'NETGEAR (Nighthawk / Orbi)', s: 'NETGEAR', hosts: ['routerlogin.net', '192.168.1.1'], app: 'Nighthawk or Orbi app',
+    sup: L('NETGEAR security advisories', 'https://www.netgear.com/about/security/'), qos: 'Dynamic QoS (Advanced → Setup → QoS)', p: {
+      admin: 'Advanced → Administration → Set Password',
+      fw: 'Advanced → Administration → Firmware Update (Router Update) → Check',
+      remote: 'Advanced → Advanced Setup → Remote Management: off',
+      wpa: 'Wireless → Security Options: WPA2-PSK [AES] or WPA3-Personal',
+      wps: "Advanced → Advanced Setup → Wireless Settings → Enable Router's PIN: unchecked",
+      upnp: 'Advanced → Advanced Setup → UPnP → Turn UPnP On: unchecked',
+      ports: 'Advanced → Advanced Setup → Port Forwarding / Port Triggering',
+      guest: 'Guest Network: on, with "Allow guests to see each other and access my local network" unchecked',
+      dns: 'Internet → Domain Name Server (DNS) Address → Use These DNS Servers',
+      devices: 'Attached Devices' } },
+  tplink: { n: 'TP-Link (Archer / Deco)', s: 'TP-Link', hosts: ['tplinkwifi.net', '192.168.0.1'], app: 'Tether or Deco app',
+    note: 'Deco mesh systems are set up in the Deco app rather than a web page.',
+    sup: L('TP-Link security advisories', 'https://www.tp-link.com/us/press/security-advisory/'), qos: 'QoS (Advanced → QoS)', p: {
+      admin: 'Advanced → System → Administration → Account Management',
+      fw: 'Advanced → System → Firmware Update → Online Update, and turn on Auto Update',
+      remote: 'Advanced → System → Administration → Remote Management: off',
+      wpa: 'Advanced → Wireless → Wireless Settings → Security: WPA2/WPA3-Personal',
+      wps: 'Advanced → Wireless → WPS: off',
+      upnp: 'Advanced → NAT Forwarding → UPnP: off',
+      ports: 'Advanced → NAT Forwarding → Virtual Servers / Port Forwarding',
+      guest: 'Advanced → Guest Network: on, with "Allow guests to see each other and access my local network" off',
+      dns: 'Advanced → Network → Internet → Advanced settings → DNS: use the following DNS addresses',
+      devices: 'Network Map → Clients' } },
+  linksys: { n: 'Linksys (Velop)', s: 'Linksys', hosts: ['myrouter.local', '192.168.1.1'], app: 'Linksys app',
+    sup: L('Linksys support', 'https://support.linksys.com/'), qos: 'Media Prioritization / QoS', p: {
+      admin: 'Connectivity → Basic → Router Password',
+      fw: 'Connectivity → Basic → Firmware Update → Check for Updates, Automatic on',
+      remote: 'Connectivity → Administration → Remote management access: off',
+      wpa: 'Wi-Fi Settings → Wireless → Security mode: WPA2/WPA3 Mixed Personal or WPA3',
+      wps: 'Wi-Fi Settings → WPS: off',
+      upnp: 'Connectivity → Administration → UPnP: off',
+      ports: 'Security → Apps and Gaming → Single Port / Port Range Forwarding',
+      guest: 'Guest Access: on',
+      dns: 'Connectivity → Internet Settings → Edit → DNS',
+      devices: 'Device List' } },
+  eero: { n: 'eero (Amazon)', s: 'eero', hosts: [], app: 'eero app',
+    note: 'eero has no web page: everything is in the eero app. Protect the app account with a strong password and two-step login.',
+    sup: L('eero support', 'https://support.eero.com/'), qos: 'Optimize for conferencing and gaming (eero app → Settings → Network settings)', p: {
+      admin: 'eero app account → turn on two-step verification (there is no separate router password)',
+      fw: 'eero app → Settings → Software updates (they install automatically)',
+      remote: 'nothing to turn off: there is no web login to expose. Protect the app account instead',
+      wpa: 'eero app → Settings → Network settings → WPA3: on',
+      wps: 'eero has no WPS — nothing to do',
+      upnp: 'eero app → Settings → Network settings → UPnP: off',
+      ports: 'eero app → Settings → Network settings → Reservations & port forwarding',
+      guest: 'eero app → Settings → Guest network',
+      dns: 'eero app → Settings → Network settings → DNS → Custom (or eero Plus → Block malicious content)',
+      devices: 'eero app → home screen → devices' } },
+  google: { n: 'Google Nest Wifi / Google Wifi', s: 'Google', hosts: [], app: 'Google Home app',
+    note: 'Google Wifi has no web page: everything is in the Google Home app. Protect your Google account with two-step login.',
+    sup: L('Google Nest help', 'https://support.google.com/googlenest/'), qos: 'Device priority (Google Home → Wi-Fi)', p: {
+      admin: 'Google Home app → it uses your Google account, so give that a strong password and two-step login',
+      fw: 'updates install automatically',
+      remote: 'nothing to turn off: there is no web login to expose. Protect the Google account instead',
+      wpa: 'Google Home app → Wi-Fi → Settings → Network settings → WPA3 (newer models)',
+      wps: 'Google Wifi has no WPS — nothing to do',
+      upnp: 'Google Home app → Wi-Fi → Settings → Advanced networking → UPnP: off',
+      ports: 'Google Home app → Wi-Fi → Settings → Advanced networking → Port management',
+      guest: 'Google Home app → Wi-Fi → Guest network',
+      dns: 'Google Home app → Wi-Fi → Settings → Advanced networking → DNS → Custom',
+      devices: 'Google Home app → Wi-Fi → Devices' } },
+  fios: { n: 'Verizon Fios router', s: 'Verizon Fios', hosts: ['myfiosgateway.com', '192.168.1.1'], app: 'My Fios app',
+    note: 'The default admin password is on the router sticker. Verizon pushes firmware updates.',
+    sup: L('Verizon internet help', 'https://www.verizon.com/support/residential/internet'), qos: 'QoS (if your model has it)', p: {
+      admin: 'sign in with the sticker password, then change the admin password (Settings or Utilities)',
+      fw: 'Verizon updates it automatically — check the version under System Info',
+      remote: 'Advanced → Remote Administration: off',
+      wpa: 'Wi-Fi → Advanced Settings → Security: WPA2 or WPA3',
+      wps: 'Wi-Fi → WPS: off',
+      upnp: 'Advanced → UPnP: off',
+      ports: 'Advanced → Port Forwarding',
+      guest: 'Wi-Fi → Guest Wi-Fi (or My Fios app → Internet → Guest network)',
+      dns: 'Advanced → DNS server (some models lock it)',
+      devices: 'Devices (or My Fios app → Internet → Devices)' } },
+  spectrum: { n: 'Spectrum router', s: 'Spectrum', hosts: ['192.168.1.1'], app: 'My Spectrum app',
+    note: 'Spectrum routers are mostly run from the My Spectrum app, and many settings are locked. For full control, put your own router behind it.',
+    sup: L('Spectrum internet help', 'https://www.spectrum.net/support/internet'), qos: 'your own router with Smart Queue (Spectrum boxes rarely offer it)', p: {
+      admin: 'My Spectrum app → give the Spectrum account a strong password and two-step login',
+      fw: 'Spectrum updates it automatically',
+      remote: 'managed by Spectrum — protect your My Spectrum login',
+      wpa: 'My Spectrum app → Services → Internet → your network → Wi-Fi settings',
+      wps: 'if there is no WPS setting in the app, just never use the WPS button',
+      upnp: 'My Spectrum app → Services → Internet → Advanced settings (if offered)',
+      ports: 'My Spectrum app → Services → Internet → Advanced settings → Port forwarding',
+      guest: 'My Spectrum app → Services → Internet → Guest network (newer routers)',
+      dns: 'Spectrum usually locks DNS',
+      devices: 'My Spectrum app → Services → Internet → connected devices' } },
+  optimum: { n: 'Optimum router', s: 'Optimum', hosts: ['192.168.1.1'], app: 'Optimum app',
+    note: 'Optimum gateways are mostly run from the Optimum app, and many settings are locked.',
+    sup: L('Optimum support', 'https://www.optimum.net/support/'), qos: 'your own router with Smart Queue', p: {
+      admin: 'Optimum app / optimum.net account → strong password and two-step login; change the router admin password if the web page offers it',
+      fw: 'Optimum updates it automatically',
+      remote: 'managed by Optimum — protect your optimum.net login',
+      wpa: 'Optimum app → Internet → Wi-Fi settings',
+      wps: 'Wi-Fi settings → WPS: off (if shown)',
+      upnp: 'router web page → Advanced → UPnP: off (if shown)',
+      ports: 'Optimum app or router web page → Port forwarding',
+      guest: 'Optimum app → Internet → Guest network (if offered)',
+      dns: 'Optimum usually locks DNS',
+      devices: 'Optimum app → Internet → connected devices' } },
+  xfinity: { n: 'Xfinity (Comcast) gateway', s: 'Xfinity', hosts: ['10.0.0.1'], app: 'Xfinity app',
+    note: 'Older Xfinity gateways shipped with admin / password as the login — change it. Comcast pushes firmware updates.',
+    sup: L('Xfinity internet help', 'https://www.xfinity.com/support/internet'), qos: 'your own router with Smart Queue (Xfinity gateways have none)', p: {
+      admin: '10.0.0.1 → Troubleshooting → Change Password',
+      fw: 'Comcast updates it automatically',
+      remote: '10.0.0.1 → Advanced → Remote Management: off',
+      wpa: 'Xfinity app → WiFi → View WiFi equipment → Edit WiFi settings (it uses WPA2/WPA3)',
+      wps: '10.0.0.1 → Gateway → Connection → Wi-Fi → WPS: off',
+      upnp: '10.0.0.1 → Advanced → Device Discovery → UPnP: Disable',
+      ports: 'Xfinity app → WiFi → View WiFi equipment → Advanced settings → Port forwarding',
+      guest: 'Xfinity gateways have no private guest network ("xfinitywifi" is a public hotspot). For an IoT network, add your own router',
+      dns: 'Xfinity gateways lock DNS. Xfinity app → Advanced Security blocks known-bad sites instead',
+      devices: 'Xfinity app → Connect → devices' } },
+  att: { n: 'AT&T gateway', s: 'AT&T', hosts: ['192.168.1.254'], app: 'Smart Home Manager app',
+    note: "Changes are protected by the Device Access Code on the gateway's sticker — keep it private. AT&T pushes firmware updates.",
+    sup: L('AT&T internet help', 'https://www.att.com/support/internet/'), qos: 'your own router with Smart Queue', p: {
+      admin: 'the Device Access Code on the sticker is the admin password — keep the sticker out of sight',
+      fw: 'AT&T updates it automatically',
+      remote: 'managed by AT&T — protect your AT&T account with a strong password and two-step login',
+      wpa: '192.168.1.254 → Home Network → Wi-Fi → Security: WPA2/WPA3',
+      wps: '192.168.1.254 → Home Network → Wi-Fi → WPS: Off',
+      upnp: '192.168.1.254 → Firewall → Advanced Configuration → UPnP: Off',
+      ports: '192.168.1.254 → Firewall → NAT/Gaming',
+      guest: 'Smart Home Manager app → Network → Guest Wi-Fi',
+      dns: 'AT&T gateways usually lock DNS',
+      devices: '192.168.1.254 → Device → Device List (or Smart Home Manager)' } }
+};
+const COMMON_HOSTS = ['192.168.1.1', '192.168.0.1', '10.0.0.1'];
+const Router = {
+  key: store.get('routerBrand', 'other'),
+  get cur() { return ROUTERS[this.key] || ROUTERS.other; },
+  set(k) { this.key = ROUTERS[k] ? k : 'other'; store.set('routerBrand', this.key); },
+  // The full how-to for a checklist item, with this brand's menu path in front.
+  how(it) {
+    const r = this.cur, path = it.k && r.p[it.k];
+    return [path ? `${r.s}: ${path}.` : '', it.how].filter(Boolean).join(' ');
+  },
+  links(it) { return [...(it.links || []), ...(it.brandLink ? [this.cur.sup] : [])]; }
+};
+const howText = it => Router.how(it);
+
 const Protocols = {
   done: store.get('protocols', {}), tab: store.get('protocolTab', 0),
   init() {
@@ -1350,14 +1528,30 @@ const Protocols = {
     this.tab = (i + PROTOCOLS.length) % PROTOCOLS.length; store.set('protocolTab', this.tab);
     const p = PROTOCOLS[this.tab];
     $$('#ptabs .tab').forEach((b, k) => b.classList.toggle('act', k === this.tab));
-    const consoles = p.id === 'router' ? `<div class="consoles">Open your router: ${['router.asus.com', '192.168.50.1', '192.168.1.1', '192.168.0.1', '10.0.0.1'].map(h => `<a class="btn small" href="http://${h}" target="_blank" rel="noopener">${h}</a>`).join('')}</div>` : '';
+    let consoles = '';
+    if (p.id === 'router') {
+      const r = Router.cur, hosts = Router.key === 'other' ? COMMON_HOSTS : r.hosts;
+      consoles = `<div class="consoles"><label class="rbrand">My router <select class="sel" id="selRouter" title="Pick your router so the steps match its menus">${Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>`
+        + (hosts.length ? `<span class="rlbl">open it:</span>${hosts.map(h => `<a class="btn small" href="http://${h}" target="_blank" rel="noopener">${h}</a>`).join('')}` : '')
+        + (r.app ? `<span class="rlbl">or the <b>${esc(r.app)}</b></span>` : '') + '</div>'
+        + (r.note ? `<div class="rnote">${esc(r.note)}</div>` : '');
+    }
     $('#pbody').innerHTML = consoles + '<ul class="plist">' + p.items.map(it => `
       <li class="pi ${this.done[it.id] ? 'done' : ''}" id="pi-${it.id}">
         <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
         <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${it.w === 3 ? 'CRITICAL' : it.w === 2 ? 'HIGH' : 'GOOD'}</span></div>
           <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
-          <div class="how" hidden>${esc(it.how)}${it.links ? '<br>' + it.links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
+          <div class="how" hidden>${esc(howText(it))}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
       </li>`).join('') + '</ul>';
+    const sel = $('#selRouter');
+    if (sel) sel.addEventListener('change', () => {
+      // keep any open how-to boxes open after re-rendering
+      const open = $$('#pbody .pi').filter(li => !li.querySelector('.how').hidden).map(li => li.id);
+      Router.set(sel.value); this.show(this.tab); Library.show(Library.cat); Speed.renderSummary();
+      open.forEach(id => { const li = document.getElementById(id); if (li) li.querySelector('.how').hidden = false; });
+      Log.add(`Router set to <b>${esc(Router.cur.n)}</b> — the Router steps now match its menus.`, 'info');
+      $('#selRouter')?.focus();
+    });
     $$('#pbody .hex').forEach(b => b.addEventListener('click', () => this.toggle(b.dataset.id)));
     $$('#pbody .pt1, #pbody .why').forEach(el => el.addEventListener('click', () => { const h = el.closest('.pt').querySelector('.how'); h.hidden = !h.hidden; }));
     this.renderTabs();
@@ -1530,7 +1724,7 @@ const LIB = [
   ['TEST', 'Waveform Bufferbloat test', 'https://www.waveform.com/tools/bufferbloat', 'Second opinion on lag under load, with router fixes.'],
   ['TEST', 'test-ipv6.com', 'https://test-ipv6.com/', 'Is IPv6 working on your connection?'],
   ['ROUTER', 'RouterSecurity.org', 'https://routersecurity.org/', 'Michael Horowitz\'s plain-English router security guide and checklist.'],
-  ['ROUTER', 'ASUS security advisories', 'https://www.asus.com/content/asus-product-security-advisory/', 'Firmware fixes for ASUS routers — check your model.'],
+  ['ROUTER', '@brand'],   // replaced with the picked router maker's support page
   ['ROUTER', 'FTC: Secure your home Wi-Fi', 'https://consumer.ftc.gov/articles/how-secure-your-home-wi-fi-network', 'U.S. consumer guide to router and Wi-Fi settings.'],
   ['ROUTER', 'NSA: Securing your home network', 'https://media.defense.gov/2023/Feb/22/2003165170/-1/-1/0/CSI_BEST_PRACTICES_FOR_SECURING_YOUR_HOME_NETWORK.PDF', 'The NSA\'s best-practice guide for home networks (PDF).'],
   ['DNS', 'Cloudflare for Families', 'https://one.one.one.one/family/', '1.1.1.2 blocks malware; 1.1.1.3 also blocks adult content. Free.'],
@@ -1569,7 +1763,11 @@ const Library = {
   show(i) {
     this.cat = (i + this.cats.length) % this.cats.length; const c = this.cats[this.cat];
     $$('#libchips .lc').forEach((b, k) => b.classList.toggle('act', k === this.cat));
-    $('#libgrid').innerHTML = LIB.filter(l => c === 'ALL' || l[0] === c).map(l => `<a class="lk" href="${l[2]}" target="_blank" rel="noopener"><b>${esc(l[1])}</b><span>${esc(l[3])}</span><em>${esc(new URL(l[2]).hostname.replace(/^www\./, ''))}</em></a>`).join('');
+    const r = Router.cur;
+    const brandRow = Router.key === 'other'
+      ? ['ROUTER', 'Find your router\'s settings', 'https://routersecurity.org/checklist.php', 'Pick your router in Defense Protocols → Router to get its exact menus.']
+      : ['ROUTER', r.sup.t, r.sup.u, `Updates, security fixes and help for ${r.s} routers — check your model.`];
+    $('#libgrid').innerHTML = LIB.map(l => l[1] === '@brand' ? brandRow : l).filter(l => c === 'ALL' || l[0] === c).map(l => `<a class="lk" href="${l[2]}" target="_blank" rel="noopener"><b>${esc(l[1])}</b><span>${esc(l[3])}</span><em>${esc(new URL(l[2]).hostname.replace(/^www\./, ''))}</em></a>`).join('');
   }
 };
 
@@ -1607,7 +1805,7 @@ function clockTick() {
 function buildReport() {
   const w = S.who, t = S.trace, m = S.machine || {}, last = Speed.history[Speed.history.length - 1], o = Monitor.overall(30 * 60000), vals = Score.values();
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
-  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · CRITICAL' : ''}] <b>${esc(i.t)}</b> — ${esc(i.how)}</li>`)).join('');
+  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · CRITICAL' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
   $('#report').innerHTML = `
     <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}</div>
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
