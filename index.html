@@ -294,10 +294,13 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 #ticker{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;height:2.1rem;border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2);background:rgba(2,10,16,.7)}
 .tk-label{font:800 .66rem var(--mono);letter-spacing:.25em;color:#00161b;background:var(--cy);padding:.25rem .7rem;height:100%;display:flex;align-items:center}
 .tk-track{overflow:hidden;white-space:nowrap;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-#tk{display:inline-block;padding-left:100%;animation:tick 260s linear infinite;font-size:.82rem;color:var(--tx)}
+#tk{display:inline-block;animation:tick 260s linear infinite;font-size:.82rem;color:var(--tx);will-change:transform}
+.tk-track:hover #tk{animation-play-state:paused}
+/* Reduce motion (a common Mac setting): no scrolling, one tip at a time */
+#tk.still{display:block;animation:none!important;overflow:hidden;text-overflow:ellipsis}
 #tk span{margin-right:3.5rem}
 #tk span::before{content:"◈ ";color:var(--cy)}
-@keyframes tick{to{transform:translateX(-100%)}}
+@keyframes tick{to{transform:translateX(-50%)}}
 .tk-right{font:600 .7rem var(--mono);color:var(--mu);padding-right:.6rem;white-space:nowrap}
 .tk-right b{color:var(--cy);font-weight:600}
 
@@ -2083,8 +2086,34 @@ function wire() {
   $('#btnSound').classList.toggle('on', Sound.on);
   addEventListener('keydown', keys);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { Chart.dirty = true; } });
-  $('#tk').innerHTML = [...TIPS].sort(() => Math.random() - .5).map(t => `<span>${esc(t)}</span>`).join('');
+  Ticker.init();
 }
+
+/* Intel Feed: the tips scroll right away (two copies back to back make a seamless loop),
+   at the same reading speed on any screen. With Reduce motion on, it shows one tip at a
+   time instead of scrolling. Hover pauses it. */
+const Ticker = {
+  i: 0, timer: 0, rt: 0,
+  init() {
+    this.tips = [...TIPS].sort(() => Math.random() - .5);
+    this.mq = matchMedia('(prefers-reduced-motion: reduce)');
+    this.mq.addEventListener?.('change', () => this.render());
+    addEventListener('resize', () => { clearTimeout(this.rt); this.rt = setTimeout(() => this.render(), 300); });
+    this.render();
+  },
+  render() {
+    const tk = $('#tk'); clearInterval(this.timer);
+    if (this.mq.matches) {
+      tk.classList.add('still');
+      const show = () => { tk.innerHTML = `<span>${esc(this.tips[this.i++ % this.tips.length])}</span>`; };
+      show(); this.timer = setInterval(show, 9000); return;
+    }
+    tk.classList.remove('still');
+    const one = this.tips.map(t => `<span>${esc(t)}</span>`).join('');
+    tk.innerHTML = one + one;
+    tk.style.animationDuration = Math.max(30, tk.scrollWidth / 2 / 70) + 's';   // about 70 pixels a second
+  }
+};
 function frame(t) { Bg.draw(t); Radar.draw(t); Chart.draw(t); requestAnimationFrame(frame); }
 
 async function main() {
