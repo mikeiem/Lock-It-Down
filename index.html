@@ -240,7 +240,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .pt1{display:flex;gap:.5rem;align-items:baseline;cursor:pointer}
 .pt1 b{font-size:.88rem;font-weight:650;color:#f0fdff}
 .imp{font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto}
-.imp.w3{color:var(--rd)}.imp.w2{color:var(--am)}.imp.w1{color:var(--cy)}
+.imp.w3{color:var(--am)}.imp.w2{color:var(--cy)}.imp.w1{color:var(--mu)}
+.pi .dn{display:none;font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--gr)}
+.pi.done .imp{display:none}.pi.done .dn{display:inline-block}
+.pintro{font-size:.74rem;color:var(--mu);margin:0 0 .55rem}.pintro b{color:var(--tx);font-weight:600}
 .why{font-size:.76rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
 .how{font-size:.78rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
 .how a{margin-right:.8rem;white-space:nowrap}
@@ -474,7 +477,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
     <!-- ---------- RIGHT COLUMN ---------- -->
     <section class="colD">
       <article class="panel" id="p-prot">
-        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">Tick what you've done · saved in this browser</span><span class="acts"><kbd>[</kbd><kbd>]</kbd></span></div>
+        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">A to-do list, not a scan · ticks saved in this browser</span><span class="acts"><kbd>[</kbd><kbd>]</kbd></span></div>
         <div class="tabs" id="ptabs"></div>
         <div class="pb" id="pbody"></div>
       </article>
@@ -1292,6 +1295,8 @@ const gradeClass = g => /^A/.test(g) ? 'ok' : g === 'B' ? 'info' : g === 'C' ? '
    DEFENSE PROTOCOLS — the Lock It Down checklist
    ===================================================================== */
 const L = (t, u) => ({ t, u });
+// Priority words: how important an item is — not a claim that something is wrong.
+const prio = w => w === 3 ? 'MUST' : w === 2 ? 'SHOULD' : 'NICE';
 const PROTOCOLS = [
   { id: 'router', name: 'ROUTER', axis: 'ROUTER', items: [
     // k = which brand-specific "where to click" path (ROUTERS[brand].p[k]) goes in front of the how text.
@@ -1536,10 +1541,12 @@ const Protocols = {
         + (r.app ? `<span class="rlbl">or the <b>${esc(r.app)}</b></span>` : '') + '</div>'
         + (r.note ? `<div class="rnote">${esc(r.note)}</div>` : '');
     }
-    $('#pbody').innerHTML = consoles + '<ul class="plist">' + p.items.map(it => `
+    const where = { router: 'your router', pc: "your computer's settings", acct: 'your accounts', home: 'your phones and smart devices' }[p.id];
+    const intro = `<p class="pintro">This page <b>can't see inside ${where}</b>, so everything starts unticked. Check each item (<b>▸ how</b> shows where) and tick the ones already done. MUST · SHOULD · NICE = how much it matters.</p>`;
+    $('#pbody').innerHTML = consoles + intro + '<ul class="plist">' + p.items.map(it => `
       <li class="pi ${this.done[it.id] ? 'done' : ''}" id="pi-${it.id}">
         <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
-        <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${it.w === 3 ? 'CRITICAL' : it.w === 2 ? 'HIGH' : 'GOOD'}</span></div>
+        <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span></div>
           <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
           <div class="how" hidden>${esc(howText(it))}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
       </li>`).join('') + '</ul>';
@@ -1616,7 +1623,7 @@ const Score = {
     const pickd = [], cats = new Set();
     for (const i of todo) { if (pickd.length >= 3) break; if (!cats.has(i.cat) || todo.length < 6) { pickd.push(i); cats.add(i.cat); } }
     for (const i of todo) { if (pickd.length >= 3) break; if (!pickd.includes(i)) pickd.push(i); }
-    $('#wins').innerHTML = pickd.length ? pickd.map(i => `<li data-id="${i.id}"><small>${i.cat} · ${i.w === 3 ? 'CRITICAL' : i.w === 2 ? 'HIGH' : 'GOOD'}</small>${esc(i.t)}</li>`).join('') : '<li style="border-color:var(--gr)">Every protocol complete. You are locked down. 👽</li>';
+    $('#wins').innerHTML = pickd.length ? pickd.map(i => `<li data-id="${i.id}"><small>${i.cat} · ${prio(i.w)}</small>${esc(i.t)}</li>`).join('') : '<li style="border-color:var(--gr)">Every protocol complete. You are locked down. 👽</li>';
     $$('#wins li[data-id]').forEach(li => li.addEventListener('click', () => Protocols.focus(li.dataset.id)));
   }
 };
@@ -1805,7 +1812,7 @@ function clockTick() {
 function buildReport() {
   const w = S.who, t = S.trace, m = S.machine || {}, last = Speed.history[Speed.history.length - 1], o = Monitor.overall(30 * 60000), vals = Score.values();
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
-  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · CRITICAL' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
+  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · MUST' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
   $('#report').innerHTML = `
     <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}</div>
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
