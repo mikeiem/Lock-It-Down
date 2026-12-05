@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOCK IT DOWN · Xeno-Sentinel Home Defense Array</title>
+<meta name="description" content="A browser-only home network and security observatory: live link telemetry, speed and bufferbloat test, exposure scan, leak checks, PC info and a Lock It Down defense checklist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 61 57H3Z' fill='%2302060b' stroke='%233cf2ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='40' r='7' fill='%2362ffa8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#02060b; --p1:rgba(8,28,40,.80); --p2:rgba(2,9,16,.90);
+  --ln:rgba(60,242,255,.32); --ln2:rgba(60,242,255,.12);
+  --cy:#3cf2ff; --gr:#62ffa8; --mg:#ff3cac; --am:#ffc53d; --rd:#ff4d5e; --vi:#b48cff;
+  --tx:#d9f7ff; --mu:#7ea3b5; --dim:#45677a;
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --cut:.9rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(11px,calc(.42vw + .38vh),22px);background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden}
+a{color:var(--cy);text-decoration:none}
+a:hover{color:#fff;text-shadow:0 0 .5rem var(--cy)}
+button{font-family:inherit}
+::selection{background:rgba(60,242,255,.35)}
+::-webkit-scrollbar{width:.45rem;height:.45rem}
+::-webkit-scrollbar-thumb{background:rgba(60,242,255,.28);border-radius:1rem}
+::-webkit-scrollbar-track{background:transparent}
+*{scrollbar-width:thin;scrollbar-color:rgba(60,242,255,.3) transparent}
+
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.016) 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.6) 100%)}
+#app{position:relative;z-index:1;height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:.7rem;padding:.8rem .9rem .55rem}
+
+/* ---------- header ---------- */
+#top{display:grid;grid-template-columns:auto minmax(18rem,1fr) auto auto;gap:1.2rem;align-items:center}
+.brand{display:flex;gap:.9rem;align-items:center}
+.brand svg{width:3.7rem;height:3.7rem;filter:drop-shadow(0 0 .55rem rgba(60,242,255,.8));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-.25rem)}}
+h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient(90deg,#fff,var(--cy) 45%,var(--gr));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .45rem rgba(60,242,255,.55))}
+.brand .sub{margin-top:.35rem;font:600 .72rem var(--mono);letter-spacing:.28em;color:var(--mu)}
+.brand .sub b{color:var(--cy);font-weight:600;opacity:.6;margin-left:.6rem}
+#banner{height:3.7rem;display:flex;align-items:center;gap:1rem;padding:0 1.6rem;border:1px solid;min-width:0;
+  clip-path:polygon(1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%,0 1rem)}
+#banner b{font:800 1.45rem var(--sans);letter-spacing:.24em;white-space:nowrap}
+#banner small{font:500 .85rem var(--mono);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#banner.ok{color:var(--gr);border-color:rgba(98,255,168,.55);background:linear-gradient(90deg,rgba(98,255,168,.17),rgba(98,255,168,.03))}
+#banner.warn{color:var(--am);border-color:rgba(255,197,61,.6);background:linear-gradient(90deg,rgba(255,197,61,.18),rgba(255,197,61,.03))}
+#banner.bad{color:var(--rd);border-color:rgba(255,77,94,.7);background:linear-gradient(90deg,rgba(255,77,94,.25),rgba(255,77,94,.05));animation:alarm 1.2s infinite}
+#banner.cal{color:var(--cy);border-color:var(--ln);background:linear-gradient(90deg,rgba(60,242,255,.12),transparent)}
+@keyframes alarm{50%{background:linear-gradient(90deg,rgba(255,77,94,.42),rgba(255,77,94,.08))}}
+.orb{flex:none;width:1rem;height:1rem;border-radius:50%;background:currentColor;box-shadow:0 0 1rem currentColor,0 0 2rem currentColor;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+.hstats{display:flex;gap:1.5rem}
+.hstats div{display:flex;flex-direction:column;gap:.2rem}
+.hstats label{font:600 .66rem var(--mono);letter-spacing:.22em;color:var(--mu)}
+.hstats b{font:700 1.3rem var(--mono);color:#fff;text-shadow:0 0 .6rem rgba(60,242,255,.5);white-space:nowrap}
+.hbtns{display:flex;gap:.5rem;justify-content:flex-end}
+
+/* ---------- buttons ---------- */
+.btn{font:700 .76rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--cy);background:rgba(60,242,255,.06);
+  border:1px solid rgba(60,242,255,.45);padding:.5rem .85rem;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;
+  clip-path:polygon(.5rem 0,100% 0,100% calc(100% - .5rem),calc(100% - .5rem) 100%,0 100%,0 .5rem)}
+.btn:hover,.btn:focus-visible{background:rgba(60,242,255,.18);color:#fff;box-shadow:inset 0 0 1rem rgba(60,242,255,.45);outline:none}
+.btn.hot{color:#00161b;background:linear-gradient(90deg,var(--cy),var(--gr));border-color:transparent;text-shadow:none}
+.btn.hot:hover{filter:brightness(1.15);color:#000}
+.btn.big{font-size:.95rem;padding:.8rem 1.3rem}
+.btn.small{font-size:.66rem;padding:.3rem .55rem}
+.btn.on{background:rgba(98,255,168,.2);color:var(--gr);border-color:rgba(98,255,168,.6)}
+.btn:disabled{opacity:.45;cursor:default}
+kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
+
+/* ---------- grid ---------- */
+#grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
+.colA{display:grid;grid-template-rows:1.42fr .78fr 1.1fr;gap:.7rem;min-height:0}
+.colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
+.colD{display:grid;grid-template-rows:1.55fr 1fr;gap:.7rem;min-height:0}
+#p-tele{grid-column:1 / span 2}
+
+/* ---------- panels ---------- */
+.panel{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--p1),var(--p2));
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  border:1px solid var(--ln);
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  box-shadow:inset 0 0 2.5rem rgba(60,242,255,.05),inset 0 1px 0 rgba(60,242,255,.28)}
+.panel::before,.panel::after{content:"";position:absolute;height:2px;width:calc(var(--cut) * 1.42);background:var(--cy);box-shadow:0 0 .6rem var(--cy);z-index:2}
+.panel::before{left:0;top:var(--cut);transform-origin:0 0;transform:rotate(-45deg)}
+.panel::after{right:0;top:calc(100% - var(--cut));transform-origin:100% 0;transform:rotate(-45deg)}
+.panel.flash{animation:pflash 1.2s}
+@keyframes pflash{30%{box-shadow:inset 0 0 4rem rgba(60,242,255,.35)}}
+.ph{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem .5rem 1.4rem;border-bottom:1px solid var(--ln2);
+  background:linear-gradient(90deg,rgba(60,242,255,.11),transparent 65%);min-width:0}
+.ph .code{font:700 .68rem var(--mono);color:var(--cy);opacity:.75;letter-spacing:.1em;white-space:nowrap}
+.ph h2{font:800 .92rem var(--sans);letter-spacing:.22em;color:#effeff;text-shadow:0 0 .6rem rgba(60,242,255,.6);white-space:nowrap}
+.ph .sub{font-size:.76rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ph .gl{margin-left:auto;font-size:.78rem;color:var(--cy);opacity:.3;letter-spacing:.18em;white-space:nowrap;overflow:hidden}
+.ph .acts{margin-left:auto;display:flex;gap:.35rem;align-items:center;flex:none}
+.ph .gl + .acts{margin-left:.6rem}
+.pb{flex:1;min-height:0;overflow:auto;padding:.7rem .95rem .85rem 1.05rem}
+.subh{margin:.85rem 0 .45rem;font:700 .68rem var(--mono);letter-spacing:.24em;color:var(--cy);display:flex;align-items:center;gap:.6rem}
+.subh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
+.note{font-size:.76rem;color:var(--mu);line-height:1.45}
+.ok{color:var(--gr)!important}.warn{color:var(--am)!important}.bad{color:var(--rd)!important}.info{color:var(--cy)!important}.mu{color:var(--mu)!important}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.26rem .9rem;font-size:.86rem;align-items:baseline}
+.kv dt{color:var(--mu);font:600 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.kv dd{font-family:var(--mono);color:var(--tx);overflow-wrap:anywhere;line-height:1.35}
+.kv dd small{color:var(--mu);font-size:.74rem}
+
+/* ---------- identity ---------- */
+.ipwrap{display:flex;flex-direction:column;gap:.15rem;margin-bottom:.6rem}
+.ipwrap label{font:700 .64rem var(--mono);letter-spacing:.26em;color:var(--mu)}
+.ipbig{font:700 2.35rem/1.05 var(--mono);letter-spacing:.02em;color:#fff;text-shadow:0 0 .7rem var(--cy),0 0 2rem rgba(60,242,255,.45);overflow-wrap:anywhere}
+.iploc{font-size:.95rem;color:var(--tx)}
+.iploc .flag{font-size:1.2rem;margin-right:.35rem}
+.tag{display:inline-block;font:700 .62rem var(--mono);letter-spacing:.12em;padding:.12rem .42rem;border:1px solid currentColor;border-radius:2px;margin-left:.4rem;vertical-align:middle}
+
+/* ---------- exposure ---------- */
+.verdict{font:800 1.25rem var(--sans);letter-spacing:.14em;margin-bottom:.35rem;display:flex;align-items:center;gap:.6rem}
+.verdict .orb{width:.8rem;height:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
+.chip{font:600 .74rem var(--mono);padding:.22rem .5rem;border:1px solid var(--ln);background:rgba(60,242,255,.06);color:var(--tx)}
+.chip.bad{border-color:rgba(255,77,94,.7);background:rgba(255,77,94,.12)}
+.chip.warn{border-color:rgba(255,197,61,.6);background:rgba(255,197,61,.1)}
+.shields{margin-top:.6rem;display:flex;gap:1rem;align-items:flex-start}
+.steps{font-size:.76rem;color:var(--mu);line-height:1.5;padding-left:1.1rem}
+.steps b{color:var(--tx)}
+
+/* ---------- machine ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tile{border:1px solid var(--ln2);background:linear-gradient(135deg,rgba(60,242,255,.07),rgba(60,242,255,.01));padding:.42rem .6rem;min-width:0}
+.tile label{display:block;font:700 .6rem var(--mono);letter-spacing:.2em;color:var(--mu)}
+.tile b{display:block;font:600 .92rem var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
+.tile small{display:block;font-size:.7rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.wide{grid-column:span 2}
+.sig{font:700 1.05rem var(--mono);letter-spacing:.12em;color:var(--vi);text-shadow:0 0 .6rem rgba(180,140,255,.6)}
+
+/* ---------- telemetry ---------- */
+.tele{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:.6rem;padding:.6rem .9rem .7rem 1rem}
+.chartbox{position:relative;min-height:0;min-width:0;border:1px solid var(--ln2);background:rgba(0,10,16,.55)}
+.chartbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.radarside{display:flex;flex-direction:column;gap:.5rem;min-height:0;width:24rem}
+.radarbox{position:relative;flex:1;min-height:0}
+.radarbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.ttab{width:100%;border-collapse:collapse;font:500 .76rem var(--mono)}
+.ttab th{font:700 .58rem var(--mono);letter-spacing:.16em;color:var(--mu);text-align:right;padding:.12rem .3rem;font-weight:700}
+.ttab th:first-child,.ttab td:first-child{text-align:left}
+.ttab td{text-align:right;padding:.16rem .3rem;border-top:1px solid var(--ln2);white-space:nowrap}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.4rem;box-shadow:0 0 .5rem currentColor;background:currentColor;vertical-align:middle}
+.counters{grid-column:1 / span 2;display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem}
+.ctr{border:1px solid var(--ln2);padding:.32rem .6rem;background:rgba(60,242,255,.04)}
+.ctr label{display:block;font:700 .56rem var(--mono);letter-spacing:.2em;color:var(--mu)}
+.ctr b{font:700 1.15rem var(--mono);color:#fff}
+select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:1px solid var(--ln);padding:.28rem .35rem;cursor:pointer}
+
+/* ---------- speed ---------- */
+.speed{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:.5rem .8rem;padding:.6rem .9rem .75rem 1rem}
+.gauge{position:relative;aspect-ratio:1/1;height:100%;max-width:100%}
+.gwrap{min-height:0;height:100%;display:flex;justify-content:center;align-items:center}
+.gauge svg{width:100%;height:100%;overflow:visible}
+.g-track{fill:none;stroke:rgba(60,242,255,.1);stroke-width:11}
+.g-val{fill:none;stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 0 5px currentColor);transition:stroke-dasharray .18s linear}
+.g-tick{stroke:rgba(60,242,255,.35);stroke-width:1.2}
+.g-lbl{fill:var(--mu);font:600 8.5px var(--mono);text-anchor:middle}
+.g-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.g-read b{font:800 2.5rem/1 var(--mono);color:#fff;text-shadow:0 0 .8rem currentColor}
+.g-read span{font:600 .72rem var(--mono);letter-spacing:.2em;color:var(--mu)}
+.g-read small{font:800 .7rem var(--sans);letter-spacing:.3em;margin-top:.35rem}
+.sp-top{grid-column:1 / span 2;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.phase{font:700 .74rem var(--mono);letter-spacing:.2em;color:var(--cy)}
+.sp-stats{grid-column:1 / span 2;display:grid;grid-template-columns:auto 1fr 1fr;gap:.6rem;align-items:stretch}
+.grade{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--ln);padding:.25rem .9rem;min-width:7.5rem;background:rgba(60,242,255,.05)}
+.grade b{font:900 2.7rem/1 var(--sans);text-shadow:0 0 1rem currentColor}
+.grade label{font:700 .55rem var(--mono);letter-spacing:.2em;color:var(--mu);text-align:center}
+.plan{display:flex;align-items:center;gap:.4rem;font-size:.76rem;color:var(--mu)}
+.plan input{width:5.5rem;font:600 .8rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
+.hist{display:flex;align-items:flex-end;gap:3px;height:3.2rem;border-bottom:1px solid var(--ln2)}
+.hist div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%;min-width:0}
+.hist i{flex:1;background:var(--cy);box-shadow:0 0 .4rem var(--cy);min-height:2px}
+.hist i+i{background:var(--gr);box-shadow:0 0 .4rem var(--gr)}
+
+/* ---------- score ---------- */
+.score{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:.6rem;padding:.5rem .9rem .7rem 1rem}
+.score svg{width:100%;height:100%;min-height:0}
+.sc-right{display:flex;flex-direction:column;gap:.45rem;min-height:0;overflow:auto}
+.bigpct{font:900 3.6rem/1 var(--sans);background:linear-gradient(180deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .6rem rgba(60,242,255,.6))}
+.rank{font:800 .95rem var(--sans);letter-spacing:.24em}
+.wins{list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.wins li{font-size:.78rem;border-left:2px solid var(--am);padding:.25rem .5rem;background:rgba(255,197,61,.06);cursor:pointer}
+.wins li:hover{background:rgba(255,197,61,.15)}
+.wins li small{display:block;color:var(--mu);font:600 .6rem var(--mono);letter-spacing:.16em}
+.ax-lbl{fill:var(--tx);font:700 9px var(--sans);letter-spacing:.12em;text-anchor:middle}
+.ax-val{fill:var(--cy);font:700 9px var(--mono);text-anchor:middle}
+
+/* ---------- log ---------- */
+#log{font:500 .78rem/1.4 var(--mono)}
+#log .lg{display:grid;grid-template-columns:5.4rem 1fr;gap:.5rem;padding:.16rem 0;border-bottom:1px dashed rgba(60,242,255,.07);animation:lgin .4s}
+@keyframes lgin{from{opacity:0;transform:translateX(-.5rem)}}
+#log time{color:var(--dim)}
+#log .ok span{color:var(--gr)}#log .warn span{color:var(--am)}#log .bad span{color:var(--rd)}#log .info span{color:var(--tx)}
+
+/* ---------- tools (threat + breach) ---------- */
+.tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;gap:.2rem;overflow:auto;padding:.55rem .95rem .75rem 1.05rem}
+.trow{display:flex;gap:.4rem}
+.trow input{flex:1;min-width:0;font:600 .85rem var(--mono);color:#fff;background:#03121a;border:1px solid var(--ln);padding:.42rem .55rem;outline:none}
+.trow input:focus{border-color:var(--cy);box-shadow:0 0 .8rem rgba(60,242,255,.35)}
+.result{margin-top:.4rem;font-size:.8rem;line-height:1.45;min-height:1.2rem}
+.meter{height:.45rem;background:rgba(60,242,255,.1);margin-top:.35rem;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .4s,background .4s}
+
+/* ---------- protocols ---------- */
+.tabs{display:flex;gap:.3rem;padding:.55rem .9rem 0 1.05rem;flex-wrap:wrap}
+.tab{flex:1;min-width:7rem;font:800 .7rem var(--sans);letter-spacing:.16em;color:var(--mu);background:rgba(60,242,255,.04);border:1px solid var(--ln2);padding:.45rem .5rem .35rem;cursor:pointer;text-align:left}
+.tab .bar{display:block;height:3px;background:rgba(60,242,255,.12);margin-top:.35rem;position:relative}
+.tab .bar i{position:absolute;inset:0 auto 0 0;background:var(--gr);box-shadow:0 0 .5rem var(--gr)}
+.tab span{float:right;font-family:var(--mono);letter-spacing:0}
+.tab.act{color:#fff;border-color:var(--cy);background:rgba(60,242,255,.14);box-shadow:inset 0 -2px 0 var(--cy)}
+.consoles{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--mu);margin-bottom:.55rem}
+.plist{list-style:none;display:flex;flex-direction:column;gap:.38rem}
+.pi{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:.45rem .55rem;border:1px solid var(--ln2);background:rgba(60,242,255,.025);transition:background .2s}
+.pi:hover{background:rgba(60,242,255,.07)}
+.pi.done{opacity:.62}
+.pi.done .pt b{text-decoration:line-through;text-decoration-color:rgba(98,255,168,.6)}
+.pi.hl{animation:hl 1.6s}
+@keyframes hl{20%,60%{background:rgba(255,197,61,.25)}}
+.hex{width:1.55rem;height:1.6rem;margin-top:.1rem;border:none;cursor:pointer;background:rgba(60,242,255,.35);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
+.hex::before{content:"";position:absolute;inset:2px;background:#03121a;clip-path:inherit}
+.hex[aria-checked="true"]{background:var(--gr);filter:drop-shadow(0 0 .4rem var(--gr))}
+.hex[aria-checked="true"]::before{background:var(--gr)}
+.hex[aria-checked="true"]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#00140b;font:900 .9rem var(--sans)}
+.pt{min-width:0}
+.pt1{display:flex;gap:.5rem;align-items:baseline;cursor:pointer}
+.pt1 b{font-size:.88rem;font-weight:650;color:#f0fdff}
+.imp{font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto}
+.imp.w3{color:var(--rd)}.imp.w2{color:var(--am)}.imp.w1{color:var(--cy)}
+.why{font-size:.76rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
+.how{font-size:.78rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
+.how a{margin-right:.8rem;white-space:nowrap}
+.how a::after{content:" ↗";font-size:.7em}
+
+/* ---------- library ---------- */
+.libchips{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.55rem}
+.lc{font:700 .62rem var(--mono);letter-spacing:.12em;color:var(--mu);border:1px solid var(--ln2);background:transparent;padding:.22rem .48rem;cursor:pointer}
+.lc.act{color:#00161b;background:var(--cy);border-color:var(--cy)}
+.libgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.lk{display:block;border:1px solid var(--ln2);padding:.4rem .6rem;background:linear-gradient(135deg,rgba(60,242,255,.06),transparent);transition:.15s;min-width:0}
+.lk:hover{border-color:var(--cy);background:rgba(60,242,255,.12);text-shadow:none}
+.lk b{display:block;font-size:.82rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk span{display:block;font-size:.7rem;color:var(--mu);line-height:1.35}
+.lk em{display:block;font:normal .62rem var(--mono);color:var(--cy);opacity:.7;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- ticker ---------- */
+#ticker{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;height:2.1rem;border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2);background:rgba(2,10,16,.7)}
+.tk-label{font:800 .66rem var(--mono);letter-spacing:.25em;color:#00161b;background:var(--cy);padding:.25rem .7rem;height:100%;display:flex;align-items:center}
+.tk-track{overflow:hidden;white-space:nowrap;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+#tk{display:inline-block;padding-left:100%;animation:tick 260s linear infinite;font-size:.82rem;color:var(--tx)}
+#tk span{margin-right:3.5rem}
+#tk span::before{content:"◈ ";color:var(--cy)}
+@keyframes tick{to{transform:translateX(-100%)}}
+.tk-right{font:600 .7rem var(--mono);color:var(--mu);padding-right:.6rem;white-space:nowrap}
+.tk-right b{color:var(--cy);font-weight:600}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,4,8,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.overlay.show{display:flex}
+.ovbox{width:min(70rem,90vw);max-height:86vh;overflow:auto}
+.ovbox .pb{padding:1.2rem 1.6rem 1.4rem}
+.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem 2.2rem;margin-top:.4rem}
+.keys div{display:flex;gap:.9rem;align-items:baseline;font-size:.92rem;border-bottom:1px dashed var(--ln2);padding:.3rem 0}
+.keys kbd{font-size:.82rem;min-width:4.2rem;text-align:center;margin:0;opacity:1;color:var(--cy);padding:.1rem .35rem}
+.ovbox p{font-size:.86rem;color:var(--mu);line-height:1.6;margin-top:.5rem}
+.ovbox p b{color:var(--tx)}
+
+#boot{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at center,#04141d 0%,#010407 70%);display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+#boot.gone{opacity:0;pointer-events:none}
+.bootbox{width:min(62rem,80vw)}
+.bootbox h3{font:800 2.6rem var(--sans);letter-spacing:.45em;color:#fff;text-shadow:0 0 1rem var(--cy),0 0 3rem rgba(60,242,255,.5);margin-bottom:.4rem}
+.bootbox .gl{font:600 1rem var(--mono);color:var(--cy);opacity:.45;letter-spacing:.3em;margin-bottom:1.6rem;white-space:nowrap;overflow:hidden}
+#bootlines{font:600 1.02rem/1.9 var(--mono);color:var(--tx)}
+#bootlines div{display:flex;gap:1rem;animation:lgin .3s}
+#bootlines div::before{content:"▸";color:var(--cy)}
+#bootlines .dots{flex:1;border-bottom:1px dotted var(--dim);margin-bottom:.55rem}
+#bootlines .res{color:var(--cy)}
+.bootbar{height:3px;background:rgba(60,242,255,.12);margin-top:1.4rem;overflow:hidden}
+.bootbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--gr));box-shadow:0 0 1rem var(--cy);transition:width .4s}
+.bootbox small{display:block;margin-top:.8rem;color:var(--dim);font:600 .78rem var(--mono);letter-spacing:.2em}
+
+#report{display:none}
+@media print{
+  #app,#bgc,#fx,#boot,.overlay{display:none!important}
+  html,body{overflow:visible;height:auto;background:#fff;color:#000;font-size:11pt}
+  #report{display:block;font-family:Segoe UI,Arial,sans-serif;color:#000;padding:0 1rem}
+  #report h1{font-size:20pt;letter-spacing:.1em;color:#000;background:none;filter:none;-webkit-text-fill-color:#000;margin-bottom:4pt}
+  #report h2{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+  #report table{border-collapse:collapse;width:100%;font-size:10pt}
+  #report td{padding:2pt 6pt;border-bottom:1px solid #ddd;vertical-align:top}
+  #report td:first-child{width:30%;color:#444}
+  #report li{font-size:10pt;margin:2pt 0}
+}
+
+/* small screens: keep the layout, scroll instead */
+@media (max-width:1500px),(max-height:820px){
+  html,body{overflow:auto}
+  #app{min-width:1500px;min-height:900px;height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bgc" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+
+<div id="app">
+  <!-- ================= HEADER ================= -->
+  <header id="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf2ff"/><stop offset="1" stop-color="#62ffa8"/></linearGradient></defs>
+        <path d="M32 3 61 57H3Z" fill="rgba(60,242,255,.06)" stroke="url(#lg1)" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M23 31v-5a9 9 0 0 1 18 0v5" fill="none" stroke="url(#lg1)" stroke-width="2.6"/>
+        <rect x="18.5" y="31" width="27" height="17" rx="2.5" fill="rgba(60,242,255,.14)" stroke="url(#lg1)" stroke-width="2.4"/>
+        <ellipse cx="32" cy="39.5" rx="7.5" ry="4.2" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <circle cx="32" cy="39.5" r="2.3" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>LOCK IT DOWN</h1>
+        <div class="sub">XENO-SENTINEL · HOME DEFENSE ARRAY<b class="glyph" data-n="10"></b></div>
+      </div>
+    </div>
+    <div id="banner" class="cal" role="status" aria-live="polite"><span class="orb"></span><b id="bannerText">CALIBRATING SENSORS</b><small id="bannerSub">Establishing uplink…</small></div>
+    <div class="hstats">
+      <div><label>LOCAL TIME</label><b id="clock">--:--:--</b></div>
+      <div><label>WATCHING</label><b id="uptime">0s</b></div>
+      <div><label>DEFENSE</label><b id="hdrScore">--%</b></div>
+    </div>
+    <nav class="hbtns">
+      <button class="btn hot" id="btnSpeedTop">⚡ Warp test<kbd>S</kbd></button>
+      <button class="btn" id="btnShieldsTop">⛨ ShieldsUP!<kbd>G</kbd></button>
+      <button class="btn" id="btnReport">⎙ Report<kbd>X</kbd></button>
+      <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
+      <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
+      <button class="btn" id="btnHelp">?<kbd>?</kbd></button>
+    </nav>
+  </header>
+
+  <!-- ================= MAIN GRID ================= -->
+  <main id="grid">
+    <!-- ---------- LEFT COLUMN ---------- -->
+    <section class="colA">
+      <article class="panel" id="p-id">
+        <div class="ph"><span class="code">ZΞ-01</span><h2>IDENTITY</h2><span class="sub">How the internet sees you</span><span class="acts"><button class="btn small" id="btnRescan" title="Rescan identity, exposure and leaks">↻<kbd>R</kbd></button></span></div>
+        <div class="pb">
+          <div class="ipwrap"><label>PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div></div>
+          <dl class="kv" id="idkv"></dl>
+          <div class="subh">LINK ENCRYPTION</div>
+          <dl class="kv" id="enckv"><dt>Status</dt><dd class="mu">Probing…</dd></dl>
+          <div class="subh">LEAK CHECK</div>
+          <dl class="kv" id="leakkv"><dt>Status</dt><dd class="mu">Probing…</dd></dl>
+        </div>
+      </article>
+
+      <article class="panel" id="p-exp">
+        <div class="ph"><span class="code">ZΞ-02</span><h2>EXPOSURE</h2><span class="sub">What attackers see from outside</span><span class="gl glyph" data-n="5"></span></div>
+        <div class="pb">
+          <div class="verdict" id="expVerdict"><span class="orb mu"></span><span>SCANNING…</span></div>
+          <div class="note" id="expNote">Asking Shodan what its internet-wide scan has recorded about your IP address…</div>
+          <div class="chips" id="expPorts"></div>
+          <div id="expVulns" class="note"></div>
+          <div class="subh">LIVE PROBE · GRC SHIELDSUP!</div>
+          <div class="shields">
+            <button class="btn big hot" id="btnShields">⛨ Launch probe ↗<kbd>G</kbd></button>
+            <ol class="steps">
+              <li>Click <b>Proceed</b>, then <b>All Service Ports</b>.</li>
+              <li><b>Green “Stealth”</b> everywhere = perfect. <b>Red “Open”</b> = a door to close.</li>
+              <li>Also run <b>Instant UPnP Exposure Test</b> — you want “did not respond”.</li>
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="p-mach">
+        <div class="ph"><span class="code">ZΞ-03</span><h2>THIS MACHINE</h2><span class="sub">Host specimen analysis</span><span class="gl glyph" data-n="5"></span></div>
+        <div class="pb"><div class="tiles" id="tiles"></div></div>
+      </article>
+    </section>
+
+    <!-- ---------- CENTER ---------- -->
+    <section class="colB">
+      <article class="panel" id="p-tele">
+        <div class="ph"><span class="code">ZΞ-04</span><h2>VITAL SIGNS</h2><span class="sub">Live round-trip time to four planetary relays · like the app's ping monitor</span>
+          <span class="acts">
+            <select class="sel" id="selInt" title="How often to measure (keys 1 / 2 / 5)"><option value="1">every 1 s</option><option value="2">every 2 s</option><option value="5">every 5 s</option></select>
+            <select class="sel" id="selWin" title="Chart window (key W)"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+            <button class="btn small" id="btnPause">❚❚ Pause<kbd>P</kbd></button>
+          </span></div>
+        <div class="tele">
+          <div class="chartbox"><canvas id="chart"></canvas></div>
+          <div class="radarside">
+            <div class="radarbox"><canvas id="radar"></canvas></div>
+            <table class="ttab" id="ttab"></table>
+          </div>
+          <div class="counters">
+            <div class="ctr"><label>AVG PING</label><b id="cAvg">—</b></div>
+            <div class="ctr"><label>JITTER</label><b id="cJit">—</b></div>
+            <div class="ctr"><label>PACKET LOSS</label><b id="cLoss">—</b></div>
+            <div class="ctr"><label>SAMPLES</label><b id="cSamp">0</b></div>
+            <div class="ctr"><label>OUTAGES</label><b id="cOut">0</b></div>
+            <div class="ctr"><label>DOWNTIME</label><b id="cDown">0s</b></div>
+            <div class="ctr"><label>LINK SINCE</label><b id="cSince">—</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="p-speed">
+        <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">Engage<kbd>S</kbd></button></span></div>
+        <div class="speed">
+          <div class="sp-top"><span class="phase" id="phase">STANDING BY</span><span class="note" id="spServer"></span>
+            <label class="plan" style="margin-left:auto">I pay for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label></div>
+          <div class="gwrap"><div class="gauge" id="gDown"></div></div>
+          <div class="gwrap"><div class="gauge" id="gUp"></div></div>
+          <div class="sp-stats">
+            <div class="grade" id="gradeBloat"><b class="mu">–</b><label>BUFFERBLOAT</label></div>
+            <dl class="kv" id="spkv" style="font-size:.8rem"></dl>
+            <div><div class="note" style="margin-bottom:.25rem">PAST WARP TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--gr)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="p-score">
+        <div class="ph"><span class="code">ZΞ-06</span><h2>DEFENSE MATRIX</h2><span class="sub">Your Lock It Down score</span><span class="gl glyph" data-n="6"></span></div>
+        <div class="score">
+          <svg id="radarSvg" viewBox="0 0 320 300" aria-label="Defense score by area"></svg>
+          <div class="sc-right">
+            <div class="bigpct" id="scPct">--%</div>
+            <div class="rank" id="scRank">ANALYZING…</div>
+            <div class="note">Ticks in <b>Defense Protocols</b> plus live readings (exposure, lag, link stability, browser encryption).</div>
+            <div class="subh" style="margin-top:.3rem">BIGGEST WINS NEXT</div>
+            <ul class="wins" id="wins"></ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel" id="p-log">
+        <div class="ph"><span class="code">ZΞ-07</span><h2>TRANSMISSIONS</h2><span class="sub">Event log</span><span class="acts"><button class="btn small" id="btnClearLog">Clear</button></span></div>
+        <div class="pb"><div id="log"></div></div>
+      </article>
+
+      <article class="panel" id="p-tools">
+        <div class="ph"><span class="code">ZΞ-08</span><h2>THREAT SCANNERS</h2><span class="sub">Check a website · check a password</span></div>
+        <div class="tools">
+          <div>
+            <div class="subh" style="margin-top:0">IS THIS WEBSITE DANGEROUS? <kbd>T</kbd></div>
+            <form class="trow" id="fThreat" autocomplete="off"><input id="inThreat" placeholder="paste a link or name, e.g. paypa1-login.com" spellcheck="false"><button class="btn" type="submit">Scan</button></form>
+            <div class="result" id="resThreat"><span class="note">Checked against Cloudflare's malware &amp; phishing intelligence. <a href="#" id="tryThreat">Try a test threat</a></span></div>
+          </div>
+          <div>
+            <div class="subh">HAS THIS PASSWORD LEAKED? <kbd>B</kbd></div>
+            <form class="trow" id="fBreach" autocomplete="off"><input id="inBreach" type="password" placeholder="type a password to test" autocomplete="new-password" spellcheck="false"><button class="btn small" type="button" id="btnShowPw" title="Show / hide">👁</button><button class="btn" type="submit">Check</button></form>
+            <div class="meter"><i id="pwMeter"></i></div>
+            <div class="result" id="resBreach"><span class="note">The password never leaves this page: only the first 5 characters of its SHA-1 fingerprint go to Have I Been Pwned (k-anonymity). Nothing is saved.</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ---------- RIGHT COLUMN ---------- -->
+    <section class="colD">
+      <article class="panel" id="p-prot">
+        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">Tick what you've done · saved in this browser</span><span class="acts"><kbd>[</kbd><kbd>]</kbd></span></div>
+        <div class="tabs" id="ptabs"></div>
+        <div class="pb" id="pbody"></div>
+      </article>
+      <article class="panel" id="p-lib">
+        <div class="ph"><span class="code">ZΞ-10</span><h2>INTEL LIBRARY</h2><span class="sub">Trusted help to secure your network, router, PC &amp; accounts</span><span class="acts"><kbd>L</kbd></span></div>
+        <div class="pb"><div class="libchips" id="libchips"></div><div class="libgrid" id="libgrid"></div></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ================= TICKER ================= -->
+  <footer id="ticker">
+    <div class="tk-label">INTEL FEED</div>
+    <div class="tk-track"><div id="tk"></div></div>
+    <div class="tk-right">No install · no server · runs in your browser · press <b>?</b> for controls</div>
+  </footer>
+</div>
+
+<!-- ================= BOOT ================= -->
+<div id="boot" aria-hidden="true">
+  <div class="bootbox">
+    <h3>LOCK IT DOWN</h3>
+    <div class="gl glyph" data-n="40"></div>
+    <div id="bootlines"></div>
+    <div class="bootbar"><i id="bootbar"></i></div>
+    <small>PRESS ANY KEY TO SKIP</small>
+  </div>
+</div>
+
+<!-- ================= HELP ================= -->
+<div class="overlay" id="help" role="dialog" aria-modal="true" aria-label="Help and controls">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub">Press Esc or ? to close</span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb">
+      <div class="keys">
+        <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
+        <div><kbd>S</kbd><span>Engage the warp (speed + bufferbloat) test</span></div>
+        <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
+        <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
+        <div><kbd>W</kbd><span>Chart window: 1 → 5 → 15 → 30 minutes</span></div>
+        <div><kbd>G</kbd><span>Launch GRC ShieldsUP! (opens a new tab)</span></div>
+        <div><kbd>R</kbd><span>Rescan identity, exposure and leaks</span></div>
+        <div><kbd>X</kbd><span>Print / save a report (choose “Save as PDF”)</span></div>
+        <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / next Defense Protocol tab</span></div>
+        <div><kbd>L</kbd><span>Next Intel Library category</span></div>
+        <div><kbd>T</kbd><span>Type a website to scan for threats</span></div>
+        <div><kbd>B</kbd><span>Type a password to check for leaks</span></div>
+        <div><kbd>A</kbd><span>Sound effects &amp; outage alarm on / off</span></div>
+        <div><kbd>F</kbd><span>Full screen on / off</span></div>
+        <div><kbd>Esc</kbd><span>Close this window / leave a text box</span></div>
+        <div><kbd>Click</kbd><span>A hexagon ticks a protocol; its title shows how</span></div>
+      </div>
+      <p><b>How it works.</b> Everything runs inside your browser — nothing to install and no server of ours. The page talks directly to:
+        <b>ipwho.is</b> and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
+        <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
+        (5 characters of a password's hash), and Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check). Your ticks, plan speed and test history are saved only in this browser.</p>
+      <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
+        but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line. A web page can't see your router's own log or other
+        devices on your network — that's what the Network Tester app is for.</p>
+      <p><b>Best results:</b> Chrome or Edge on a PC or Mac, plugged in by cable for the speed test. Safari works too (a few machine details are hidden by Safari for privacy).</p>
+    </div>
+  </article>
+</div>
+
+<div id="report"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   UTILITIES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = () => Math.random().toString(36).slice(2, 10);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const jitterOf = a => { if (a.length < 2) return null; let s = 0; for (let i = 1; i < a.length; i++) s += Math.abs(a[i] - a[i - 1]); return s / (a.length - 1); };
+const fmtMs = v => v == null ? '—' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms';
+const fmtMbps = v => v == null ? '—' : (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+const fmtDur = ms => { let s = Math.max(0, Math.round(ms / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + (d || h || m ? m + 'm ' : '') + (d ? '' : x + 's'); };
+const hhmmss = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lockitdown.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('lockitdown.' + k, JSON.stringify(v)); } catch { } }
+};
+async function fetchT(url, opts = {}, ms = 6000) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { cache: 'no-store', ...opts, signal: c.signal }); } finally { clearTimeout(t); }
+}
+const GLYPHS = '⏃⏚☊⎅⟒⎎☌⊑⟟⟊☍⌰⋔⋏⍜⌿⍾⍀⌇⏁⎍⎐⍙⌖⊬⋉';
+const glyphs = n => Array.from({ length: n }, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
+$$('.glyph').forEach(e => e.textContent = glyphs(+e.dataset.n || 6));
+setInterval(() => $$('.ph .glyph').forEach(e => { if (Math.random() < .3) e.textContent = glyphs(+e.dataset.n || 6); }), 1800);
+
+// cyrb53 — small fast string hash (for the browser signature)
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+// SHA-1 (uses the browser's crypto when it can, else a small JS version)
+async function sha1Hex(text) {
+  const data = new TextEncoder().encode(text);
+  if (window.crypto?.subtle) {
+    try { const b = await crypto.subtle.digest('SHA-1', data); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch { }
+  }
+  const ml = data.length * 8, withOne = data.length + 1, k = (64 - ((withOne + 8) % 64)) % 64;
+  const buf = new Uint8Array(withOne + k + 8); buf.set(data); buf[data.length] = 0x80;
+  const dv = new DataView(buf.buffer); dv.setUint32(buf.length - 4, ml >>> 0); dv.setUint32(buf.length - 8, Math.floor(ml / 2 ** 32));
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0; const w = new Uint32Array(80);
+  for (let off = 0; off < buf.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 80; i++) { const x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = (x << 1) | (x >>> 31); }
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (b & c) | (~b & d) : i < 40 ? b ^ c ^ d : i < 60 ? (b & c) | (b & d) | (c & d) : b ^ c ^ d;
+      const kk = i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+      const t = (((a << 5) | (a >>> 27)) + f + e + kk + w[i]) >>> 0; e = d; d = c; c = (b << 30) | (b >>> 2); b = a; a = t;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+/* =====================================================================
+   SHARED STATE
+   ===================================================================== */
+const S = { who: null, trace: null, ip: null, ip6: null, shodan: undefined, rtc: null, machine: null, started: Date.now() };
+
+/* =====================================================================
+   SOUND (off by default)
+   ===================================================================== */
+const Sound = {
+  on: store.get('sound', false), ctx: null,
+  tone(freq, dur = .12, type = 'sine', vol = .05, when = 0) {
+    if (!this.on) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + dur + .02);
+    } catch { }
+  },
+  chirp() { this.tone(520, .09, 'sine', .05); this.tone(880, .12, 'sine', .05, .08); },
+  good() { this.tone(660, .1, 'triangle', .05); this.tone(990, .16, 'triangle', .05, .1); },
+  alarm() { for (let i = 0; i < 3; i++) { this.tone(440, .18, 'sawtooth', .04, i * .35); this.tone(330, .18, 'sawtooth', .04, i * .35 + .18); } },
+  toggle() { this.on = !this.on; store.set('sound', this.on); $('#btnSound').classList.toggle('on', this.on); if (this.on) this.good(); Log.add(`Sound effects ${this.on ? 'ON — an alarm sounds if the internet drops' : 'OFF'}`, 'info'); }
+};
+
+/* =====================================================================
+   EVENT LOG
+   ===================================================================== */
+const Log = {
+  add(html, lvl = 'info') {
+    const el = $('#log'); if (!el) return;
+    const row = document.createElement('div'); row.className = 'lg ' + lvl;
+    row.innerHTML = `<time>${hhmmss()}</time><span>${html}</span>`;
+    el.prepend(row); while (el.children.length > 400) el.lastChild.remove();
+  }
+};
+
+/* =====================================================================
+   BACKGROUND — hex lattice with flowing energy
+   ===================================================================== */
+const Bg = {
+  c: null, ctx: null, grid: null, w: 0, h: 0, dpr: 1, pulses: [], motes: [], last: 0,
+  init() {
+    this.c = $('#bgc'); this.ctx = this.c.getContext('2d');
+    this.resize(); addEventListener('resize', () => this.resize());
+    for (let i = 0; i < 70; i++) this.motes.push(this.mote(true));
+  },
+  resize() {
+    this.dpr = Math.min(devicePixelRatio || 1, 1.5);
+    this.w = innerWidth; this.h = innerHeight;
+    this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr;
+    const g = document.createElement('canvas'); g.width = this.c.width; g.height = this.c.height;
+    const x = g.getContext('2d'); x.scale(this.dpr, this.dpr);
+    const R = 30, hw = R * Math.sqrt(3) / 2;
+    x.strokeStyle = 'rgba(60,242,255,0.055)'; x.lineWidth = 1;
+    for (let row = -1, y = 0; y < this.h + R * 2; row++, y = row * R * 1.5) {
+      for (let col = -1; col * hw * 2 < this.w + hw * 2; col++) {
+        const cx = col * hw * 2 + (row & 1 ? hw : 0), cy = row * R * 1.5;
+        x.beginPath();
+        for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; const px = cx + R * Math.cos(a), py = cy + R * Math.sin(a); k ? x.lineTo(px, py) : x.moveTo(px, py); }
+        x.closePath(); x.stroke();
+      }
+    }
+    const v = x.createRadialGradient(this.w * .5, this.h * .45, 0, this.w * .5, this.h * .45, Math.max(this.w, this.h) * .7);
+    v.addColorStop(0, 'rgba(10,60,80,0.20)'); v.addColorStop(.6, 'rgba(2,10,18,0)'); x.fillStyle = v; x.fillRect(0, 0, this.w, this.h);
+    this.grid = g; this.R = R; this.hw = hw;
+  },
+  mote(anywhere) { return { x: Math.random() * this.w, y: anywhere ? Math.random() * this.h : this.h + 10, v: .1 + Math.random() * .35, r: Math.random() * 1.6 + .3, a: Math.random() * .5 + .1 }; },
+  pulse() {
+    const dirs = [0, 60, 120, 180, 240, 300].map(d => d * Math.PI / 180);
+    const a = dirs[Math.floor(Math.random() * 6)];
+    this.pulses.push({ x: Math.random() * this.w, y: Math.random() * this.h, a, len: 0, max: 120 + Math.random() * 380, sp: 1.5 + Math.random() * 2.5, hue: Math.random() < .8 ? '60,242,255' : '98,255,168' });
+  },
+  draw(t) {
+    if (t - this.last < 33) return; this.last = t;
+    const x = this.ctx; x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = '#02060b'; x.fillRect(0, 0, this.c.width, this.c.height);
+    if (this.grid) x.drawImage(this.grid, 0, 0);
+    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    // giant slow sigil ring behind everything
+    const cx = this.w * .5, cy = this.h * .52, rr = Math.min(this.w, this.h) * .42, rot = t / 60000;
+    x.strokeStyle = 'rgba(60,242,255,0.05)'; x.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(cx, cy, rr * (1 - i * .16), rot * (i % 2 ? -1 : 1), rot * (i % 2 ? -1 : 1) + Math.PI * 1.6); x.stroke(); }
+    if (Math.random() < .12 && this.pulses.length < 26) this.pulse();
+    for (const p of this.pulses) {
+      p.len += p.sp; const hx = p.x + Math.cos(p.a) * p.len, hy = p.y + Math.sin(p.a) * p.len;
+      const tail = Math.max(0, p.len - 90), tx = p.x + Math.cos(p.a) * tail, ty = p.y + Math.sin(p.a) * tail;
+      const fade = 1 - p.len / p.max; const g = x.createLinearGradient(tx, ty, hx, hy);
+      g.addColorStop(0, `rgba(${p.hue},0)`); g.addColorStop(1, `rgba(${p.hue},${.55 * fade})`);
+      x.strokeStyle = g; x.lineWidth = 1.6; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
+      x.fillStyle = `rgba(${p.hue},${.9 * fade})`; x.beginPath(); x.arc(hx, hy, 1.8, 0, 7); x.fill();
+    }
+    this.pulses = this.pulses.filter(p => p.len < p.max);
+    for (const m of this.motes) {
+      m.y -= m.v; m.x += Math.sin((t / 1000 + m.y) / 60) * .15;
+      if (m.y < -10) Object.assign(m, this.mote(false));
+      x.fillStyle = `rgba(160,250,255,${m.a})`; x.beginPath(); x.arc(m.x, m.y, m.r, 0, 7); x.fill();
+    }
+  }
+};
+
+/* =====================================================================
+   BOOT SEQUENCE
+   ===================================================================== */
+const Boot = {
+  el: null, n: 0, total: 7, gone: false,
+  start() { this.el = $('#boot'); const skip = () => this.end(); addEventListener('keydown', skip, { once: true }); this.el.addEventListener('click', skip, { once: true }); setTimeout(skip, 9000); },
+  line(text) {
+    if (this.gone) return null;
+    const d = document.createElement('div'); d.innerHTML = `<span>${esc(text)}</span><span class="dots"></span><span class="res">···</span>`;
+    $('#bootlines').append(d); Sound.tone(300 + this.n * 60, .05, 'square', .02); return d;
+  },
+  ok(d, res, cls = '') {
+    this.n++; $('#bootbar').style.width = Math.min(100, this.n / this.total * 100) + '%';
+    if (!d) return; const r = d.querySelector('.res'); r.textContent = res; if (cls) r.className = 'res ' + cls;
+  },
+  end() { if (this.gone) return; this.gone = true; this.el.classList.add('gone'); setTimeout(() => this.el.remove(), 700); }
+};
+
+/* =====================================================================
+   IDENTITY — public IP, provider, location, encryption, leaks
+   ===================================================================== */
+const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|m247|datacamp|leaseweb|choopa|vultr|contabo|cloudflare|zscaler|nord|express|proton|mullvad|surfshark|private internet|hosting|data ?center|server/i;
+const Identity = {
+  async load() {
+    const [who, trace, v6, ipify] = await Promise.allSettled([
+      fetchT('https://ipwho.is/', {}, 7000).then(r => r.json()),
+      fetchT('https://www.cloudflare.com/cdn-cgi/trace', {}, 7000).then(r => r.text()),
+      fetchT('https://api6.ipify.org?format=json', {}, 4500).then(r => r.json()),
+      fetchT('https://api.ipify.org?format=json', {}, 7000).then(r => r.json())
+    ]);
+    S.who = who.status === 'fulfilled' && who.value && who.value.success !== false ? who.value : null;
+    S.trace = trace.status === 'fulfilled' ? Object.fromEntries(trace.value.trim().split('\n').map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; })) : null;
+    S.ip6 = v6.status === 'fulfilled' && v6.value?.ip?.includes(':') ? v6.value.ip : null;
+    S.ip = (ipify.status === 'fulfilled' && ipify.value?.ip) || S.who?.ip || S.trace?.ip || null;
+    if (S.ip && S.ip.includes(':') && S.who?.ip && !S.who.ip.includes(':')) S.ip = S.who.ip;
+    this.render();
+    return S.ip;
+  },
+  render() {
+    const w = S.who, t = S.trace;
+    $('#ip4').textContent = S.ip || 'UNKNOWN';
+    if (w) $('#iploc').innerHTML = `<span class="flag">${esc(w.flag?.emoji || '')}</span>${esc([w.city, w.region, w.country].filter(Boolean).join(', '))}`;
+    else $('#iploc').innerHTML = `<span class="mu">Location service unreachable${t?.loc ? ' · country ' + esc(t.loc) : ''}</span>`;
+    const org = w?.connection?.org || '', isp = w?.connection?.isp || '';
+    const hosting = HOSTING.test(org + ' ' + isp) || t?.warp === 'on' || t?.warp === 'plus';
+    const ipTz = w?.timezone?.offset, myTz = -new Date().getTimezoneOffset() * 60;
+    const tzMatch = ipTz == null ? null : ipTz === myTz;
+    const rows = [
+      ['Provider', w ? `${esc(org || isp)}${isp && org && isp !== org ? ` <small>via ${esc(isp)}</small>` : ''}` : '<span class="mu">—</span>'],
+      ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
+      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : '<span class="mu">not available on this connection</span>'],
+      ['Connection', hosting ? `<span class="warn">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : 'provider looks like a hosting company')})</small>` : '<span class="ok">Home internet provider</span>'],
+      ['Time zone', tzMatch == null ? '—' : tzMatch ? `<span class="ok">matches your clock</span> <small>${esc(w.timezone.id)}</small>` : `<span class="warn">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — VPN/proxy?</small>`],
+      ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
+    ];
+    $('#idkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    if (t) {
+      const pq = /mlkem|kyber/i.test(t.kex || '');
+      const enc = [
+        ['TLS', t.tls === 'TLSv1.3' ? `<span class="ok">TLS 1.3</span> <small>strongest</small>` : `<span class="warn">${esc(t.tls || '?')}</span> <small>update your browser</small>`],
+        ['Quantum-safe', pq ? `<span class="ok">YES</span> <small>${esc(t.kex)} · future-proof</small>` : `<span class="warn">no</span> <small>${esc(t.kex || '?')} — newest Chrome/Edge/Safari add this</small>`],
+        ['Hidden SNI', t.sni === 'encrypted' ? `<span class="ok">encrypted (ECH)</span>` : `<span class="mu">site names visible to your ISP</span> <small>normal today</small>`],
+        ['Protocol', esc((t.http || '').toUpperCase().replace('HTTP/', 'HTTP/'))]
+      ];
+      $('#enckv').innerHTML = enc.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    } else $('#enckv').innerHTML = `<dt>Status</dt><dd class="mu">Cloudflare unreachable</dd>`;
+  }
+};
+
+/* ---------- leak checks: WebRTC + privacy signals ---------- */
+const Leaks = {
+  async webrtc() {
+    if (!window.RTCPeerConnection) return { supported: false };
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+    const cands = [];
+    try {
+      pc.createDataChannel('lid');
+      const done = new Promise(res => { pc.onicecandidate = e => { if (e.candidate?.candidate) cands.push(e.candidate.candidate); else res(); }; setTimeout(res, 3500); });
+      await pc.setLocalDescription(await pc.createOffer()); await done;
+    } catch { } finally { pc.close(); }
+    const host = new Set(), pub = new Set();
+    for (const c of cands) { const p = c.split(' '); const ip = p[4], typ = p[p.indexOf('typ') + 1]; if (!ip) continue; if (typ === 'host') host.add(ip); else if (typ === 'srflx' || typ === 'prflx') pub.add(ip); }
+    return { supported: true, host: [...host], pub: [...pub] };
+  },
+  async run() {
+    S.rtc = await this.webrtc();
+    const r = S.rtc, rows = [];
+    if (!r.supported) rows.push(['WebRTC', '<span class="ok">disabled</span> <small>nothing can leak</small>']);
+    else {
+      const lan = r.host.filter(h => !h.endsWith('.local'));
+      rows.push(['Local IP', lan.length ? `<span class="warn">exposed: ${esc(lan.join(', '))}</span> <small>sites can see your home network address</small>` : `<span class="ok">hidden</span> <small>${r.host.length ? 'masked as .local' : 'not shared'}</small>`]);
+      const pub = r.pub.filter(p => !p.includes(':'));
+      if (!pub.length) rows.push(['WebRTC IP', '<span class="ok">not revealed</span>']);
+      else if (S.ip && pub.includes(S.ip)) rows.push(['WebRTC IP', '<span class="ok">matches your IP</span> <small>no VPN bypass</small>']);
+      else rows.push(['WebRTC IP', `<span class="bad">${esc(pub.join(', '))}</span> <small>differs from page IP — a VPN may be leaking</small>`]);
+    }
+    const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    rows.push(['Do-not-sell', gpc ? '<span class="ok">Global Privacy Control ON</span>' : dnt ? '<span class="ok">Do Not Track ON</span>' : '<span class="mu">off</span> <small>Brave, DuckDuckGo &amp; Firefox can send it</small>']);
+    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">cookies enabled</span> <small>normal; block 3rd-party in settings</small>' : '<span class="ok">cookies blocked</span>']);
+    $('#leakkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    Score.update();
+  }
+};
+
+/* =====================================================================
+   EXPOSURE — Shodan InternetDB + GRC ShieldsUP!
+   ===================================================================== */
+const PORTS = {
+  21: ['FTP', 3], 22: ['SSH remote login', 2], 23: ['Telnet (unencrypted!)', 3], 25: ['Mail server', 2], 53: ['DNS server', 2], 80: ['Web page', 1], 81: ['Web/camera', 2],
+  110: ['POP3 mail', 2], 111: ['RPC', 3], 135: ['Windows RPC', 3], 137: ['NetBIOS', 3], 139: ['Windows file sharing', 3], 143: ['IMAP mail', 2], 161: ['SNMP', 3],
+  443: ['Secure web page', 1], 445: ['Windows file sharing (SMB)', 3], 500: ['VPN (IPsec)', 1], 554: ['Camera video stream (RTSP)', 3], 1194: ['OpenVPN', 1],
+  1723: ['PPTP VPN (weak)', 2], 1900: ['UPnP', 3], 2000: ['Router/VoIP', 2], 3306: ['MySQL database', 3], 3389: ['Remote Desktop', 3], 5000: ['UPnP / NAS', 3],
+  5060: ['Phone (SIP)', 2], 5900: ['VNC remote screen', 3], 7547: ['ISP router management (TR-069)', 2], 8000: ['Web/camera', 2], 8080: ['Web admin', 2],
+  8081: ['Web admin', 2], 8443: ['Web admin (secure)', 2], 8888: ['Web admin', 2], 9100: ['Printer', 3], 32400: ['Plex media server', 1], 51820: ['WireGuard VPN', 1]
+};
+const Exposure = {
+  async load() {
+    const v = $('#expVerdict'), note = $('#expNote'), ports = $('#expPorts'), vul = $('#expVulns');
+    if (!S.ip) { v.innerHTML = '<span class="orb mu"></span><span class="mu">NO IP — CANNOT SCAN</span>'; S.shodan = null; return; }
+    try {
+      const r = await fetchT('https://internetdb.shodan.io/' + encodeURIComponent(S.ip), {}, 8000);
+      if (r.status === 404) { S.shodan = { ports: [], vulns: [], hostnames: [], tags: [], cpes: [], none: true }; }
+      else if (r.ok) S.shodan = await r.json();
+      else throw new Error('HTTP ' + r.status);
+    } catch (e) {
+      S.shodan = null;
+      v.innerHTML = '<span class="orb mu"></span><span class="mu">SCAN SERVICE UNREACHABLE</span>';
+      note.textContent = 'Shodan did not answer (' + e.message + '). Use the ShieldsUP! probe below.';
+      Score.update(); return;
+    }
+    const d = S.shodan;
+    const risky = (d.ports || []).filter(p => (PORTS[p]?.[1] || 2) >= 3);
+    const vulns = d.vulns || [];
+    let cls, text;
+    if (vulns.length) { cls = 'bad'; text = `${vulns.length} KNOWN VULNERABILIT${vulns.length > 1 ? 'IES' : 'Y'} AT YOUR IP`; }
+    else if (risky.length) { cls = 'bad'; text = `${risky.length} RISKY DOOR${risky.length > 1 ? 'S' : ''} OPEN`; }
+    else if ((d.ports || []).length) { cls = 'warn'; text = `${d.ports.length} OPEN PORT${d.ports.length > 1 ? 'S' : ''} SEEN`; }
+    else { cls = 'ok'; text = 'NO OPEN DOORS ON RECORD'; }
+    v.innerHTML = `<span class="orb ${cls}"></span><span class="${cls}">${text}</span>`;
+    note.innerHTML = d.none
+      ? 'Shodan scans the whole internet every week and has <b>nothing</b> recorded at your address — scanners found no open doors. 👽 Excellent.'
+      : `Shodan's scanners recorded this at your address${d.hostnames?.length ? ` (${esc(d.hostnames.slice(0, 2).join(', '))})` : ''}. It can be days old — confirm with ShieldsUP!. <a href="https://www.shodan.io/host/${encodeURIComponent(S.ip)}" target="_blank" rel="noopener">Full Shodan record ↗</a>`;
+    ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; return `<span class="chip ${info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''}" title="${esc(info[0])}">${p} · ${esc(info[0])}</span>`; }).join('');
+    vul.innerHTML = vulns.length ? `<b class="bad">Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
+      : (d.tags?.length ? `<span class="mu">Tags: ${esc(d.tags.join(', '))}</span>` : '');
+    if (cls !== 'ok') Log.add(`Exposure scan: <b>${text.toLowerCase()}</b> — ${esc((d.ports || []).join(', '))}`, cls === 'bad' ? 'bad' : 'warn');
+    else Log.add('Exposure scan: Shodan has no open ports on record for your IP ✓', 'ok');
+    Score.update(); Banner.update();
+  },
+  shieldsUp() { window.open('https://www.grc.com/shieldsup', '_blank', 'noopener'); Log.add('Launched GRC ShieldsUP! probe in a new tab — click <b>Proceed</b>, then <b>All Service Ports</b>.', 'info'); }
+};
+
+/* =====================================================================
+   THIS MACHINE
+   ===================================================================== */
+const Machine = {
+  gpu() {
+    try {
+      const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl'); if (!gl) return null;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      let r = gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '';
+      const m = r.match(/ANGLE \(([^,]+),\s*([^,]+?)(?:\s*\(0x[0-9a-f]+\))?\s*(?:Direct3D|OpenGL|Metal|Vulkan|,|\))/i);
+      if (m) r = m[2].trim();
+      return r.replace(/\s+/g, ' ').trim();
+    } catch { return null; }
+  },
+  hz() {
+    return new Promise(res => {
+      const d = []; let last = 0, n = 0;
+      const f = t => { if (last) d.push(t - last); last = t; if (++n < 75) requestAnimationFrame(f); else { d.sort((a, b) => a - b); const med = d[d.length >> 1] || 16.7; const raw = 1000 / med; const common = [30, 50, 60, 75, 90, 100, 120, 144, 165, 170, 175, 180, 200, 240, 360]; res(common.reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a)); } };
+      requestAnimationFrame(f); setTimeout(() => res(null), 4000);
+    });
+  },
+  async load() {
+    const ua = navigator.userAgent, uad = navigator.userAgentData; let he = {};
+    if (uad?.getHighEntropyValues) { try { he = await uad.getHighEntropyValues(['platformVersion', 'architecture', 'bitness', 'model', 'fullVersionList']); } catch { } }
+    let os = 'Unknown', osNote = '';
+    if ((uad?.platform || '').startsWith('Win') || /Windows NT/.test(ua)) {
+      if (he.platformVersion) { const maj = parseInt(he.platformVersion); os = maj >= 13 ? 'Windows 11' : 'Windows 10'; osNote = maj >= 13 ? 'supported' : 'Windows 10 support ended Oct 2025 — upgrade or enroll in ESU'; }
+      else os = 'Windows 10 / 11';
+    } else if (/iPhone|iPad/.test(ua)) os = 'iOS / iPadOS';
+    else if (/Macintosh|Mac OS X/.test(ua)) { os = 'macOS' + (he.platformVersion ? ' ' + he.platformVersion.split('.').slice(0, 2).join('.') : ''); }
+    else if (/CrOS/.test(ua)) os = 'ChromeOS'; else if (/Android/.test(ua)) os = 'Android'; else if (/Linux/.test(ua)) os = 'Linux';
+    const arch = he.architecture ? (he.architecture === 'arm' ? 'ARM' : 'x86') + (he.bitness ? '-' + he.bitness : '') : '';
+    let browser = '', ver = '';
+    const list = he.fullVersionList || uad?.brands || [];
+    const pick = list.find(b => /Edge|Opera|Brave|Vivaldi/i.test(b.brand)) || list.find(b => /Google Chrome/i.test(b.brand)) || list.find(b => /Chromium/i.test(b.brand));
+    if (pick) { browser = pick.brand.replace('Google ', '').replace('Microsoft ', ''); ver = pick.version; }
+    else if (/Edg\/([\d.]+)/.test(ua)) { browser = 'Edge'; ver = RegExp.$1; }
+    else if (/Firefox\/([\d.]+)/.test(ua)) { browser = 'Firefox'; ver = RegExp.$1; }
+    else if (/Chrome\/([\d.]+)/.test(ua)) { browser = 'Chrome'; ver = RegExp.$1; }
+    else if (/Version\/([\d.]+).*Safari/.test(ua)) { browser = 'Safari'; ver = RegExp.$1; }
+    const gpu = this.gpu();
+    const dpr = devicePixelRatio || 1;
+    const physW = Math.round(screen.width * dpr), physH = Math.round(screen.height * dpr);
+    const hdr = matchMedia('(dynamic-range: high)').matches;
+    const p3 = matchMedia('(color-gamut: p3)').matches;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const conn = navigator.connection;
+    let quota = null; try { const est = await navigator.storage?.estimate?.(); if (est?.quota) quota = est.quota; } catch { }
+    let batt = null; try { if (navigator.getBattery) batt = await navigator.getBattery(); } catch { }
+    const hz = await this.hz();
+    const fp = [ua, navigator.language, (navigator.languages || []).join(), screen.width, screen.height, screen.colorDepth, dpr, tz, navigator.hardwareConcurrency, navigator.deviceMemory, gpu, this.canvasPrint()].join('|');
+    S.machine = { os, osNote, arch, browser, ver, gpu, cores: navigator.hardwareConcurrency, mem: navigator.deviceMemory, physW, physH, dpr, hz, hdr, tz, sig: cyrb53(fp).toUpperCase() };
+    const tiles = [
+      ['OPERATING SYSTEM', os, (arch ? arch + ' · ' : '') + (osNote || (he.model || ''))],
+      ['BROWSER', browser ? `${browser} ${ver.split('.')[0]}` : 'Unknown', ver ? 'version ' + ver : ''],
+      ['PROCESSOR', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} threads` : '—', arch || 'logical cores'],
+      ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? '8 GB or more' : navigator.deviceMemory + ' GB') : 'hidden', navigator.deviceMemory ? 'browser caps this at 8' : 'your browser keeps this private'],
+      ['GRAPHICS', gpu || 'hidden', gpu ? 'graphics processor' : ''],
+      ['DISPLAY', `${physW} × ${physH}`, `${hz ? hz + ' Hz · ' : ''}${dpr}× scale · ${screen.colorDepth}-bit${hdr ? ' · HDR' : ''}${p3 ? ' · wide color' : ''}`],
+      ['WINDOW', `${innerWidth} × ${innerHeight}`, 'page area in CSS pixels'],
+      ['TIME ZONE', tz.split('/').pop().replace(/_/g, ' '), `${tz} · UTC${fmtOffset(-new Date().getTimezoneOffset())}`],
+      ['LANGUAGE', navigator.language, (navigator.languages || []).slice(0, 3).join(', ')],
+      ['NETWORK HINT', conn ? (conn.type ? conn.type : conn.effectiveType?.toUpperCase() || '—') : 'hidden', conn ? `browser estimate ${conn.downlink ?? '?'} Mbps · ${conn.rtt ?? '?'} ms${conn.saveData ? ' · data saver' : ''}` : 'Safari keeps this private'],
+      ['POWER', batt ? `${Math.round(batt.level * 100)}% ${batt.charging ? '⚡ charging' : 'on battery'}` : 'mains / hidden', batt ? (batt.charging && batt.level === 1 ? 'desktop or full' : 'battery') : ''],
+      ['STORAGE FOR SITES', quota ? (quota / 1e9 >= 1000 ? (quota / 1e12).toFixed(1) + ' TB' : Math.round(quota / 1e9) + ' GB') : '—', 'browser quota (part of your disk)'],
+    ];
+    $('#tiles').innerHTML = tiles.map(t => `<div class="tile"><label>${t[0]}</label><b title="${esc(t[1])}">${esc(t[1])}</b><small title="${esc(t[2])}">${esc(t[2] || ' ')}</small></div>`).join('') +
+      `<div class="tile wide"><label>BROWSER FINGERPRINT · XENO-SIGNATURE</label><b class="sig">${S.machine.sig.match(/.{4}/g).join(' · ')}</b><small>Websites can combine details like these to recognize your browser without cookies. <a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">How unique are you? ↗</a></small></div>`;
+    if (osNote && /ended/.test(osNote)) Log.add('This PC runs <b>Windows 10</b>, which no longer gets free security updates. Upgrade to Windows 11 if the PC supports it.', 'warn');
+    return S.machine;
+  },
+  canvasPrint() {
+    try {
+      const c = document.createElement('canvas'); c.width = 240; c.height = 40; const x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '16px Arial'; x.fillStyle = '#f60'; x.fillRect(10, 5, 100, 25); x.fillStyle = '#069'; x.fillText('Lock it down 👽 ⟟⍜', 4, 8);
+      x.fillStyle = 'rgba(102,204,0,.7)'; x.fillText('Lock it down 👽 ⟟⍜', 6, 10);
+      return cyrb53(c.toDataURL());
+    } catch { return ''; }
+  }
+};
+function fmtOffset(min) { const s = min >= 0 ? '+' : '−'; min = Math.abs(min); return s + Math.floor(min / 60) + (min % 60 ? ':' + String(min % 60).padStart(2, '0') : ''); }
+
+/* =====================================================================
+   VITAL SIGNS — live monitor
+   ===================================================================== */
+const TARGETS = [
+  { id: 'cf', name: 'Cloudflare', short: '1.1.1.1', color: '#3cf2ff', url: () => 'https://1.1.1.1/cdn-cgi/trace?r=' + rnd() },
+  { id: 'gd', name: 'Google DNS', short: '8.8.8.8', color: '#62ffa8', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
+  { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#ffc53d', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
+  { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#c49bff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
+];
+const Monitor = {
+  interval: store.get('interval', 2), win: store.get('window', 5), paused: false, held: false, busy: false,
+  data: Object.fromEntries(TARGETS.map(t => [t.id, []])), warm: {}, failStreak: 0, firstFail: 0, outage: null, outages: [], samples: 0, since: Date.now(), firstTick: null,
+  init() {
+    $('#selInt').value = String(this.interval); $('#selWin').value = String(this.win);
+    let resolveFirst; this.firstTick = new Promise(r => resolveFirst = r); this._first = resolveFirst;
+    addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'bad'); this.tick(); });
+    addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); this.tick(); });
+    const prev = store.get('outages', []);
+    if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString()}).`, 'info');
+    this.loop();
+  },
+  async loop() {
+    for (; ;) {
+      const t0 = performance.now();
+      if (!this.paused && !this.held) await this.tick();
+      await sleep(Math.max(150, this.interval * 1000 - (performance.now() - t0)));
+    }
+  },
+  async ping(t) { const s = performance.now(); try { await fetchT(t.url(), { mode: 'no-cors' }, 4000); return performance.now() - s; } catch { return null; } },
+  async tick() {
+    if (this.busy) return; this.busy = true;
+    try {
+      const res = await Promise.all(TARGETS.map(t => this.ping(t)));
+      const now = Date.now(); let anyOk = false;
+      TARGETS.forEach((t, i) => {
+        const v = res[i];
+        if (v != null) anyOk = true;
+        if (!this.warm[t.id]) { if (v != null) this.warm[t.id] = true; else this.data[t.id].push({ t: now, v: null }); return; } // first answer includes connection setup
+        this.data[t.id].push({ t: now, v });
+        const cut = now - 31 * 60000; const arr = this.data[t.id]; while (arr.length && arr[0].t < cut) arr.shift();
+      });
+      this.samples++;
+      const down = !anyOk || navigator.onLine === false;
+      if (down) {
+        if (this.failStreak === 0) this.firstFail = now;
+        this.failStreak++;
+        if (this.failStreak === 2 && !this.outage) {
+          this.outage = { start: this.firstFail };
+          Log.add(`<b>UPLINK LOST</b> — no relay has answered since ${hhmmss(new Date(this.firstFail))}.`, 'bad'); Sound.alarm();
+        }
+      } else {
+        if (this.outage) {
+          const o = { start: this.outage.start, end: now }; this.outages.push(o);
+          const all = store.get('outages', []); all.push(o); store.set('outages', all.slice(-300));
+          Log.add(`<b>UPLINK RESTORED</b> after ${fmtDur(o.end - o.start)} of downtime.`, 'ok'); Sound.good();
+          this.since = now;
+        } else if (this.failStreak === 1) Log.add('Blip: every relay missed one measurement, then answered again.', 'warn');
+        this.outage = null; this.failStreak = 0;
+      }
+      if (this._first) { this._first(); this._first = null; }
+      this.render(); Banner.update(); Score.updateSoon();
+    } finally { this.busy = false; }
+  },
+  stats(id, ms) {
+    const from = Date.now() - ms, arr = this.data[id].filter(s => s.t >= from);
+    const vals = arr.filter(s => s.v != null).map(s => s.v);
+    return { last: [...arr].reverse().find(s => s.v != null)?.v ?? null, lastOk: arr.length ? arr[arr.length - 1].v != null : null, avg: mean(vals), min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, jit: jitterOf(vals), loss: arr.length ? (arr.length - vals.length) / arr.length * 100 : null, n: arr.length };
+  },
+  overall(ms) {
+    const st = TARGETS.map(t => this.stats(t.id, ms)).filter(s => s.n);
+    if (!st.length) return null;
+    return { avg: mean(st.map(s => s.avg).filter(v => v != null)), jit: mean(st.map(s => s.jit).filter(v => v != null)), loss: mean(st.map(s => s.loss)), best: Math.min(...st.map(s => s.avg ?? 1e9)) };
+  },
+  downtime() { return this.outages.reduce((a, o) => a + o.end - o.start, 0) + (this.outage ? Date.now() - this.outage.start : 0); },
+  degraded() {
+    const recent = this.overall(30000), base = this.overall(10 * 60000);
+    if (!recent || !base || this.samples < 8) return null;
+    const why = [];
+    if (recent.loss >= 10) why.push(`${Math.round(recent.loss)}% of measurements lost`);
+    if (recent.avg != null && base.avg != null && recent.avg > Math.max(60, base.avg * 2.5)) why.push(`lag spiked to ${Math.round(recent.avg)} ms`);
+    if (recent.jit != null && recent.jit > 40) why.push(`jitter ${Math.round(recent.jit)} ms`);
+    return why.length ? why.join(' · ') : null;
+  },
+  render() {
+    const win = this.win * 60000;
+    $('#ttab').innerHTML = '<tr><th>RELAY</th><th>NOW</th><th>AVG</th><th>JITTER</th><th>LOSS</th></tr>' + TARGETS.map(t => {
+      const s = this.stats(t.id, win);
+      return `<tr><td><span class="dot" style="color:${t.color}"></span>${t.name} <span class="mu">${/\d/.test(t.short) ? t.short : ''}</span></td><td class="${s.lastOk === false ? 'bad' : ''}">${s.lastOk === false ? 'LOST' : fmtMs(s.last)}</td><td>${fmtMs(s.avg)}</td><td>${fmtMs(s.jit)}</td><td class="${s.loss > 2 ? 'warn' : ''}">${s.loss == null ? '—' : s.loss.toFixed(s.loss && s.loss < 10 ? 1 : 0) + '%'}</td></tr>`;
+    }).join('');
+    const o = this.overall(win);
+    $('#cAvg').textContent = o ? fmtMs(o.avg) : '—';
+    $('#cJit').textContent = o ? fmtMs(o.jit) : '—';
+    $('#cLoss').textContent = o?.loss != null ? o.loss.toFixed(1) + '%' : '—';
+    $('#cLoss').className = o?.loss > 2 ? 'warn' : '';
+    $('#cSamp').textContent = this.samples.toLocaleString();
+    $('#cOut').textContent = this.outages.length + (this.outage ? 1 : 0);
+    $('#cOut').className = (this.outages.length || this.outage) ? 'bad' : '';
+    $('#cDown').textContent = fmtDur(this.downtime());
+    Chart.dirty = true;
+  },
+  setInterval(v) { this.interval = v; store.set('interval', v); $('#selInt').value = String(v); Log.add(`Vital Signs now measures every ${v} second${v > 1 ? 's' : ''}.`, 'info'); },
+  setWindow(v) { this.win = v; store.set('window', v); $('#selWin').value = String(v); this.render(); },
+  togglePause() {
+    this.paused = !this.paused; const b = $('#btnPause');
+    b.innerHTML = this.paused ? '▶ Resume<kbd>P</kbd>' : '❚❚ Pause<kbd>P</kbd>'; b.classList.toggle('on', this.paused);
+    Log.add(this.paused ? 'Live monitor paused.' : 'Live monitor resumed.', 'info'); Banner.update();
+  }
+};
+
+/* ---------- oscilloscope chart ---------- */
+const Chart = {
+  c: null, x: null, dirty: true, lastDraw: 0,
+  init() { this.c = $('#chart'); this.x = this.c.getContext('2d'); new ResizeObserver(() => { this.fit(); }).observe(this.c.parentElement); this.fit(); },
+  fit() { const r = this.c.parentElement.getBoundingClientRect(), d = devicePixelRatio || 1; this.c.width = Math.max(1, r.width * d); this.c.height = Math.max(1, r.height * d); this.dirty = true; },
+  draw(t) {
+    if (!this.dirty && t - this.lastDraw < 1000) return; this.dirty = false; this.lastDraw = t;
+    const x = this.x, d = devicePixelRatio || 1, W = this.c.width / d, H = this.c.height / d;
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    const fs = Math.max(10, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * .72));
+    const L = fs * 3.6, R = 12, T = 14, B = fs * 1.9, pw = W - L - R, ph = H - T - B;
+    const win = Monitor.win * 60000, end = Date.now(), start = end - win;
+    let vals = []; TARGETS.forEach(tg => Monitor.data[tg.id].forEach(s => { if (s.t >= start && s.v != null) vals.push(s.v); }));
+    vals.sort((a, b) => a - b);
+    const p98 = vals.length ? vals[Math.floor(vals.length * .98)] : 40;
+    const steps = [10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 2000, 4000];
+    const ymax = steps.find(s => s >= p98 * 1.25) || 4000;
+    const X = tt => L + (tt - start) / win * pw, Y = v => T + ph - Math.min(v, ymax) / ymax * ph;
+    // outage shading
+    x.fillStyle = 'rgba(255,77,94,.16)';
+    [...Monitor.outages, ...(Monitor.outage ? [{ start: Monitor.outage.start, end }] : [])].forEach(o => { if (o.end < start) return; const a = X(Math.max(o.start, start)), b = X(o.end); x.fillRect(a, T, Math.max(2, b - a), ph); });
+    // grid
+    x.font = `600 ${fs}px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`; x.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const v = ymax * i / 4, y = Y(v);
+      x.strokeStyle = i ? 'rgba(60,242,255,.08)' : 'rgba(60,242,255,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, y); x.lineTo(W - R, y); x.stroke();
+      x.fillStyle = '#6f93a6'; x.textAlign = 'right'; x.fillText(Math.round(v) + ' ms', L - 6, y);
+    }
+    const tickEvery = Monitor.win <= 1 ? 10000 : Monitor.win <= 5 ? 60000 : Monitor.win <= 15 ? 180000 : 300000;
+    x.textAlign = 'center'; x.textBaseline = 'top';
+    for (let tt = end; tt >= start; tt -= tickEvery) {
+      const xx = X(tt); x.strokeStyle = 'rgba(60,242,255,.06)'; x.beginPath(); x.moveTo(xx, T); x.lineTo(xx, T + ph); x.stroke();
+      const ago = Math.round((end - tt) / 1000); x.fillStyle = '#6f93a6';
+      x.fillText(ago === 0 ? 'now' : ago < 60 ? `-${ago}s` : `-${Math.round(ago / 60)}m`, xx - (ago === 0 ? 10 : 0), T + ph + 5);
+    }
+    // traces
+    TARGETS.forEach(tg => {
+      const arr = Monitor.data[tg.id].filter(s => s.t >= start - 5000);
+      x.strokeStyle = tg.color; x.lineWidth = 1.8; x.shadowColor = tg.color; x.shadowBlur = 7; x.lineJoin = 'round';
+      x.beginPath(); let pen = false;
+      for (const s of arr) { if (s.v == null) { pen = false; continue; } const px = X(s.t), py = Y(s.v); if (pen) x.lineTo(px, py); else { x.moveTo(px, py); pen = true; } }
+      x.stroke(); x.shadowBlur = 0;
+      x.fillStyle = '#ff4d5e';
+      for (const s of arr) if (s.v == null && s.t >= start) x.fillRect(X(s.t) - 1, T, 2, 7);
+      const last = [...arr].reverse().find(s => s.v != null);
+      if (last) { x.fillStyle = tg.color; x.shadowColor = tg.color; x.shadowBlur = 10; x.beginPath(); x.arc(X(last.t), Y(last.v), 3, 0, 7); x.fill(); x.shadowBlur = 0; }
+    });
+    if (!vals.length) { x.fillStyle = '#7ea3b5'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Monitor.paused ? 'PAUSED' : 'ACQUIRING SIGNAL…', L + pw / 2, T + ph / 2); }
+  }
+};
+
+/* ---------- radar ---------- */
+const Radar = {
+  c: null, x: null,
+  init() { this.c = $('#radar'); this.x = this.c.getContext('2d'); new ResizeObserver(() => this.fit()).observe(this.c.parentElement); this.fit(); },
+  fit() { const r = this.c.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); this.c.width = Math.max(1, r.width * d); this.c.height = Math.max(1, r.height * d); },
+  rOf(v, R) { return R * clamp(Math.log(Math.max(v, 1) / 1) / Math.log(400), .08, 1); },
+  draw(t) {
+    const x = this.x, d = Math.min(devicePixelRatio || 1, 2), W = this.c.width / d, H = this.c.height / d;
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 16; if (R < 20) return;
+    x.strokeStyle = 'rgba(60,242,255,.18)'; x.lineWidth = 1; x.fillStyle = '#6f93a6'; x.font = '600 9px monospace'; x.textAlign = 'left';
+    [3, 10, 30, 100, 400].forEach(v => { const r = this.rOf(v, R); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); x.fillText(v + 'ms', cx + 3, cy - r + 9); });
+    x.beginPath(); x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R); x.stroke();
+    const ang = (t / 2600) % (Math.PI * 2);
+    if (x.createConicGradient) {
+      const g = x.createConicGradient(ang - Math.PI * .5, cx, cy);
+      g.addColorStop(0, 'rgba(60,242,255,0)'); g.addColorStop(.42, 'rgba(60,242,255,0)'); g.addColorStop(.5, 'rgba(60,242,255,.32)'); g.addColorStop(.5001, 'rgba(60,242,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+    }
+    x.strokeStyle = 'rgba(60,242,255,.8)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); x.stroke();
+    TARGETS.forEach((tg, i) => {
+      const s = Monitor.stats(tg.id, 15000); if (s.last == null) return;
+      const a = -Math.PI / 4 + i * Math.PI / 2, r = this.rOf(s.last, R), bx = cx + Math.cos(a) * r, by = cy + Math.sin(a) * r;
+      let diff = (ang - ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2);
+      const glow = .35 + .65 * Math.exp(-diff * 1.6);
+      const col = s.lastOk === false ? '#ff4d5e' : tg.color;
+      x.globalAlpha = glow; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.beginPath(); x.arc(bx, by, 4.5, 0, 7); x.fill();
+      x.shadowBlur = 0; x.font = '700 10px monospace'; x.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
+      x.fillText(`${tg.short} ${s.lastOk === false ? 'LOST' : Math.round(s.last) + 'ms'}`, bx + (Math.cos(a) > 0 ? 8 : -8), by + (Math.sin(a) > 0 ? 12 : -8));
+      x.globalAlpha = 1;
+    });
+    x.fillStyle = '#fff'; x.shadowColor = '#3cf2ff'; x.shadowBlur = 12; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill(); x.shadowBlur = 0;
+    x.fillStyle = '#3cf2ff'; x.font = '700 9px monospace'; x.textAlign = 'center'; x.fillText('YOU', cx, cy + 14);
+  }
+};
+
+/* =====================================================================
+   WARP CORE — speed + bufferbloat (Cloudflare edge)
+   ===================================================================== */
+const DOWN_URL = 'https://speed.cloudflare.com/__down?bytes=25000000';
+const UP_URL = 'https://speed.cloudflare.com/__up';
+const ARC = 2 * Math.PI * 82, VIS = ARC * .75;
+const Gauge = {
+  make(el, label, color) {
+    let ticks = '';
+    for (let i = 0; i <= 30; i++) { const a = (135 + i * 9) * Math.PI / 180, r1 = 94, r2 = i % 5 ? 98 : 102; ticks += `<line class="g-tick" x1="${100 + r1 * Math.cos(a)}" y1="${100 + r1 * Math.sin(a)}" x2="${100 + r2 * Math.cos(a)}" y2="${100 + r2 * Math.sin(a)}"/>`; }
+    el.innerHTML = `<svg viewBox="-12 -12 224 224"><defs><linearGradient id="gg-${el.id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${color[0]}"/><stop offset="1" stop-color="${color[1]}"/></linearGradient></defs>
+      <circle class="g-track" cx="100" cy="100" r="82" stroke-dasharray="${VIS} ${ARC}" transform="rotate(135 100 100)"/>
+      <circle class="g-val" cx="100" cy="100" r="82" stroke="url(#gg-${el.id})" style="color:${color[0]}" stroke-dasharray="0 ${ARC}" transform="rotate(135 100 100)"/>
+      ${ticks}<g class="g-lbls"></g></svg>
+      <div class="g-read"><b style="color:${color[0]}">—</b><span>Mbps</span><small style="color:${color[0]}">${label}</small></div>`;
+    el._max = 1000; this.scale(el, el._max);
+  },
+  scale(el, max) {
+    el._max = max; const g = el.querySelector('.g-lbls'); let s = '';
+    [0, .1, .25, .5, 1].forEach(f => { const a = (135 + 270 * Math.sqrt(f)) * Math.PI / 180; s += `<text class="g-lbl" x="${100 + 113 * Math.cos(a)}" y="${100 + 113 * Math.sin(a) + 3}">${fmtScale(max * f)}</text>`; });
+    g.innerHTML = s;
+  },
+  set(el, v) {
+    if (v != null && v > el._max * .96) { const m = SCALES.find(s => s >= v * 1.15) || SCALES[SCALES.length - 1]; if (m !== el._max) this.scale(el, m); }
+    const f = v == null ? 0 : Math.sqrt(clamp(v / el._max, 0, 1));
+    el.querySelector('.g-val').setAttribute('stroke-dasharray', `${Math.max(.001, f * VIS)} ${ARC}`);
+    el.querySelector('.g-read b').textContent = v == null ? '—' : fmtMbps(v);
+  }
+};
+const SCALES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const fmtScale = v => v >= 1000 ? (v / 1000) + 'G' : String(Math.round(v));
+const Speed = {
+  running: false, history: store.get('speedHistory', []), upBlob: null,
+  init() {
+    Gauge.make($('#gDown'), 'DOWNLOAD', ['#3cf2ff', '#b48cff']); Gauge.make($('#gUp'), 'UPLOAD', ['#62ffa8', '#3cf2ff']);
+    const plan = store.get('plan', ''); $('#plan').value = plan || '';
+    $('#plan').addEventListener('input', e => { store.set('plan', +e.target.value || ''); this.renderSummary(); });
+    const last = this.history[this.history.length - 1];
+    const top = Math.max(+plan || 0, last?.down || 0, last?.up || 0);
+    const base = top ? (SCALES.find(s => s >= top * 1.1) || 10000) : 1000;
+    Gauge.scale($('#gDown'), base); Gauge.scale($('#gUp'), base);
+    if (last) { Gauge.set($('#gDown'), last.down); Gauge.set($('#gUp'), last.up); }
+    this.renderSummary(); this.renderHistory();
+  },
+  // Lag is measured to a different server (1.1.1.1) than the one carrying the test traffic,
+  // so it shows queueing in your router/modem (bufferbloat), not the test's own queue.
+  async ping(ms = 2000) { const s = performance.now(); try { await fetchT('https://1.1.1.1/cdn-cgi/trace?r=' + rnd(), { mode: 'no-cors' }, ms); return performance.now() - s; } catch { return null; } },
+  phase(t) { $('#phase').textContent = t; },
+  makeBlob() {
+    if (this.upBlob) return this.upBlob;
+    const chunk = new Uint8Array(4 * 1024 * 1024);
+    for (let i = 0; i < chunk.length; i += 65536) crypto.getRandomValues(chunk.subarray(i, i + 65536));
+    this.upBlob = new Blob(Array(8).fill(chunk), { type: 'text/plain' }); // 32 MB of random data
+    return this.upBlob;
+  },
+  async transfer(dir, dur) {
+    let bytes = 0, stop = false; const ctrls = new Set(), marks = [], loaded = [], t0 = performance.now();
+    const el = dir === 'down' ? $('#gDown') : $('#gUp');
+    const pingLoop = (async () => { await sleep(700); while (!stop) { const v = await this.ping(2000); if (v != null && !stop) loaded.push(v); await sleep(250); } })();
+    const down = async () => {
+      while (!stop) {
+        const c = new AbortController(); ctrls.add(c);
+        try { const r = await fetch(DOWN_URL + '&r=' + rnd(), { cache: 'no-store', signal: c.signal }); const rd = r.body.getReader(); for (; ;) { const { done, value } = await rd.read(); if (done || stop) break; bytes += value.byteLength; } }
+        catch { if (!stop) await sleep(150); } finally { ctrls.delete(c); }
+      }
+    };
+    const blob = dir === 'up' ? this.makeBlob() : null;
+    const up = async () => {
+      let size = 256 * 1024;
+      while (!stop) {
+        const c = new AbortController(); ctrls.add(c); const s = performance.now();
+        try {
+          await fetch(UP_URL + '?r=' + rnd(), { method: 'POST', body: blob.slice(0, size, 'text/plain'), cache: 'no-store', signal: c.signal });
+          if (!stop) { bytes += size; if (performance.now() - s < 600 && size < blob.size) size = Math.min(size * 2, blob.size); }
+        } catch { if (!stop) await sleep(150); } finally { ctrls.delete(c); }
+      }
+    };
+    const workers = Array.from({ length: 6 }, () => (dir === 'down' ? down : up)());
+    const timer = setInterval(() => {
+      const t = performance.now() - t0; marks.push([t, bytes]);
+      const back = marks.find(m => m[0] >= t - 1500) || marks[0];
+      const cur = t - back[0] > 200 ? (bytes - back[1]) * 8 / ((t - back[0]) / 1000) / 1e6 : null;
+      Gauge.set(el, cur); this.phase(`${dir === 'down' ? 'DOWNLOAD' : 'UPLOAD'} · ${Math.round(t / dur * 100)}%`);
+    }, 150);
+    await sleep(dur); stop = true; ctrls.forEach(c => c.abort()); clearInterval(timer);
+    const t = performance.now() - t0; marks.push([t, bytes]);
+    await Promise.race([Promise.allSettled([...workers, pingLoop]), sleep(2500)]);
+    const from = marks.find(m => m[0] >= dur * .3) || marks[0];
+    const mbps = t - from[0] > 0 ? (bytes - from[1]) * 8 / ((t - from[0]) / 1000) / 1e6 : 0;
+    Gauge.set(el, mbps);
+    return { mbps, loaded, bytes };
+  },
+  async run() {
+    if (this.running) return;
+    this.running = true; Monitor.held = true; $('#btnSpeed').disabled = true; $('#btnSpeedTop').disabled = true;
+    flash('#p-speed'); Sound.chirp();
+    Log.add('Warp test engaged → Cloudflare edge. Live monitor holds during the test.', 'info');
+    try {
+      this.phase('IDLE LAG · measuring');
+      const idle = [];
+      for (let i = 0; i < 12; i++) { const v = await this.ping(); if (v != null && i > 0) idle.push(v); await sleep(110); }
+      if (!idle.length) throw new Error('the Cloudflare speed servers did not answer');
+      const idleMs = median(idle), idleJit = jitterOf(idle);
+      $('#spServer').textContent = S.trace?.colo ? `server: Cloudflare ${S.trace.colo}` : 'server: Cloudflare';
+      const d = await this.transfer('down', 8000);
+      this.phase('UPLOAD · spinning up');
+      const u = await this.transfer('up', 8000);
+      const dl = median(d.loaded), ul = median(u.loaded);
+      const worst = Math.max(dl ?? idleMs, ul ?? idleMs);
+      const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', gb: (d.bytes + u.bytes) / 1e9 };
+      this.history.push(res); this.history = this.history.slice(-40); store.set('speedHistory', this.history);
+      this.phase(`COMPLETE · ${new Date(res.t).toLocaleTimeString()}`);
+      Log.add(`Warp test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
+      Sound.good();
+      this.renderSummary(); this.renderHistory(); Score.update();
+    } catch (e) {
+      this.phase('ABORTED'); Log.add('Warp test failed: ' + esc(e.message || e), 'bad');
+    } finally {
+      this.running = false; Monitor.held = false; $('#btnSpeed').disabled = false; $('#btnSpeedTop').disabled = false;
+    }
+  },
+  renderSummary() {
+    const last = this.history[this.history.length - 1];
+    const g = $('#gradeBloat b');
+    if (!last) {
+      g.textContent = '–'; g.className = 'mu';
+      $('#spkv').innerHTML = `<dt>Status</dt><dd class="mu">No test yet — press <b>Engage</b> or <kbd>S</kbd>. Close other downloads first.</dd>`;
+      $('#planNote').textContent = ''; return;
+    }
+    g.textContent = last.grade; g.className = gradeClass(last.grade);
+    const plan = +$('#plan').value || 0;
+    $('#spkv').innerHTML = [
+      ['Idle lag', `${fmtMs(last.idle)} <small>jitter ${fmtMs(last.jit)}</small>`],
+      ['Lag downloading', `${fmtMs(last.dl)} <small class="${last.dl - last.idle > 60 ? 'warn' : ''}">+${Math.round(Math.max(0, (last.dl ?? last.idle) - last.idle))} ms</small>`],
+      ['Lag uploading', `${fmtMs(last.ul)} <small class="${last.ul - last.idle > 60 ? 'warn' : ''}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
+      ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${last.colo ? ' · ' + esc(last.colo) : ''}`]
+    ].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: 'Big lag under load. Turn on Adaptive QoS / Smart Queue in the router.', F: 'Severe bufferbloat — video calls will freeze during downloads. Turn on QoS (ASUS: Adaptive QoS → Bandwidth monitor).' }[last.grade] || '';
+    $('#planNote').innerHTML = plan
+      ? `Delivering <b class="${last.down / plan >= .8 ? 'ok' : last.down / plan >= .5 ? 'warn' : 'bad'}">${Math.round(last.down / plan * 100)}%</b> of the ${plan} Mbps you pay for. ${esc(bloatTip)}`
+      : esc(bloatTip) + ' <span class="mu">Enter your plan speed to grade your provider.</span>';
+  },
+  renderHistory() {
+    const h = this.history.slice(-14); const max = Math.max(1, ...h.map(r => Math.max(r.down, r.up)));
+    $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
+  }
+};
+const bloatGrade = inc => inc < 5 ? 'A+' : inc < 30 ? 'A' : inc < 60 ? 'B' : inc < 200 ? 'C' : inc < 400 ? 'D' : 'F';
+const gradeClass = g => /^A/.test(g) ? 'ok' : g === 'B' ? 'info' : g === 'C' ? 'warn' : 'bad';
+
+/* =====================================================================
+   DEFENSE PROTOCOLS — the Lock It Down checklist
+   ===================================================================== */
+const L = (t, u) => ({ t, u });
+const PROTOCOLS = [
+  { id: 'router', name: 'ROUTER', axis: 'ROUTER', items: [
+    { id: 'r-admin', w: 3, t: "Change the router's admin password", why: 'A default or weak admin password lets anyone on your Wi-Fi — or malware on any device — rewrite your router.', how: "Open the router page (buttons above). ASUS: Administration → System → Router Login Password. Use a long passphrase and save it in a password manager.", links: [L('RouterSecurity.org checklist', 'https://routersecurity.org/checklist.php')] },
+    { id: 'r-fw', w: 3, t: 'Firmware up to date, auto-update on', why: 'Routers are a top target; criminals use known bugs in old firmware within days of them being published.', how: 'ASUS: Administration → Firmware Upgrade → Check, and turn on Auto Firmware Upgrade. If your router has had no update in years, it is end-of-life — replace it.', links: [L('ASUS security advisories', 'https://www.asus.com/content/asus-product-security-advisory/')] },
+    { id: 'r-remote', w: 3, t: 'Remote management from the internet OFF', why: 'Router login pages exposed to the internet are attacked around the clock by botnets.', how: 'ASUS: Administration → System → Enable Web Access from WAN: No. Turn off SSH and Telnet too. Then confirm with the ShieldsUP! probe (left).', links: [L('GRC ShieldsUP!', 'https://www.grc.com/shieldsup')] },
+    { id: 'r-wpa', w: 3, t: 'Wi-Fi uses WPA3 or WPA2-AES', why: 'WEP and old WPA/TKIP can be cracked in minutes by someone parked outside.', how: "ASUS: Wireless → General → Authentication Method: WPA2/WPA3-Personal, WPA Encryption: AES. Never 'Open System' or WEP." },
+    { id: 'r-wifipass', w: 2, t: "Long, unique Wi-Fi password (not the sticker's)", why: "Sticker passwords can sometimes be predicted from the model, and everyone who ever visited knows the old one.", how: "Use 4+ random words, e.g. 'copper-lantern-river-tulip'. Change it if it has been shared widely, then reconnect your devices." },
+    { id: 'r-wps', w: 2, t: 'WPS turned off', why: "WPS's 8-digit PIN can be brute-forced to reveal your Wi-Fi password.", how: 'ASUS: Wireless → WPS → Enable WPS: Off. Other brands: look for WPS or "Push button connect".' },
+    { id: 'r-upnp', w: 2, t: 'UPnP off (unless a game console truly needs it)', why: 'UPnP lets any device — or malware — open holes in your firewall without asking you.', how: "ASUS: WAN → Internet Connection → Enable UPnP: No. Then run ShieldsUP!'s Instant UPnP test. Consoles may show 'Strict NAT' — fine for most people." },
+    { id: 'r-ports', w: 2, t: "No port forwarding you don't use", why: 'Every forwarded port is an open door from the internet into a device in your home.', how: 'ASUS: WAN → Virtual Server / Port Forwarding — delete old rules (old cameras, game servers). Then ShieldsUP! should show all Stealth.' },
+    { id: 'r-guest', w: 2, t: 'Smart devices on a guest / IoT network', why: 'Washers, TVs, cameras and plugs rarely get security updates. Keep them away from your PCs and phones.', how: "ASUS: Guest Network (or Guest Network Pro → IoT Network). Leave 'Access Intranet' off and move appliances, TVs and cameras onto it." },
+    { id: 'r-dns', w: 2, t: 'Malware-blocking DNS for the whole house', why: 'Free and invisible: blocks known scam and malware sites for every device, even the TV.', how: 'ASUS: WAN → Internet Connection → DNS Server: 1.1.1.2 and 1.0.0.2 (Cloudflare malware blocking) or 9.9.9.9 and 149.112.112.112 (Quad9). Also turn on AiProtection → Malicious Sites Blocking.', links: [L('Cloudflare for Families', 'https://one.one.one.one/family/'), L('Quad9', 'https://quad9.net/')] },
+    { id: 'r-devices', w: 1, t: 'Review the connected-device list monthly', why: 'An unknown device can mean a neighbor — or worse — is on your Wi-Fi.', how: 'ASUS: Network Map → Clients. Give every device a name; if one is unknown and stays, change the Wi-Fi password.' },
+    { id: 'r-eol', w: 2, t: 'Router is still supported by its maker', why: 'An end-of-life router never gets another security fix.', how: "Check the maker's support page for your model. Older than ~5 years with no firmware this year? Replace it — Wi-Fi 6/7 models are faster too." }
+  ] },
+  { id: 'pc', name: 'COMPUTER', axis: 'COMPUTER', items: [
+    { id: 'c-update', w: 3, t: 'Automatic updates on (Windows / macOS)', why: 'Most attacks use holes that were already fixed by an update the victim had not installed.', how: "Windows: Settings → Windows Update → turn on 'Get the latest updates as soon as they're available'. Mac: System Settings → General → Software Update → Automatic updates: all on." },
+    { id: 'c-av', w: 3, t: 'Antivirus active (Microsoft Defender is enough)', why: 'Built-in protection is excellent and free — but only if it is on and updated.', how: "Windows Security → Virus & threat protection should be all green. Don't run two antivirus programs. Mac: XProtect is built in — keep updates on.", links: [L('Malwarebytes (2nd opinion scan)', 'https://www.malwarebytes.com/')] },
+    { id: 'c-enc', w: 3, t: 'Disk encryption on (BitLocker / FileVault)', why: 'A stolen laptop with encryption is just hardware; without it, every file and saved password is readable.', how: 'Windows: Settings → Privacy & security → Device encryption (or BitLocker). Save the recovery key to your Microsoft account. Mac: System Settings → Privacy & Security → FileVault.' },
+    { id: 'c-backup', w: 3, t: 'Backups: 3 copies, 1 away from home', why: 'The only real cure for ransomware, theft, fire and dead drives.', how: 'Windows: OneDrive folder backup + File History to a USB drive. Mac: Time Machine + iCloud. Unplug the USB drive between backups and test restoring a file.' },
+    { id: 'c-fw', w: 2, t: 'Firewall on', why: 'Blocks other devices on your network from poking at your PC.', how: 'Windows Security → Firewall & network protection: all three profiles on. Mac: System Settings → Network → Firewall: On.' },
+    { id: 'c-memint', w: 2, t: 'Windows Core isolation + reputation protection', why: 'Stops malicious drivers and blocks known-bad apps and downloads.', how: 'Windows Security → Device security → Core isolation → Memory integrity: On. App & browser control → Reputation-based protection: all On.' },
+    { id: 'c-std', w: 2, t: 'Everyday account is a standard (non-admin) user', why: 'Malware gets only the rights you have; admin rights let it take over the whole PC.', how: 'Windows: Settings → Accounts → Other users → add a standard account for daily use; keep the admin account for installs. Mac: Users & Groups.' },
+    { id: 'c-browser', w: 2, t: 'Browser up to date + ad/scam blocker', why: 'Malicious ads and fake "your PC is infected" pop-ups are a main infection route.', how: 'Chrome/Edge: Menu → Help → About (restart to finish updates). Install uBlock Origin Lite. Remove extensions you don\'t recognize.', links: [L('uBlock Origin', 'https://ublockorigin.com/')] },
+    { id: 'c-lock', w: 1, t: 'Screen locks automatically', why: 'Anyone walking past an unlocked PC has your email, bank tabs and saved passwords.', how: 'Windows: Settings → Accounts → Sign-in options (Windows Hello, Dynamic lock). Mac: Lock Screen → require password immediately. Shortcut: ⊞ Win + L.' },
+    { id: 'c-remove', w: 1, t: "Uninstall software you don't use", why: 'Every program is something that needs updates — and old ones never get them.', how: "Remove old toolbars, 'PC cleaners', Java, and remote-access apps (AnyDesk, TeamViewer) you didn't install yourself. Windows: Settings → Apps → Installed apps." }
+  ] },
+  { id: 'acct', name: 'ACCOUNTS', axis: 'ACCOUNTS', items: [
+    { id: 'a-pm', w: 3, t: 'Use a password manager', why: 'Nobody can remember 100 strong passwords. A manager makes unique ones effortless and spots fake sites.', how: 'Bitwarden (free), 1Password, Apple Passwords, or the one built into Chrome/Edge. Let it generate every password.', links: [L('Bitwarden', 'https://bitwarden.com/')] },
+    { id: 'a-unique', w: 3, t: 'A different password for every account', why: "When one site is breached, criminals try that email + password everywhere ('credential stuffing').", how: 'Start with email, bank, Amazon, Apple/Google/Microsoft. Use the leak checker (center) to test old favorites.' },
+    { id: 'a-2fa', w: 3, t: 'Two-step verification on email, bank & big accounts', why: 'Even a stolen password is useless without the second step. Your email is the master key — protect it first.', how: 'Prefer passkeys or an authenticator app over text messages. Turn it on in each account\'s security settings.', links: [L('2FA Directory', 'https://2fa.directory/')] },
+    { id: 'a-freeze', w: 3, t: 'Credit frozen (Equifax, Experian, TransUnion)', why: 'Stops anyone opening loans or cards in your name. Free in the US, and you can lift it in minutes.', how: 'Create an account at each bureau and freeze. Do your spouse and parents too.', links: [L('Equifax', 'https://www.equifax.com/personal/credit-report-services/credit-freeze/'), L('Experian', 'https://www.experian.com/freeze/center.html'), L('TransUnion', 'https://www.transunion.com/credit-freeze')] },
+    { id: 'a-passkey', w: 2, t: 'Passkeys wherever offered', why: "Passkeys can't be phished, guessed or leaked in a breach.", how: 'Google, Microsoft, Apple, Amazon, PayPal and many banks support them: Account → Security → Passkeys.' },
+    { id: 'a-hibp', w: 2, t: 'Email checked at Have I Been Pwned', why: 'Shows which breaches exposed your data, so you know which passwords to change.', how: 'Search your email address and turn on free notifications for future breaches.', links: [L('haveibeenpwned.com', 'https://haveibeenpwned.com/')] },
+    { id: 'a-sim', w: 2, t: 'Phone carrier PIN / SIM-swap protection', why: 'SIM-swap thieves move your phone number to their phone to receive your bank codes.', how: 'T-Mobile: SIM Protection & Account Takeover Protection. Verizon: Number Lock. AT&T: Wireless Account Lock. Set an account PIN.' },
+    { id: 'a-recovery', w: 2, t: 'Recovery email & phone are current', why: "If you get locked out, an old recovery number means you can't get back in — but a thief might.", how: 'Check recovery options in your Google, Microsoft and Apple accounts. Save backup codes somewhere safe.' },
+    { id: 'a-alerts', w: 1, t: 'Bank & card alerts for every transaction', why: 'Fraud caught the same day is easy to reverse.', how: 'In each bank/card app: Alerts → every purchase, every transfer, every login from a new device.' },
+    { id: 'a-checkup', w: 1, t: 'Run the Google / Microsoft / Apple security checkups', why: 'Finds forgotten devices, old app access and weak settings in a few minutes.', how: 'Remove devices and apps you no longer use.', links: [L('Google Security Checkup', 'https://myaccount.google.com/security-checkup'), L('Microsoft security', 'https://account.microsoft.com/security')] }
+  ] },
+  { id: 'home', name: 'PHONE & HOME', axis: 'PHONE & HOME', items: [
+    { id: 'h-update', w: 3, t: 'Phones & tablets update automatically', why: 'Phones hold your bank, email and photos — and are attacked just like PCs.', how: 'iPhone: Settings → General → Software Update → Automatic Updates. Android: Settings → Security / System update. Replace phones that no longer get updates.' },
+    { id: 'h-scam', w: 3, t: 'Family scam rules agreed', why: 'Most money is stolen by talking people into it, not by hacking.', how: 'Never read out a code someone texts you. No gift cards, crypto or wire transfers to "support" or "the government". Hang up and call back on a number you know. Never let a caller connect to your computer.', links: [L('FTC scam advice', 'https://consumer.ftc.gov/scams')] },
+    { id: 'h-lock', w: 2, t: '6+ digit passcode, Face/Touch ID, Find My on', why: 'A stolen unlocked phone opens every account. Theft protection stops thieves changing your passwords.', how: 'iPhone: turn on Stolen Device Protection (Settings → Face ID & Passcode). Android: Theft protection (Settings → Google → Theft protection).' },
+    { id: 'h-codeword', w: 2, t: 'Family code word for emergencies', why: 'AI can clone a voice from a few seconds of video. A secret word proves it is really your grandchild on the phone.', how: 'Pick a word nobody would guess and never post it. Ask for it whenever "family" calls asking for money.' },
+    { id: 'h-apps', w: 2, t: 'Apps only from the official store; permissions reviewed', why: 'Fake apps and over-curious apps leak location, contacts and messages.', how: "Delete apps you don't use. iPhone: Settings → Privacy & Security. Android: Settings → Security & privacy → Privacy → Permission manager." },
+    { id: 'h-cams', w: 2, t: 'Cameras & doorbells: new password, updates, 2-step', why: 'Hacked cameras are watched by strangers and used in botnets.', how: "Change default passwords, turn on two-step in the camera's app, update firmware, and put them on the guest/IoT network." },
+    { id: 'h-printer', w: 1, t: 'Printers, NAS & old gadgets updated or unplugged', why: 'Anything on your network that never gets updates is a foothold for attackers.', how: "Update firmware; turn off cloud/remote features you don't use; unplug devices you no longer need." },
+    { id: 'h-public', w: 1, t: 'Careful on public Wi-Fi', why: 'Fake hotspots can impersonate a café or hotel network.', how: "Use your phone's hotspot or a reputable VPN when traveling; never click through certificate warnings." }
+  ] }
+];
+const Protocols = {
+  done: store.get('protocols', {}), tab: store.get('protocolTab', 0),
+  init() {
+    $('#ptabs').innerHTML = PROTOCOLS.map((p, i) => `<button class="tab" data-i="${i}">${p.name}<span></span><em class="bar"><i></i></em></button>`).join('');
+    $$('#ptabs .tab').forEach(b => b.addEventListener('click', () => this.show(+b.dataset.i)));
+    this.show(this.tab);
+  },
+  pct(p) { const tot = p.items.reduce((a, i) => a + i.w, 0), got = p.items.reduce((a, i) => a + (this.done[i.id] ? i.w : 0), 0); return Math.round(got / tot * 100); },
+  show(i) {
+    this.tab = (i + PROTOCOLS.length) % PROTOCOLS.length; store.set('protocolTab', this.tab);
+    const p = PROTOCOLS[this.tab];
+    $$('#ptabs .tab').forEach((b, k) => b.classList.toggle('act', k === this.tab));
+    const consoles = p.id === 'router' ? `<div class="consoles">Open your router: ${['router.asus.com', '192.168.50.1', '192.168.1.1', '192.168.0.1', '10.0.0.1'].map(h => `<a class="btn small" href="http://${h}" target="_blank" rel="noopener">${h}</a>`).join('')}</div>` : '';
+    $('#pbody').innerHTML = consoles + '<ul class="plist">' + p.items.map(it => `
+      <li class="pi ${this.done[it.id] ? 'done' : ''}" id="pi-${it.id}">
+        <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
+        <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${it.w === 3 ? 'CRITICAL' : it.w === 2 ? 'HIGH' : 'GOOD'}</span></div>
+          <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
+          <div class="how" hidden>${esc(it.how)}${it.links ? '<br>' + it.links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
+      </li>`).join('') + '</ul>';
+    $$('#pbody .hex').forEach(b => b.addEventListener('click', () => this.toggle(b.dataset.id)));
+    $$('#pbody .pt1, #pbody .why').forEach(el => el.addEventListener('click', () => { const h = el.closest('.pt').querySelector('.how'); h.hidden = !h.hidden; }));
+    this.renderTabs();
+  },
+  toggle(id) {
+    this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id]; store.set('protocols', this.done);
+    const li = $('#pi-' + id); if (li) { li.classList.toggle('done', !!this.done[id]); li.querySelector('.hex').setAttribute('aria-checked', String(!!this.done[id])); }
+    if (this.done[id]) Sound.tone(880, .08, 'triangle', .04);
+    this.renderTabs(); Score.update();
+  },
+  renderTabs() { $$('#ptabs .tab').forEach((b, k) => { const pc = this.pct(PROTOCOLS[k]); b.querySelector('span').textContent = pc + '%'; b.querySelector('.bar i').style.width = pc + '%'; }); },
+  focus(id) {
+    const k = PROTOCOLS.findIndex(p => p.items.some(i => i.id === id)); if (k < 0) return;
+    this.show(k); const li = $('#pi-' + id); if (!li) return;
+    li.querySelector('.how').hidden = false; li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.remove('hl'); void li.offsetWidth; li.classList.add('hl');
+  }
+};
+
+/* =====================================================================
+   DEFENSE MATRIX — score radar
+   ===================================================================== */
+const Score = {
+  _t: 0,
+  updateSoon() { clearTimeout(this._t); this._t = setTimeout(() => this.update(), 1500); },
+  network() {
+    let s = 0, known = 0;
+    if (S.shodan !== undefined) {
+      known++;
+      if (S.shodan === null) s += 25;
+      else { const d = S.shodan, risky = (d.ports || []).some(p => (PORTS[p]?.[1] || 2) >= 3); s += (d.vulns || []).length ? 0 : risky ? 10 : (d.ports || []).length ? 28 : 40; }
+    }
+    const last = Speed.history[Speed.history.length - 1];
+    s += last ? ({ 'A+': 30, A: 28, B: 22, C: 12, D: 6, F: 0 }[last.grade] ?? 15) : 15;
+    const o = Monitor.overall(10 * 60000), outs = Monitor.outages.length + (Monitor.outage ? 1 : 0);
+    s += !o ? 18 : outs ? 5 : o.loss < 1 ? 30 : o.loss < 3 ? 20 : 8;
+    return Math.round(s);
+  },
+  browser() {
+    const t = S.trace; let s = 0;
+    if (t) { s += t.tls === 'TLSv1.3' ? 25 : 5; s += /mlkem|kyber/i.test(t.kex || '') ? 25 : 0; s += t.sni === 'encrypted' ? 10 : 0; } else s += 25;
+    if (S.rtc) { const lan = (S.rtc.host || []).filter(h => !h.endsWith('.local')); s += (!S.rtc.supported || !lan.length) ? 25 : 5; } else s += 12;
+    s += (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') ? 15 : 0;
+    return clamp(Math.round(s), 0, 100);
+  },
+  values() { return [...PROTOCOLS.map(p => Protocols.pct(p)), this.network(), this.browser()]; },
+  labels: ['ROUTER', 'COMPUTER', 'ACCOUNTS', 'PHONE & HOME', 'NETWORK', 'BROWSER'],
+  update() {
+    const v = this.values(), total = Math.round(mean(v));
+    const svg = $('#radarSvg'), cx = 160, cy = 152, R = 104, n = 6;
+    const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    let s = `<defs><radialGradient id="rfill"><stop offset="0" stop-color="rgba(98,255,168,.55)"/><stop offset="1" stop-color="rgba(60,242,255,.18)"/></radialGradient></defs>`;
+    [.25, .5, .75, 1].forEach(f => { s += `<polygon points="${Array.from({ length: n }, (_, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="rgba(60,242,255,${f === 1 ? .4 : .14})" stroke-width="1"/>`; });
+    for (let i = 0; i < n; i++) { const [x2, y2] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(60,242,255,.14)"/>`; }
+    s += `<polygon points="${v.map((val, i) => pt(i, R * Math.max(.04, val / 100)).join(',')).join(' ')}" fill="url(#rfill)" stroke="#62ffa8" stroke-width="2" style="filter:drop-shadow(0 0 6px #62ffa8)"/>`;
+    v.forEach((val, i) => { const [x, y] = pt(i, R * Math.max(.04, val / 100)); s += `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/>`; });
+    this.labels.forEach((l, i) => { const [x, y] = pt(i, R + 22); s += `<text class="ax-lbl" x="${x}" y="${y}">${l}</text><text class="ax-val" x="${x}" y="${y + 11}">${v[i]}%</text>`; });
+    svg.innerHTML = s;
+    $('#scPct').textContent = total + '%'; $('#hdrScore').textContent = total + '%';
+    const rank = total < 20 ? ['WIDE-OPEN SPECIMEN', 'bad'] : total < 40 ? ['TARGET-RICH ENVIRONMENT', 'bad'] : total < 60 ? ['SHIELDS RISING', 'warn'] : total < 80 ? ['FORTIFIED', 'info'] : total < 95 ? ['LOCKED DOWN', 'ok'] : ['UNBREACHABLE', 'ok'];
+    $('#scRank').textContent = rank[0]; $('#scRank').className = 'rank ' + rank[1];
+    const todo = PROTOCOLS.flatMap(p => p.items.map(i => ({ ...i, cat: p.name }))).filter(i => !Protocols.done[i.id]).sort((a, b) => b.w - a.w);
+    const pickd = [], cats = new Set();
+    for (const i of todo) { if (pickd.length >= 3) break; if (!cats.has(i.cat) || todo.length < 6) { pickd.push(i); cats.add(i.cat); } }
+    for (const i of todo) { if (pickd.length >= 3) break; if (!pickd.includes(i)) pickd.push(i); }
+    $('#wins').innerHTML = pickd.length ? pickd.map(i => `<li data-id="${i.id}"><small>${i.cat} · ${i.w === 3 ? 'CRITICAL' : i.w === 2 ? 'HIGH' : 'GOOD'}</small>${esc(i.t)}</li>`).join('') : '<li style="border-color:var(--gr)">Every protocol complete. You are locked down. 👽</li>';
+    $$('#wins li[data-id]').forEach(li => li.addEventListener('click', () => Protocols.focus(li.dataset.id)));
+  }
+};
+
+/* =====================================================================
+   BANNER
+   ===================================================================== */
+const Banner = {
+  set(cls, text, sub) { const b = $('#banner'); b.className = cls; $('#bannerText').textContent = text; $('#bannerSub').textContent = sub || ''; },
+  update() {
+    const outs = Monitor.outages.length;
+    if (Monitor.outage) return this.set('bad', 'UPLINK LOST', `No relay answering for ${fmtDur(Date.now() - Monitor.outage.start)} — check the router and modem lights`);
+    if (navigator.onLine === false) return this.set('bad', 'ADAPTER OFFLINE', 'This computer reports no network connection');
+    if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
+    if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
+    const deg = Monitor.degraded();
+    if (deg) return this.set('warn', 'LINK DEGRADED', deg);
+    if (S.shodan && ((S.shodan.vulns || []).length || (S.shodan.ports || []).some(p => (PORTS[p]?.[1] || 2) >= 3))) return this.set('warn', 'EXPOSURE DETECTED', 'Open doors at your IP — see Exposure (left) and run ShieldsUP!');
+    const o = Monitor.overall(Monitor.win * 60000);
+    this.set('ok', 'ALL SYSTEMS NOMINAL', `${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}${outs ? outs + ' outage' + (outs > 1 ? 's' : '') + ' this session' : 'no outages'} · watching ${fmtDur(Date.now() - S.started)}`);
+  }
+};
+
+/* =====================================================================
+   THREAT SCANNER (Cloudflare security DNS) + PASSWORD LEAK CHECK (HIBP)
+   ===================================================================== */
+const Threat = {
+  async doh(base, name) {
+    const r = await fetchT(`${base}?name=${encodeURIComponent(name)}&type=A`, { headers: { accept: 'application/dns-json' } }, 6000);
+    return r.json();
+  },
+  async scan(raw) {
+    const out = $('#resThreat');
+    let host = String(raw || '').trim().toLowerCase();
+    try { if (/^[a-z]+:\/\//.test(host)) host = new URL(host).hostname; else host = host.split(/[\/?#]/)[0]; } catch { }
+    host = host.replace(/^\*\./, '').replace(/\.$/, '');
+    if (!/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/.test(host)) { out.innerHTML = '<span class="warn">That doesn’t look like a website name. Example: <b>example.com</b></span>'; return; }
+    out.innerHTML = `<span class="info">Scanning ${esc(host)} against threat intelligence…</span>`;
+    try {
+      const [sec, fam, plain] = await Promise.all([
+        this.doh('https://security.cloudflare-dns.com/dns-query', host),
+        this.doh('https://family.cloudflare-dns.com/dns-query', host),
+        this.doh('https://cloudflare-dns.com/dns-query', host)]);
+      const blocked = j => (j.Answer || []).some(a => a.data === '0.0.0.0' || a.data === '::');
+      const vt = `<a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}" target="_blank" rel="noopener">VirusTotal ↗</a> · <a href="https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(host)}" target="_blank" rel="noopener">Google Safe Browsing ↗</a>`;
+      let msg;
+      if (plain.Status === 3) msg = `<b class="warn">◈ ${esc(host)} does not exist.</b> A link to a non-existent site is often a typo — or a scam domain that was already taken down.`;
+      else if (blocked(sec)) { msg = `<b class="bad">⚠ DANGER — ${esc(host)} is flagged as MALWARE or PHISHING.</b> Do not visit it or enter anything there. ${vt}`; Log.add(`Threat scan: <b>${esc(host)}</b> is on Cloudflare's malware/phishing list.`, 'bad'); Sound.alarm(); }
+      else if (blocked(fam)) msg = `<b class="warn">◈ ${esc(host)} is not malware, but is adult content</b> (blocked by family filters). ${vt}`;
+      else { const ip = (plain.Answer || []).filter(a => a.type === 1).map(a => a.data)[0]; msg = `<b class="ok">✓ ${esc(host)} is not on Cloudflare's threat list</b>${ip ? ` <span class="mu">(${esc(ip)})</span>` : ''}. That's good, not a guarantee — brand-new scam sites appear daily. Double-check: ${vt}`; }
+      out.innerHTML = msg;
+    } catch (e) { out.innerHTML = `<span class="bad">Scan failed: ${esc(e.message || e)}</span>`; }
+  }
+};
+const COMMON = ['password', '123456', 'qwerty', 'letmein', 'welcome', 'admin', 'iloveyou', 'monkey', 'dragon', 'football', 'baseball', 'sunshine', 'princess', 'abc123', 'master', 'shadow', 'superman', 'trustno1', 'login', 'starwars', 'hello', 'freedom', 'whatever', 'qazwsx', 'password1'];
+const Breach = {
+  strength(pw) {
+    if (!pw) return { bits: 0, label: '', cls: '' };
+    let pool = 0; if (/[a-z]/.test(pw)) pool += 26; if (/[A-Z]/.test(pw)) pool += 26; if (/\d/.test(pw)) pool += 10; if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
+    let bits = pw.length * Math.log2(Math.max(pool, 2));
+    const low = pw.toLowerCase();
+    if (COMMON.some(c => low.includes(c))) bits = Math.min(bits, 18);
+    if (/(.)\1{2,}/.test(pw)) bits -= 8;
+    if (/(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(pw)) bits -= 10;
+    if (/(19|20)\d{2}/.test(pw)) bits -= 5;
+    bits = Math.max(0, bits);
+    const secs = Math.pow(2, bits) / 2 / 1e10; // offline attack, 10 billion guesses a second
+    const t = secs < 1 ? 'instantly' : secs < 60 ? 'in under a minute' : secs < 3600 ? 'in about ' + Math.round(secs / 60) + ' minutes' : secs < 86400 * 2 ? 'in about ' + Math.round(secs / 3600) + ' hours' : secs < 3.15e7 * 2 ? 'in about ' + Math.round(secs / 86400) + ' days' : secs < 3.15e7 * 1e6 ? 'in about ' + Math.round(secs / 3.15e7).toLocaleString() + ' years' : 'in longer than the age of the universe';
+    const cls = bits < 40 ? 'bad' : bits < 60 ? 'warn' : bits < 80 ? 'info' : 'ok';
+    return { bits, t, cls, label: bits < 40 ? 'WEAK' : bits < 60 ? 'FAIR' : bits < 80 ? 'STRONG' : 'FORTRESS' };
+  },
+  meter(pw) {
+    const s = this.strength(pw), m = $('#pwMeter');
+    m.style.width = clamp(s.bits / 100 * 100, pw ? 4 : 0, 100) + '%';
+    m.style.background = { bad: '#ff4d5e', warn: '#ffc53d', info: '#3cf2ff', ok: '#62ffa8' }[s.cls] || 'transparent';
+  },
+  async check(pw) {
+    const out = $('#resBreach'); if (!pw) { out.innerHTML = '<span class="warn">Type a password first.</span>'; return; }
+    out.innerHTML = '<span class="info">Checking 900+ million leaked passwords…</span>';
+    try {
+      const h = (await sha1Hex(pw)).toUpperCase(), pre = h.slice(0, 5), suf = h.slice(5);
+      const txt = await (await fetchT('https://api.pwnedpasswords.com/range/' + pre, {}, 8000)).text();
+      const line = txt.split('\n').find(l => l.startsWith(suf));
+      const n = line ? parseInt(line.split(':')[1]) : 0;
+      const s = this.strength(pw);
+      out.innerHTML = (n
+        ? `<b class="bad">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first. Stop using it everywhere.`
+        : `<b class="ok">✓ Not found in any known breach.</b>`) +
+        ` <span class="${s.cls}">Strength: ${s.label}</span> <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`;
+    } catch (e) { out.innerHTML = `<span class="bad">Check failed: ${esc(e.message || e)}</span>`; }
+    $('#inBreach').value = ''; this.meter('');
+  }
+};
+
+/* =====================================================================
+   INTEL LIBRARY
+   ===================================================================== */
+const LIB = [
+  ['TEST', 'GRC ShieldsUP!', 'https://www.grc.com/shieldsup', 'Probes your router from the internet for open ports and UPnP exposure.'],
+  ['TEST', 'Shodan', 'https://www.shodan.io/', 'Search engine for internet-connected devices — see what attackers see.'],
+  ['TEST', 'EFF Cover Your Tracks', 'https://coveryourtracks.eff.org/', 'How well your browser resists tracking and fingerprinting.'],
+  ['TEST', 'BrowserLeaks', 'https://browserleaks.com/', 'WebRTC, DNS, IP and fingerprint leak tests.'],
+  ['TEST', 'DNS Leak Test', 'https://www.dnsleaktest.com/', 'Which DNS servers really answer for you (VPN check).'],
+  ['TEST', 'Cloudflare 1.1.1.1 check', 'https://one.one.one.one/help/', 'Are you using Cloudflare DNS, encrypted DNS, or WARP?'],
+  ['TEST', 'Waveform Bufferbloat test', 'https://www.waveform.com/tools/bufferbloat', 'Second opinion on lag under load, with router fixes.'],
+  ['TEST', 'test-ipv6.com', 'https://test-ipv6.com/', 'Is IPv6 working on your connection?'],
+  ['ROUTER', 'RouterSecurity.org', 'https://routersecurity.org/', 'Michael Horowitz\'s plain-English router security guide and checklist.'],
+  ['ROUTER', 'ASUS security advisories', 'https://www.asus.com/content/asus-product-security-advisory/', 'Firmware fixes for ASUS routers — check your model.'],
+  ['ROUTER', 'FTC: Secure your home Wi-Fi', 'https://consumer.ftc.gov/articles/how-secure-your-home-wi-fi-network', 'U.S. consumer guide to router and Wi-Fi settings.'],
+  ['ROUTER', 'NSA: Securing your home network', 'https://media.defense.gov/2023/Feb/22/2003165170/-1/-1/0/CSI_BEST_PRACTICES_FOR_SECURING_YOUR_HOME_NETWORK.PDF', 'The NSA\'s best-practice guide for home networks (PDF).'],
+  ['DNS', 'Cloudflare for Families', 'https://one.one.one.one/family/', '1.1.1.2 blocks malware; 1.1.1.3 also blocks adult content. Free.'],
+  ['DNS', 'Quad9', 'https://quad9.net/', '9.9.9.9 — free, private DNS that blocks malicious domains.'],
+  ['DNS', 'NextDNS', 'https://nextdns.io/', 'Customizable filtering DNS with parental controls and logs.'],
+  ['ACCOUNTS', 'Have I Been Pwned', 'https://haveibeenpwned.com/', 'Was your email in a data breach? Free alerts too.'],
+  ['ACCOUNTS', 'Bitwarden', 'https://bitwarden.com/', 'Free, open-source password manager for every device.'],
+  ['ACCOUNTS', '2FA Directory', 'https://2fa.directory/', 'Which sites support two-step login and passkeys.'],
+  ['ACCOUNTS', 'Google Security Checkup', 'https://myaccount.google.com/security-checkup', 'Review devices, recovery options and app access.'],
+  ['ACCOUNTS', 'Microsoft account security', 'https://account.microsoft.com/security', 'Passkeys, sign-in activity and recovery for Outlook/Windows.'],
+  ['ACCOUNTS', 'Apple Account', 'https://account.apple.com/', 'Two-factor, devices and recovery contacts for your Apple ID.'],
+  ['IDENTITY', 'Freeze: Equifax', 'https://www.equifax.com/personal/credit-report-services/credit-freeze/', 'Free credit freeze — bureau 1 of 3.'],
+  ['IDENTITY', 'Freeze: Experian', 'https://www.experian.com/freeze/center.html', 'Free credit freeze — bureau 2 of 3.'],
+  ['IDENTITY', 'Freeze: TransUnion', 'https://www.transunion.com/credit-freeze', 'Free credit freeze — bureau 3 of 3.'],
+  ['IDENTITY', 'IdentityTheft.gov', 'https://www.identitytheft.gov/', 'U.S. government recovery plan if your identity is stolen.'],
+  ['IDENTITY', 'AnnualCreditReport.com', 'https://www.annualcreditreport.com/', 'The official free credit reports.'],
+  ['SCAMS', 'FTC scam alerts', 'https://consumer.ftc.gov/scams', 'How today\'s scams work and how to avoid them.'],
+  ['SCAMS', 'ReportFraud.ftc.gov', 'https://reportfraud.ftc.gov/', 'Report a scam or fraud to the FTC.'],
+  ['SCAMS', 'FBI IC3', 'https://www.ic3.gov/', 'Report internet crime to the FBI.'],
+  ['SCAMS', 'AARP Fraud Watch', 'https://www.aarp.org/money/scams-fraud/', 'Scam tracking, alerts and a free helpline.'],
+  ['PC', 'uBlock Origin', 'https://ublockorigin.com/', 'Blocks malicious ads and trackers in your browser.'],
+  ['PC', 'Malwarebytes', 'https://www.malwarebytes.com/', 'Free second-opinion malware scanner.'],
+  ['PC', 'VirusTotal', 'https://www.virustotal.com/', 'Scan a suspicious file or link with 70+ antivirus engines.'],
+  ['PC', 'Windows security', 'https://www.microsoft.com/en-us/windows/comprehensive-security', 'What Windows 11 security features do and how to turn them on.'],
+  ['PC', 'Protect your Mac', 'https://support.apple.com/guide/mac-help/protect-your-mac-from-malware-mh40596/mac', 'Apple\'s guide to Gatekeeper, updates and malware.'],
+  ['PHONE', 'Apple security releases', 'https://support.apple.com/en-us/100100', 'Which iPhone / Mac updates fix which security holes.'],
+  ['PHONE', 'CISA Secure Our World', 'https://www.cisa.gov/secure-our-world', 'Four easy steps for everyone, from the U.S. cyber agency.'],
+  ['LEARN', 'Security Now (GRC)', 'https://www.grc.com/securitynow.htm', 'Steve Gibson\'s weekly security podcast, with transcripts.'],
+  ['LEARN', 'Krebs on Security', 'https://krebsonsecurity.com/', 'In-depth security news and scam investigations.'],
+  ['LEARN', 'BleepingComputer', 'https://www.bleepingcomputer.com/', 'Security news, removal guides and a help forum.'],
+  ['LEARN', 'CISA exploited vulnerabilities', 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'Bugs attackers are using right now — patch these first.']
+];
+const Library = {
+  cats: ['ALL', ...new Set(LIB.map(l => l[0]))], cat: 0,
+  init() { $('#libchips').innerHTML = this.cats.map((c, i) => `<button class="lc" data-i="${i}">${c}</button>`).join(''); $$('#libchips .lc').forEach(b => b.addEventListener('click', () => this.show(+b.dataset.i))); this.show(0); },
+  show(i) {
+    this.cat = (i + this.cats.length) % this.cats.length; const c = this.cats[this.cat];
+    $$('#libchips .lc').forEach((b, k) => b.classList.toggle('act', k === this.cat));
+    $('#libgrid').innerHTML = LIB.filter(l => c === 'ALL' || l[0] === c).map(l => `<a class="lk" href="${l[2]}" target="_blank" rel="noopener"><b>${esc(l[1])}</b><span>${esc(l[3])}</span><em>${esc(new URL(l[2]).hostname.replace(/^www\./, ''))}</em></a>`).join('');
+  }
+};
+
+/* =====================================================================
+   TICKER, CLOCK, REPORT, KEYS
+   ===================================================================== */
+const TIPS = [
+  'Your router is the front door of your digital home. Lock it.',
+  'Never read a one-time code to anyone who calls you — your bank will never ask for it.',
+  'Gift cards are for gifts. Anyone demanding payment in gift cards or crypto is a scammer.',
+  'A "your computer is infected" pop-up with a phone number is always a scam. Close the browser.',
+  'Smart washers, TVs and cameras belong on a guest network, away from your PCs.',
+  'Turn on two-step verification for your email first — it can reset every other password.',
+  'Freezing your credit is free and stops thieves opening accounts in your name.',
+  'Passkeys cannot be phished. Use them wherever a site offers them.',
+  'Updates fix the holes attackers use. Turn on automatic updates everywhere.',
+  'Back up your photos: ransomware, theft and dead drives only win if you have no copy.',
+  'If a caller says they are from Microsoft, Apple, Amazon or your bank: hang up and call back on a number you know.',
+  'Bufferbloat is why video calls freeze when someone downloads. Router QoS / Smart Queue fixes it.',
+  'Malware-blocking DNS (1.1.1.2 or 9.9.9.9) protects every device in your home at once.',
+  'UPnP lets devices open holes in your firewall without asking. Turn it off unless you need it.',
+  'A family code word defeats AI voice-cloning scams.',
+  'Check haveibeenpwned.com — and change any password from a listed breach.',
+  'Stealth beats closed: a stealth port gives scanners nothing at all to work with.',
+  'Windows 10 support has ended — move to Windows 11 or a supported Mac/ChromeOS.',
+  'Use a password manager. Let it invent long, unique passwords you never need to remember.',
+  'Hover before you click: the real address of a link is what counts, not the text.'
+];
+function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
+function clockTick() {
+  $('#clock').textContent = hhmmss();
+  $('#uptime').textContent = fmtDur(Date.now() - S.started);
+  $('#cSince').textContent = Monitor.outage ? 'DOWN' : fmtDur(Date.now() - Monitor.since);
+}
+function buildReport() {
+  const w = S.who, t = S.trace, m = S.machine || {}, last = Speed.history[Speed.history.length - 1], o = Monitor.overall(30 * 60000), vals = Score.values();
+  const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · CRITICAL' : ''}] <b>${esc(i.t)}</b> — ${esc(i.how)}</li>`)).join('');
+  $('#report').innerHTML = `
+    <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}</div>
+    <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
+    <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
+    <h2>Internet identity</h2><table>
+      ${row('Public IP', esc(S.ip || '—'))}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc(w ? (w.connection?.org || w.connection?.isp) + ' (AS' + w.connection?.asn + ')' : '—'))}
+      ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? `${t.tls} · ${t.kex} · ${t.http}` : '—'))}</table>
+    <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
+    <h2>Speed &amp; lag</h2><table>${last ? row('Latest warp test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest warp test', 'none yet')}
+      ${row('Live monitor', o ? `avg ${fmtMs(o.avg)}, jitter ${fmtMs(o.jit)}, loss ${o.loss.toFixed(1)}% · ${Monitor.outages.length} outage(s), ${fmtDur(Monitor.downtime())} down` : '—')}</table>
+    <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW}×${m.physH}`))}</table>
+    <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>`;
+}
+function report() { buildReport(); Log.add('Report prepared — choose “Save as PDF” in the print window to keep it.', 'info'); setTimeout(() => window.print(), 50); }
+function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); else document.exitFullscreen?.(); }
+function toggleHelp(show) { const h = $('#help'); const on = show ?? !h.classList.contains('show'); h.classList.toggle('show', on); if (on) $('#btnHelpClose').focus(); }
+async function rescan() {
+  Log.add('Rescanning identity, exposure and leaks…', 'info'); flash('#p-id'); flash('#p-exp');
+  await Identity.load(); await Exposure.load(); await Leaks.run();
+}
+
+function keys(e) {
+  if (!Boot.gone) return;   // the first key only skips the intro
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape') { if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  const act = {
+    '?': () => toggleHelp(), 'h': () => toggleHelp(), 's': () => Speed.run(), 'p': () => Monitor.togglePause(),
+    '1': () => Monitor.setInterval(1), '2': () => Monitor.setInterval(2), '5': () => Monitor.setInterval(5),
+    'w': () => { const ws = [1, 5, 15, 30]; Monitor.setWindow(ws[(ws.indexOf(Monitor.win) + 1) % ws.length]); },
+    'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
+    '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
+    't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
+    'a': () => Sound.toggle(), 'f': () => toggleFull()
+  }[k.length === 1 ? k.toLowerCase() : k];
+  if (act) { e.preventDefault(); act(); }
+}
+
+/* =====================================================================
+   WIRING + START
+   ===================================================================== */
+function wire() {
+  $('#btnSpeed').onclick = $('#btnSpeedTop').onclick = () => Speed.run();
+  $('#btnShields').onclick = $('#btnShieldsTop').onclick = () => Exposure.shieldsUp();
+  $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
+  $('#btnHelp').onclick = () => toggleHelp(); $('#btnHelpClose').onclick = () => toggleHelp(false);
+  $('#help').addEventListener('click', e => { if (e.target.id === 'help') toggleHelp(false); });
+  $('#btnPause').onclick = () => Monitor.togglePause(); $('#btnRescan').onclick = rescan;
+  $('#btnClearLog').onclick = () => { $('#log').innerHTML = ''; };
+  $('#selInt').onchange = e => Monitor.setInterval(+e.target.value);
+  $('#selWin').onchange = e => Monitor.setWindow(+e.target.value);
+  $('#fThreat').onsubmit = e => { e.preventDefault(); Threat.scan($('#inThreat').value); };
+  $('#tryThreat').onclick = e => { e.preventDefault(); $('#inThreat').value = 'malware.testcategory.com'; Threat.scan('malware.testcategory.com'); };
+  $('#fBreach').onsubmit = e => { e.preventDefault(); Breach.check($('#inBreach').value); };
+  $('#inBreach').addEventListener('input', e => Breach.meter(e.target.value));
+  $('#btnShowPw').onclick = () => { const i = $('#inBreach'); i.type = i.type === 'password' ? 'text' : 'password'; };
+  $('#btnSound').classList.toggle('on', Sound.on);
+  addEventListener('keydown', keys);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { Chart.dirty = true; } });
+  $('#tk').innerHTML = [...TIPS].sort(() => Math.random() - .5).map(t => `<span>${esc(t)}</span>`).join('');
+}
+function frame(t) { Bg.draw(t); Radar.draw(t); Chart.draw(t); requestAnimationFrame(frame); }
+
+async function main() {
+  Bg.init(); wire(); Chart.init(); Radar.init(); Speed.init(); Protocols.init(); Library.init(); Score.update();
+  requestAnimationFrame(frame);
+  setInterval(clockTick, 1000); clockTick();
+  setInterval(() => Banner.update(), 5000);
+  Boot.start();
+  Log.add('XENO-SENTINEL online. Press <b>?</b> for controls, <b>S</b> for a speed test, <b>G</b> for ShieldsUP!.', 'info');
+  Boot.ok(Boot.line('INITIALIZING XENO-SENTINEL CORE'), 'ONLINE', 'ok');
+  const lM = Boot.line('SCANNING HOST SPECIMEN');
+  const machine = Machine.load().then(m => Boot.ok(lM, `${m.os.toUpperCase()} · ${m.browser.toUpperCase()}`, 'ok')).catch(() => Boot.ok(lM, 'PARTIAL', 'warn'));
+  const lR = Boot.line('MEASURING LIGHT-LAG TO 4 RELAYS');
+  Monitor.init();
+  const relays = Monitor.firstTick.then(() => { const o = Monitor.overall(60000); Boot.ok(lR, o?.avg != null ? fmtMs(o.avg) : 'NO ANSWER', o?.avg != null ? 'ok' : 'bad'); });
+  const lI = Boot.line('ACQUIRING PLANETARY IP SIGNATURE');
+  const ip = await Identity.load().catch(() => null);
+  Boot.ok(lI, ip || 'UNREACHABLE', ip ? 'ok' : 'bad');
+  if (ip) Log.add(`Public IP <b>${esc(ip)}</b>${S.who ? ` · ${esc(S.who.connection?.org || S.who.connection?.isp || '')} · ${esc([S.who.city, S.who.region].filter(Boolean).join(', '))}` : ''}`, 'info');
+  Boot.ok(Boot.line('IDENTIFYING CARRIER'), (S.who?.connection?.org || S.who?.connection?.isp || 'UNKNOWN').toUpperCase(), S.who ? 'ok' : 'warn');
+  const lE = Boot.line('PROBING EXPOSURE (SHODAN)');
+  await Exposure.load();
+  Boot.ok(lE, S.shodan === null ? 'UNAVAILABLE' : S.shodan?.none ? 'NO OPEN DOORS' : `${(S.shodan?.ports || []).length} PORTS SEEN`, S.shodan?.none ? 'ok' : 'warn');
+  const lL = Boot.line('LEAK CHECK (WEBRTC)');
+  const leaks = Leaks.run().then(() => Boot.ok(lL, 'COMPLETE', 'ok'));
+  await Promise.race([Promise.all([machine, relays, leaks]), sleep(4000)]);
+  Boot.ok(Boot.line('DEFENSE GRID ENGAGED'), 'READY', 'ok');
+  Sound.good();
+  await sleep(700); Boot.end();
+  Score.update(); Banner.update();
+}
+main();
+})();
+</script>
+</body>
+</html>
