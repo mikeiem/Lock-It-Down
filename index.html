@@ -88,7 +88,9 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 
 /* ---------- grid ---------- */
 #grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
-.colA{display:grid;grid-template-rows:1.42fr .78fr 1.1fr;gap:.7rem;min-height:0}
+.colA{display:grid;grid-template-rows:1.45fr 1.12fr .73fr;gap:.7rem;min-height:0}
+.vpnchip{margin-top:.3rem;font:700 .74rem var(--mono);letter-spacing:.08em}
+.vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
 .colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
 .colD{display:grid;grid-template-rows:1.55fr 1fr;gap:.7rem;min-height:0}
 #p-tele{grid-column:1 / span 2}
@@ -137,6 +139,16 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .kv dt{color:var(--mu);font:600 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .kv dd{font-family:var(--mono);color:var(--tx);overflow-wrap:anywhere;line-height:1.35}
 .kv dd small{color:var(--mu);font-size:.74rem}
+.netfix{display:block;font:.66rem var(--sans);color:var(--dim);margin-top:.1rem}
+.netfix a{color:var(--mu)}
+.chk{display:flex;align-items:center;gap:.35rem;font:.72rem var(--sans);color:var(--mu);margin-top:.15rem;cursor:pointer}
+.kevhead{font:600 .82rem var(--mono);margin-bottom:.35rem}
+.kevhead small{color:var(--mu);font-size:.72rem;font-weight:400}
+.kevlist{list-style:none;margin:0 0 .35rem;padding:0;display:grid;gap:.16rem;font-size:.78rem}
+.kevlist li{display:flex;gap:.6rem;align-items:baseline;min-width:0}
+.kevlist time{font:.7rem var(--mono);color:var(--mu);flex:none}
+.kevlist a{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kevlist .bad{font-size:.66rem;flex:none}
 
 /* ---------- identity ---------- */
 .ipwrap{display:flex;flex-direction:column;gap:.15rem;margin-bottom:.6rem}
@@ -499,7 +511,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       <article class="panel" id="p-id">
         <div class="ph"><span class="code">ZΞ-01</span><h2>IDENTITY</h2><span class="sub">How the internet sees you</span><span class="acts"><button class="btn small" id="btnRescan" title="Rescan identity, exposure and leaks">↻<kbd>R</kbd></button></span></div>
         <div class="pb">
-          <div class="ipwrap"><label>PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div></div>
+          <div class="ipwrap"><label>PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div><div class="vpnchip" id="vpnChip" hidden></div></div>
           <dl class="kv" id="idkv"></dl>
           <div class="subh">LINK ENCRYPTION</div>
           <dl class="kv" id="enckv"><dt>Status</dt><dd class="mu">Probing…</dd></dl>
@@ -524,6 +536,8 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
               <li>Also run <b>Instant UPnP Exposure Test</b> — you want “did not respond”.</li>
             </ol>
           </div>
+          <div class="subh">HACKER WATCH · CISA</div>
+          <div id="kevBox"><span class="mu">Fetching CISA's list…</span></div>
         </div>
       </article>
 
@@ -686,10 +700,12 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       </div>
       <p>The banner at the top always shows the worst colour on the page and lists what caused it — click an item to jump to it.
         MUST · SHOULD · NICE on the checklist mean how much an item matters, not that something is wrong.</p>
+      <p><b>Watchdog.</b> While this page is open it rechecks your internet address every 2 minutes. If your VPN switches off, a VPN starts leaking your home address, or anything else turns red, the banner changes, the browser tab's title shows ✕ or ⚠, and if you turn on <b>🔔 desktop alerts</b> (Identity → Leak Check) a pop-up appears even when the tab is in the background.
+        Lock It Down learns which network is your home by itself; if it guesses wrong, use the <b>this is my home internet / this is a VPN</b> links. <b>Hacker Watch</b> (in Exposure) shows CISA's newest attacks on home routers, cameras and NAS drives, with your router's brand first.</p>
       <p><b>How it works.</b> Everything runs inside your browser — nothing to install and no server of ours. The page talks directly to:
         <b>ipwho.is</b> and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
         <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
-        (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), and Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check). Your ticks, plan speed and test history are saved only in this browser.</p>
+        (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check; ipwho.is is then asked who owns any second address it finds), and <b>GitHub</b> (CISA's list of security holes criminals are using, about once a day). Your ticks, plan speed, test history and which network is your home are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
         but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
         devices on your network — that's what the Network Tester app is for.</p>
@@ -894,7 +910,7 @@ const Boot = {
     $('#bootlines').append(d); Sound.tone(300 + this.n * 60, .05, 'square', .02); return d;
   },
   ok(d, res, cls = '') {
-    this.n++; $('#bootbar').style.width = Math.min(100, this.n / this.total * 100) + '%';
+    this.n++; const bar = $('#bootbar'); if (bar) bar.style.width = Math.min(100, this.n / this.total * 100) + '%';   // the intro may already be gone
     if (!d) return; const r = d.querySelector('.res'); r.textContent = res; if (cls) r.className = 'res ' + cls;
   },
   end() { if (this.gone) return; this.gone = true; this.el.classList.add('gone'); setTimeout(() => this.el.remove(), 700); }
@@ -903,7 +919,50 @@ const Boot = {
 /* =====================================================================
    IDENTITY — public IP, provider, location, encryption, leaks
    ===================================================================== */
-const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|m247|datacamp|leaseweb|choopa|vultr|contabo|cloudflare|zscaler|nord|express|proton|mullvad|surfshark|private internet|hosting|data ?center|server/i;
+const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|m247|datacamp|leaseweb|choopa|vultr|contabo|cloudflare|zscaler|nord|express|proton|mullvad|surfshark|private internet|hosting|data ?center|server|vpn/i;
+/* Which network is home and which is a VPN. Learned by itself in this browser (and you can
+   correct it), so the leak check can tell a real leak from two VPN addresses. */
+const Nets = {
+  home: store.get('homeNet', null),          // { ip, asn, isp, org, name }
+  vpnAsns: store.get('vpnAsns', []),         // networks seen acting as a VPN
+  vpnSeen: store.get('vpnSeen', 0),          // when a VPN was last seen
+  guard: store.get('vpnGuard', null),        // warn when the VPN is off (unset = yes, once a VPN has been seen)
+  cache: new Map(),
+  of(w) { return w ? { asn: +w.connection?.asn || 0, org: w.connection?.org || '', isp: w.connection?.isp || '', city: w.city || '', tz: w.timezone?.offset ?? null } : null; },
+  name(o) { if (!o) return 'unknown network'; const g = /^(private customer|customer|residential)?$/i; return !g.test(o.org) ? o.org : o.isp || (o.asn ? 'AS' + o.asn : 'unknown network'); },
+  async owner(ip) {
+    if (ip === S.ip && S.who) return this.of(S.who);
+    if (this.cache.has(ip)) return this.cache.get(ip);
+    let o = null;
+    try { const j = await fetchT('https://ipwho.is/' + encodeURIComponent(ip), {}, 6000).then(r => r.json()); if (j && j.success !== false) o = this.of(j); } catch { }
+    this.cache.set(ip, o); return o;
+  },
+  same(a, b) { if (!a || !b) return false; if (a.asn && b.asn) return a.asn === b.asn; return !!a.isp && a.isp.toLowerCase() === (b.isp || '').toLowerCase(); },
+  isHome(o, ip) { return !!this.home && (ip === this.home.ip || this.same(o, this.home)); },
+  isVpn(o) { return !!o?.asn && this.vpnAsns.includes(o.asn); },
+  vpnish(o) { return !!o && HOSTING.test(o.org + ' ' + o.isp); },
+  setHome(o, ip, how) {
+    this.home = { ip, asn: o?.asn || 0, isp: o?.isp || '', org: o?.org || '', name: this.name(o) }; store.set('homeNet', this.home);
+    Log.add(`Home internet ${how}: <b>${esc(this.home.name)}</b>. Lock It Down will now warn you if a VPN ever lets this address slip out.`, 'info');
+  },
+  sawVpn(o) {
+    this.vpnSeen = Date.now(); store.set('vpnSeen', this.vpnSeen);
+    if (o?.asn && !this.vpnAsns.includes(o.asn)) { this.vpnAsns.push(o.asn); store.set('vpnAsns', this.vpnAsns); }
+  },
+  get guardOn() { return this.guard ?? !!this.vpnSeen; },
+  setGuard(v) { this.guard = v; store.set('vpnGuard', v); },
+  // the "this is my home internet / this is a VPN" links
+  correct(kind) {
+    const page = this.of(S.who); if (!page || !S.ip) return;
+    if (kind === 'home') { this.vpnAsns = this.vpnAsns.filter(a => a !== page.asn); store.set('vpnAsns', this.vpnAsns); this.setHome(page, S.ip, 'set by you'); }
+    else {
+      if (this.isHome(page, S.ip)) { this.home = null; store.set('homeNet', null); }
+      this.sawVpn(page);
+      Log.add(`Noted: <b>${esc(this.name(page))}</b> is a VPN. Turn the VPN off for a moment and press <b>R</b> so Lock It Down learns your real home address.`, 'info');
+    }
+    Leaks.run();
+  }
+};
 const Identity = {
   async load() {
     const [who, trace, v6, ipify] = await Promise.allSettled([
@@ -926,14 +985,15 @@ const Identity = {
     if (w) $('#iploc').innerHTML = `<span class="flag">${esc(w.flag?.emoji || '')}</span>${esc([w.city, w.region, w.country].filter(Boolean).join(', '))}`;
     else $('#iploc').innerHTML = `<span class="mu">Location service unreachable${t?.loc ? ' · country ' + esc(t.loc) : ''}</span>`;
     const org = w?.connection?.org || '', isp = w?.connection?.isp || '';
-    const hosting = HOSTING.test(org + ' ' + isp) || t?.warp === 'on' || t?.warp === 'plus';
+    const away = (Nets.home ? !Nets.isHome(Nets.of(w), S.ip) : false) || Nets.isVpn(Nets.of(w)) || S.vpn === true;   // not your home network
+    const hosting = HOSTING.test(org + ' ' + isp) || t?.warp === 'on' || t?.warp === 'plus' || away;
     const ipTz = w?.timezone?.offset, myTz = -new Date().getTimezoneOffset() * 60;
     const tzMatch = ipTz == null ? null : ipTz === myTz;
     const rows = [
       ['Provider', w ? `${esc(org || isp)}${isp && org && isp !== org ? ` <small>via ${esc(isp)}</small>` : ''}` : '<span class="mu">—</span>'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
       ['IPv6', S.ip6 ? `${esc(S.ip6)}` : '<span class="mu">not available on this connection</span>'],
-      ['Connection', hosting ? `<span class="info">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : 'provider looks like a hosting company')})</small>` : lv('ok', 'Home internet provider')],
+      ['Connection', hosting ? `<span class="info">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'provider looks like a hosting company')})</small>` : lv('ok', 'Home internet provider')],
       ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
@@ -968,25 +1028,92 @@ const Leaks = {
     for (const c of cands) { const p = c.split(' '); const ip = p[4], typ = p[p.indexOf('typ') + 1]; if (!ip) continue; if (typ === 'host') host.add(ip); else if (typ === 'srflx' || typ === 'prflx') pub.add(ip); }
     return { supported: true, host: [...host], pub: [...pub] };
   },
-  async run() {
+  // one check at a time: the watchdog and the R key can ask at the same moment
+  busy: null,
+  run() { return this.busy || (this.busy = this.check().finally(() => { this.busy = null; })); },
+  async check() {
     S.rtc = await this.webrtc();
-    const r = S.rtc, rows = [];
+    const r = S.rtc, rows = [], page = Nets.of(S.who), warp = S.trace?.warp === 'on' || S.trace?.warp === 'plus', was = S.vpn;
+    let vpn = null, leak = null;   // leak = [level, banner text, tip]
     if (!r.supported) rows.push(['WebRTC', `${lv('ok', 'disabled')} <small>nothing can leak</small>`]);
     else {
       const lan = r.host.filter(h => !h.endsWith('.local'));
       rows.push(['Local IP', lan.length ? `${lv('warn', 'exposed: ' + esc(lan.join(', ')))} <small>sites can see your home network address</small>` : `${lv('ok', 'hidden')} <small>${r.host.length ? 'masked as .local' : 'not shared'}</small>`]);
-      const pub = r.pub.filter(p => !p.includes(':'));
-      const leak = pub.length && S.ip && !pub.includes(S.ip);
+      const pub = r.pub.filter(p => !p.includes(':')), other = S.ip ? pub.filter(p => p !== S.ip) : [];
       if (!pub.length) rows.push(['WebRTC IP', lv('ok', 'not revealed')]);
-      else if (!leak) rows.push(['WebRTC IP', `${lv('ok', 'matches your IP')} <small>no VPN bypass</small>`]);
-      else rows.push(['WebRTC IP', `${lv('bad', esc(pub.join(', ')))} <small>differs from page IP — a VPN may be leaking</small>`]);
-      Alerts.set('rtc', leak ? 'bad' : null, 'VPN leak (WebRTC)', '#p-id', 'WebRTC reveals a different IP than this page sees — your VPN may be leaking');
+      else if (!other.length) rows.push(['WebRTC IP', `${lv('ok', 'matches your IP')} <small>no VPN bypass</small>`]);
+      else {
+        // Web pages and WebRTC (video calls) left by different routes. Who owns the other address?
+        const owners = await Promise.all(other.map(ip => Nets.owner(ip)));
+        const list = other.map((ip, i) => `${esc(ip)} <small>(${esc(Nets.name(owners[i]))})</small>`).join(', ');
+        if (page && !Nets.isHome(page, S.ip)) Nets.sawVpn(page);
+        if (other.some((ip, i) => Nets.isHome(owners[i], ip))) {
+          vpn = true;
+          rows.push(['WebRTC IP', `${lv('crit', 'REAL LEAK: ' + list)} <small>that's your home internet: sites can find you even with the VPN on. Fixes below.</small>`]);
+          leak = ['crit', 'VPN leak: home address exposed', 'WebRTC reveals your real home address while the VPN is on'];
+        } else if (Nets.home || owners.every(o => Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o))) {
+          vpn = page ? !Nets.isHome(page, S.ip) : null;
+          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small>${list} is also a VPN address${Nets.home ? ` — your home network (${esc(Nets.home.name)}) stays hidden` : ''}</small>`]);
+        } else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) {
+          vpn = true;
+          rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through a VPN. Fixes below.</small>`]);
+          leak = ['bad', 'Likely VPN leak (WebRTC)', 'WebRTC shows what looks like a home internet address while this page uses a VPN'];
+        } else {
+          rows.push(['WebRTC IP', `${lv('warn', 'not sure yet: ' + list)} <small>differs from this page's address. Turn your VPN off for a moment and press R so Lock It Down learns your home address; then it can tell.</small>`]);
+          leak = ['warn', 'Possible VPN leak', 'WebRTC shows a different address than this page; Lock It Down needs to learn your home address to be sure'];
+        }
+      }
     }
+    // VPN on or off, when the two routes agreed
+    if (vpn === null && S.ip && page) {
+      if (Nets.home) vpn = !Nets.isHome(page, S.ip);
+      else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) vpn = true;
+      else if (page.tz == null || page.tz === -new Date().getTimezoneOffset() * 60) { Nets.setHome(page, S.ip, 'learned'); vpn = false; }
+    }
+    if (vpn === true && page) Nets.sawVpn(page);
+    if (was != null && vpn != null && was !== vpn) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
+    S.vpn = vpn; S.leakLv = leak?.[0] || null;
+    const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak;
+    chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
+      : leak ? lv(leak[0], 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
+      : vpn ? lv('ok', 'VPN ON') + ' <small>your home address is hidden</small>'
+      : Nets.guardOn ? lv('bad', 'VPN OFF') + ' <small>websites see your home address</small>'
+      : '<span class="info">◈ NO VPN</span> <small>home internet</small>';
+    rows.unshift(['VPN', this.vpnCell(vpn, page)]);
+    if (leak && leak[0] !== 'warn') rows.push(['How to fix', `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then press R.</small>`]);
+    Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
+    Alerts.set('vpn', vpn === false && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
     rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off · optional</span> <small>Brave, DuckDuckGo &amp; Firefox can send it</small>']);
     rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">cookies enabled</span> <small>normal; block 3rd-party in settings</small>' : lv('ok', 'cookies blocked')]);
+    rows.push(['Watchdog', this.watchCell()]);
     $('#leakkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-    Score.update();
+    this.wire(); Identity.render(); Score.update();
+  },
+  vpnCell(vpn, page) {
+    const nm = page ? Nets.name(page) : '', where = page ? esc(page.city && !nm.includes(page.city) ? nm + ', ' + page.city : nm) : '';
+    let s;
+    if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}, not your home</small>`;
+    else if (vpn === false) s = Nets.guardOn ? `${lv('bad', 'OFF')} <small>sites see your home internet (${where}). Turn your VPN back on.</small>` : `<span class="info">◈ not in use</span> <small>sites see your home internet (${where})</small>`;
+    else s = '<span class="mu">can\'t tell</span>';
+    const guard = Nets.vpnSeen ? `<label class="chk"><input type="checkbox" id="vpnGuard"${Nets.guardOn ? ' checked' : ''}> warn me if my VPN is off</label>` : '';
+    return `${s}<span class="netfix">wrong? <a href="#" data-net="home">this is my home internet</a> · <a href="#" data-net="vpn">this is a VPN</a></span>${guard}`;
+  },
+  watchCell() {
+    const n = 'Notification' in window ? Notification.permission : 'none';
+    const bell = n === 'granted' ? '<small>· desktop alerts on</small>' : n === 'default' ? ' <button class="btn small" id="btnNotify" type="button">🔔 desktop alerts</button>' : '';
+    return `${lv('ok', 'on')} <small>rechecks every 2 min · <span id="wdLast">${Watch.last ? 'last ' + hhmmss(new Date(Watch.last)) : 'starting'}</span></small>${bell}`;
+  },
+  wired: false,
+  wire() {
+    if (this.wired) return; this.wired = true;
+    const kv = $('#leakkv');
+    kv.addEventListener('click', e => {
+      const a = e.target.closest('[data-net]');
+      if (a) { e.preventDefault(); Nets.correct(a.dataset.net); return; }
+      if (e.target.closest('#btnNotify')) Watch.askNotify();
+    });
+    kv.addEventListener('change', e => { if (e.target.id === 'vpnGuard') { Nets.setGuard(e.target.checked); this.run(); } });
   }
 };
 
@@ -1533,6 +1660,7 @@ const PROTOCOLS = [
   ] },
   { id: 'pc', name: 'COMPUTER', axis: 'COMPUTER', items: [
     { id: 'c-update', w: 3, t: 'Automatic updates on (Windows / macOS)', why: 'Most attacks use holes that were already fixed by an update the victim had not installed.', how: "Windows: Settings → Windows Update → turn on 'Get the latest updates as soon as they're available'. Mac: System Settings → General → Software Update → Automatic updates: all on." },
+    { id: 'c-paste', w: 3, t: 'Never paste commands a web page tells you to run', why: 'One of the most common tricks of 2025–26 ("ClickFix"): a fake "I\'m not a robot" check or error page tells you to press ⊞ Win + R, then Ctrl + V and Enter. That runs the hacker\'s program on your PC.', how: 'No real website, CAPTCHA or support agent ever asks you to paste anything into Run, PowerShell, Terminal or Command Prompt. Close the tab. If you already did it: disconnect from the internet, run a full Microsoft Defender scan, and change your passwords from another device.' },
     { id: 'c-av', w: 3, t: 'Antivirus active (Microsoft Defender is enough)', why: 'Built-in protection is excellent and free — but only if it is on and updated.', how: "Windows Security → Virus & threat protection should be all green. Don't run two antivirus programs. Mac: XProtect is built in — keep updates on.", links: [L('Malwarebytes (2nd opinion scan)', 'https://www.malwarebytes.com/')] },
     { id: 'c-enc', w: 3, t: 'Disk encryption on (BitLocker / FileVault)', why: 'A stolen laptop with encryption is just hardware; without it, every file and saved password is readable.', how: 'Windows: Settings → Privacy & security → Device encryption (or BitLocker). Save the recovery key to your Microsoft account. Mac: System Settings → Privacy & Security → FileVault.' },
     { id: 'c-backup', w: 3, t: 'Backups: 3 copies, 1 away from home', why: 'The only real cure for ransomware, theft, fire and dead drives.', how: 'Windows: OneDrive folder backup + File History to a USB drive. Mac: Time Machine + iCloud. Unplug the USB drive between backups and test restoring a file.' },
@@ -1557,7 +1685,7 @@ const PROTOCOLS = [
   ] },
   { id: 'home', name: 'PHONE & HOME', axis: 'PHONE & HOME', items: [
     { id: 'h-update', w: 3, t: 'Phones & tablets update automatically', why: 'Phones hold your bank, email and photos — and are attacked just like PCs.', how: 'iPhone: Settings → General → Software Update → Automatic Updates. Android: Settings → Security / System update. Replace phones that no longer get updates.' },
-    { id: 'h-scam', w: 3, t: 'Family scam rules agreed', why: 'Most money is stolen by talking people into it, not by hacking.', how: 'Never read out a code someone texts you. No gift cards, crypto or wire transfers to "support" or "the government". Hang up and call back on a number you know. Never let a caller connect to your computer.', links: [L('FTC scam advice', 'https://consumer.ftc.gov/scams')] },
+    { id: 'h-scam', w: 3, t: 'Family scam rules agreed', why: 'Most money is stolen by talking people into it, not by hacking. AI now writes perfect, personal scam messages and can fake a voice or a video call, so good grammar and a familiar face no longer prove anything.', how: 'Never read out a code someone texts you. No gift cards, crypto or wire transfers to "support" or "the government". Hang up and call back on a number you know. Never let a caller connect to your computer.', links: [L('FTC scam advice', 'https://consumer.ftc.gov/scams')] },
     { id: 'h-lock', w: 2, t: '6+ digit passcode, Face/Touch ID, Find My on', why: 'A stolen unlocked phone opens every account. Theft protection stops thieves changing your passwords.', how: 'iPhone: turn on Stolen Device Protection (Settings → Face ID & Passcode). Android: Theft protection (Settings → Google → Theft protection).' },
     { id: 'h-codeword', w: 2, t: 'Family code word for emergencies', why: 'AI can clone a voice from a few seconds of video. A secret word proves it is really your grandchild on the phone.', how: 'Pick a word nobody would guess and never post it. Ask for it whenever "family" calls asking for money.' },
     { id: 'h-apps', w: 2, t: 'Apps only from the official store; permissions reviewed', why: 'Fake apps and over-curious apps leak location, contacts and messages.', how: "Delete apps you don't use. iPhone: Settings → Privacy & Security. Android: Settings → Security & privacy → Privacy → Permission manager." },
@@ -1763,6 +1891,12 @@ const Evidence = {
         const u = open([1900, 5000]);
         return u.length ? ['crit', `UPnP answers from the internet (port ${u.join(', ')}) — turn UPnP off now.`] : null;
       }
+      case 'r-fw': {
+        const m = KEV.mine(); if (!m) return null;
+        const y = KEV.year(m);
+        return y.length ? [KEV.days(y[0].d) <= 30 ? 'bad' : 'warn', `CISA: criminals are exploiting ${y.length} ${Router.cur.s} flaw${y.length > 1 ? 's' : ''} listed in the past year (latest ${y[0].d}). Check for a firmware update now.`]
+          : ['ok', `CISA lists no ${Router.cur.s} flaws under attack in the past year.`];
+      }
       case 'c-update':
         return /ended/.test(S.machine?.osNote || '') ? ['bad', 'This PC runs Windows 10, which no longer gets free security updates.'] : null;
       case 'c-browser':
@@ -1806,7 +1940,7 @@ const Protocols = {
     if (sel) sel.addEventListener('change', () => {
       // keep any open how-to boxes open after re-rendering
       const open = $$('#pbody .pi').filter(li => !li.querySelector('.how').hidden).map(li => li.id);
-      Router.set(sel.value); this.show(this.tab); Library.show(Library.cat); Speed.renderSummary();
+      Router.set(sel.value); this.show(this.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render();
       open.forEach(id => { const li = document.getElementById(id); if (li) li.querySelector('.how').hidden = false; });
       Log.add(`Router set to <b>${esc(Router.cur.n)}</b> — the Router steps now match its menus.`, 'info');
       $('#selRouter')?.focus();
@@ -1858,6 +1992,7 @@ const Score = {
     if (t) { s += t.tls === 'TLSv1.3' ? 25 : 5; s += /mlkem|kyber/i.test(t.kex || '') ? 25 : 0; s += t.sni === 'encrypted' ? 10 : 0; } else s += 25;
     if (S.rtc) { const lan = (S.rtc.host || []).filter(h => !h.endsWith('.local')); s += (!S.rtc.supported || !lan.length) ? 25 : 5; } else s += 12;
     s += (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') ? 15 : 0;
+    if (S.leakLv === 'crit') s -= 30; else if (S.leakLv === 'bad') s -= 15;
     return clamp(Math.round(s), 0, 100);
   },
   values() { return [...PROTOCOLS.map(p => Protocols.pct(p)), this.network(), this.browser()]; },
@@ -1909,6 +2044,7 @@ const Banner = {
     else if (navigator.onLine === false) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
     else if (Monitor.samples >= 2) { const deg = Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
     list.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
+    Watch.onBanner(list);
     if (!list.length) {
       if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
       if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
@@ -2118,6 +2254,112 @@ const TIPS = [
   'Use a password manager. Let it invent long, unique passwords you never need to remember.',
   'Hover before you click: the real address of a link is what counts, not the text.'
 ];
+/* =====================================================================
+   WATCHDOG — keeps checking in the background, so nobody has to press anything.
+   Every 2 minutes it asks Cloudflare for this connection's address (one tiny request).
+   If the address changed (a VPN switched on or off, or the provider reconnected) it reruns
+   the identity, leak and exposure checks; every ~12 minutes it reruns the leak check anyway.
+   Anything that turns red also changes the tab title and, if allowed, shows a desktop alert.
+   ===================================================================== */
+const Watch = {
+  every: 120000, last: 0, n: 0, busy: false, notified: new Set(), baseTitle: document.title,
+  start() {
+    setInterval(() => this.check(), this.every);
+    addEventListener('online', () => setTimeout(() => this.check(true), 4000));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - this.last > 90000) this.check(); });
+    this.last = Date.now(); this.stamp();
+  },
+  stamp() { const e = $('#wdLast'); if (e) e.textContent = 'last ' + hhmmss(new Date(this.last)); },
+  async check(force = false) {
+    if (this.busy || Monitor.outage) return; this.busy = true;
+    try {
+      let ip = null;
+      try { const t = await fetchT('https://www.cloudflare.com/cdn-cgi/trace', {}, 6000).then(r => r.text()); ip = (/^ip=(.+)$/m.exec(t) || [])[1]?.trim() || null; } catch { }
+      if (!ip) return;
+      this.last = Date.now(); this.stamp(); this.n++;
+      const changed = ip.includes(':') ? !!S.ip6 && ip !== S.ip6 : ip !== S.ip;
+      if (changed || force) {
+        if (changed) Log.add(`Your internet address changed${S.ip ? ` from <b>${esc(S.ip)}</b>` : ''} to <b>${esc(ip)}</b>: a VPN switched on or off, or your provider reconnected. Rechecking…`, 'warn');
+        await Identity.load(); await Leaks.run(); await Exposure.load();
+      } else if (this.n % 6 === 0) await Leaks.run();
+    } finally { this.busy = false; }
+  },
+  // called by the banner: tab title + desktop alert + alarm for anything newly red
+  onBanner(list) {
+    const key = i => i.text.replace(/\s*\d+[dhms]\b/g, '');   // the outage text has a running timer
+    const serious = list.filter(i => LV_RANK[i.level] >= 2);
+    const title = serious.length ? `${LV[serious[0].level]} ${serious[0].text} · LOCK IT DOWN` : this.baseTitle;
+    if (document.title !== title) document.title = title;
+    for (const i of serious) {
+      const k = key(i); if (this.notified.has(k)) continue; this.notified.add(k);
+      if (i.level === 'crit' && !/^(Internet down|No network)/.test(i.text)) Sound.alarm();
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(`Lock It Down: ${i.level === 'crit' ? 'act now' : 'fix this'}`, { body: i.tip || i.text, tag: k }); } catch { }
+      }
+    }
+    const now = new Set(serious.map(key));   // forget cleared items so they alert again if they come back
+    for (const k of [...this.notified]) if (!now.has(k)) this.notified.delete(k);
+  },
+  async askNotify() {
+    if (!('Notification' in window)) return;
+    const p = await Notification.requestPermission();
+    const b = $('#btnNotify'); if (b && p !== 'default') b.outerHTML = p === 'granted' ? '<small>· desktop alerts on</small>' : '';
+    if (p === 'granted') { try { new Notification('Lock It Down', { body: 'Desktop alerts are on. You will get one when something turns red, even with this tab in the background.' }); } catch { } }
+    Log.add(p === 'granted' ? 'Desktop alerts <b>ON</b>: a pop-up appears when something turns red, even with this tab in the background (keep the tab open).' : 'Desktop alerts were not allowed. You can allow them later in the browser\'s site settings.', p === 'granted' ? 'ok' : 'warn');
+  }
+};
+
+/* =====================================================================
+   HACKER WATCH — CISA's list of security holes criminals are using right now
+   (Known Exploited Vulnerabilities), cut down to home network gear: routers, cameras,
+   NAS drives. Refreshed in the background about once a day.
+   ===================================================================== */
+const KEV = {
+  URL: 'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
+  GEAR: /asus|netgear|tp-?link|d-?link|linksys|zyxel|tenda|draytek|ubiquiti|mikrotik|synology|qnap|hikvision|dahua|arris|sagemcom|totolink|four-faith|digiever|actiontec|technicolor|belkin|edimax|buffalo|cisco/i,
+  CISCO_HOME: /\brv\d|small business/i,
+  BRAND: { asus: /asus/i, netgear: /netgear/i, tplink: /tp-?link/i, linksys: /linksys|belkin/i, eero: /eero/i, google: /google.*(wifi|nest)/i },
+  data: store.get('kev', null),   // { t, items: [{ id, v, p, d, r }] }
+  async refresh() {
+    if (this.data && Date.now() - this.data.t < 20 * 3600e3) return this.render();
+    if (navigator.connection?.saveData) return this.render();
+    try {
+      const j = await fetchT(this.URL, { cache: 'default' }, 30000).then(r => r.json());
+      const items = (j.vulnerabilities || [])
+        .filter(x => this.GEAR.test(x.vendorProject) && (!/cisco/i.test(x.vendorProject) || this.CISCO_HOME.test(x.product)))
+        .map(x => ({ id: x.cveID, v: x.vendorProject, p: x.product, d: x.dateAdded, r: x.knownRansomwareCampaignUse === 'Known' }))
+        .sort((a, b) => b.d.localeCompare(a.d));
+      if (!items.length) throw new Error('empty');
+      this.data = { t: Date.now(), items }; store.set('kev', this.data);
+      Log.add(`Hacker Watch updated from CISA: ${this.year().length} holes in home network gear were added to its “being exploited” list in the past year.`, 'info');
+      Ticker.refresh();
+    } catch { if (!this.data) Log.add('Hacker Watch could not reach CISA\'s list right now; it will try again tomorrow.', 'warn'); }
+    this.render();
+  },
+  days(d) { return Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5); },
+  year(list = this.data?.items || []) { return list.filter(x => this.days(x.d) <= 365); },
+  mine() { const re = this.BRAND[Router.key]; return re && this.data ? this.data.items.filter(x => re.test(x.v + ' ' + x.p)) : null; },
+  render() {
+    const box = $('#kevBox'); if (!box) return;
+    if (!this.data) { box.innerHTML = '<span class="mu">Fetching CISA\'s list…</span>'; return; }
+    const mine = this.mine(), brand = Router.cur.s;
+    let head;
+    if (mine) {
+      const yr = this.year(mine), m30 = mine.filter(x => this.days(x.d) <= 30);
+      head = m30.length ? lv('bad', `${m30.length} new ${esc(brand)} hole${m30.length > 1 ? 's' : ''} under attack this month`) + ' <small>update your router now</small>'
+        : yr.length ? lv('warn', `${yr.length} ${esc(brand)} hole${yr.length > 1 ? 's' : ''} attacked in the past year`) + ' <small>keep firmware updated</small>'
+        : lv('ok', `nothing new for ${esc(brand)} in the past year`);
+    } else head = `<span class="info">◈ ${this.year().length} holes in home gear attacked in the past year</span> <small>pick your router in the checklist to see yours</small>`;
+    const show = (mine && mine.length ? mine : this.data.items).slice(0, 3);
+    box.innerHTML = `<div class="kevhead">${head}</div><ul class="kevlist">${show.map(x => `<li><time>${esc(x.d)}</time><a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="${esc(x.id)}">${esc(x.v)} ${esc(x.p)}</a>${x.r ? ' <span class="bad">ransomware</span>' : ''}</li>`).join('')}</ul>`
+      + `<p class="note">Being on this list doesn't mean your model is affected, but it is why automatic firmware updates matter. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA's full list ↗</a></p>`;
+    const m30 = mine ? mine.filter(x => this.days(x.d) <= 30) : [];
+    Alerts.set('kev', m30.length ? 'warn' : null, `New ${brand} router attack`, '#p-exp', m30.length ? `CISA added ${m30[0].v} ${m30[0].p} to its list of flaws being exploited on ${m30[0].d}. Check your router for a firmware update.` : '');
+    Protocols.refreshEvidence();
+  },
+  tips() { return this.data ? this.data.items.filter(x => this.days(x.d) <= 120).slice(0, 5).map(x => `HACKER WATCH: CISA says criminals are exploiting ${x.v} ${x.p} (listed ${x.d}). Own one? Update its firmware today.`) : []; }
+};
+
 function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
 // Jump to where a problem was found: a panel (#p-…) or a checklist item (pi:id).
 function jumpTo(go) {
@@ -2138,7 +2380,7 @@ function buildReport() {
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
-      ${row('Public IP', esc(S.ip || '—'))}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc(w ? (w.connection?.org || w.connection?.isp) + ' (AS' + w.connection?.asn + ')' : '—'))}
+      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc(w ? (w.connection?.org || w.connection?.isp) + ' (AS' + w.connection?.asn + ')' : '—'))}
       ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? `${t.tls} · ${t.kex} · ${t.http}` : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
     <h2>Speed &amp; lag</h2><table>${last ? row('Latest warp test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest warp test', 'none yet')}
@@ -2207,13 +2449,15 @@ function wire() {
 const Ticker = {
   i: 0, timer: 0, rt: 0,
   init() {
-    this.tips = [...TIPS].sort(() => Math.random() - .5);
+    this.base = [...TIPS].sort(() => Math.random() - .5);
+    this.tips = [...KEV.tips(), ...this.base];
     this.mq = matchMedia('(prefers-reduced-motion: reduce)');
     this.mq.addEventListener?.('change', () => this.render());
     this.w = innerWidth;
     addEventListener('resize', () => { clearTimeout(this.rt); this.rt = setTimeout(() => { if (innerWidth !== this.w) { this.w = innerWidth; this.render(); } }, 300); });
     this.render();
   },
+  refresh() { this.tips = [...KEV.tips(), ...this.base]; this.i = 0; this.render(); },
   render() {
     const tk = $('#tk'); clearInterval(this.timer);
     if (this.mq.matches) {
@@ -2230,7 +2474,7 @@ const Ticker = {
 function frame(t) { Bg.draw(t); Radar.draw(t); Chart.draw(t); requestAnimationFrame(frame); }
 
 async function main() {
-  Bg.init(); wire(); Chart.init(); Radar.init(); Speed.init(); Protocols.init(); Library.init(); Score.update();
+  Bg.init(); wire(); Chart.init(); Radar.init(); Speed.init(); Protocols.init(); Library.init(); KEV.render(); Score.update();
   requestAnimationFrame(frame);
   setInterval(clockTick, 1000); clockTick();
   setInterval(() => Banner.update(), 5000);
@@ -2257,6 +2501,7 @@ async function main() {
   Sound.good();
   await sleep(5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
   Score.update(); Banner.update();
+  Watch.start(); KEV.refresh();
   await sleep(6000); Speed.autoMaybe();
 }
 /* Backup file: browsers keep saved data per web address (and per browser), so ticks don't
