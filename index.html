@@ -501,6 +501,7 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 .bissues li{font-size:1rem;line-height:1.45;padding:.45rem .7rem;border-left:3px solid;background:rgba(255,255,255,.03);cursor:pointer}
 .bissues li.bad,.bissues li.crit{border-color:var(--rd)}.bissues li.warn{border-color:var(--am)}
 .bissues li span{color:var(--tx)!important;font-weight:400}
+.bissues li.bmore-i{border-color:var(--ln);color:var(--cy);font-size:.95rem}
 .bissues .bfix{margin:.45rem 0 .1rem;color:var(--mu);font-size:.95rem;cursor:default}
 .bissues .bfix p{margin:0 0 .45rem}
 .bissues .bfix .btn{margin-right:.6rem}
@@ -2637,6 +2638,7 @@ const PLAIN_ALERT = {
 const Basic = {
   open: new Set(),   // which "Show me how" boxes are open
   openIssue: null,   // which issue at the top has its "what to do" open
+  allIssues: false,  // "+ N more" pressed: show every warning, not just the first 4
   isMac() { return /mac|ios/i.test(S.machine?.os || navigator.platform || ''); },
   musts() { return PROTOCOLS.map(p => ({ p, items: p.items.filter(i => i.w === 3) })).filter(g => g.items.length); },
   init() {
@@ -2647,6 +2649,7 @@ const Basic = {
       const li = e.target.closest('li[data-go]'); if (!li) return; const go = li.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'adv') { Mode.set('advanced'); setTimeout(() => jumpTo(go), 50); return; }
       if (act === 'vpnoff') { Nets.setGuard(false); Alerts.set('vpn', null); this.openIssue = null; Leaks.run(); this.tick(); return; }
+      if (li.dataset.more) { this.allIssues = li.dataset.more === 'show'; this.tick(); return; }
       if (e.target.closest('.bfix')) return;
       // a must-do: open its "Show me how" below
       if (go.startsWith('pi:') && $('#bi-' + go.slice(3))) { const id = go.slice(3); this.open.add(id); this.renderMust();
@@ -2704,11 +2707,13 @@ const Basic = {
     const v = $('#b-verdict'); v.className = 'panel ' + (cls === 'info' ? '' : cls);
     const h = $('#bHead'); h.className = 'bhead ' + cls; if (h.textContent !== head) h.textContent = head;
     this.set('#bLine', line);
-    this.set('#bIssues', (down ? [] : probs.slice(0, 4)).map(p => {
+    const shown = down ? [] : this.allIssues ? probs : probs.slice(0, 4), extra = down ? 0 : probs.length - 4;
+    if (extra <= 0) this.allIssues = false;
+    this.set('#bIssues', shown.map(p => {
       const open = this.openIssue === p.id, fix = PLAIN_FIX[p.id] || p.tip || '';
       const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a></div>` : '';
       return `<li class="${p.level}" data-id="${esc(p.id)}" data-go="${esc(p.go || '')}" title="${open ? 'Click to close' : 'Click for what to do'}">${lv(p.level, '')}<span>${esc(p.text)}</span>${box}</li>`;
-    }).join(''));
+    }).join('') + (extra > 0 ? `<li class="bmore-i" data-go="" data-more="${this.allIssues ? 'hide' : 'show'}">${this.allIssues ? '− Show fewer' : `+ ${extra} more thing${extra === 1 ? '' : 's'} worth a look ▸`}</li>` : ''));
     // — is my internet OK? —
     let net;
     if (down) net = lv('bad', 'Not working right now');
