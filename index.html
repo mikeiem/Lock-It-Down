@@ -461,9 +461,94 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   .pt1{padding:.15rem 0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   BASIC MODE: one calm page with only what a non-expert needs to be safe.
+   Advanced (everything above) is unchanged; the switch is top right.
+   ===================================================================== */
+.modesw{display:flex;border:1px solid var(--ln);flex:none}
+.modesw button{font:700 .76rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);background:transparent;border:0;padding:.55rem .9rem;cursor:pointer}
+.modesw button[aria-pressed="true"]{color:#00161b;background:linear-gradient(90deg,var(--cy),var(--gr))}
+.modesw button:not([aria-pressed="true"]):hover{color:#fff;background:rgba(60,242,255,.14)}
+.brand .sub .bsub{display:none}
+#basic{display:none}
+html.basic,html.basic body{height:auto;overflow:auto}
+html.basic{font-size:clamp(15px,calc(.5vw + .5vh),20px)}
+html.basic #app{display:block;height:auto;min-width:0;min-height:0;max-width:84rem;margin:0 auto;padding:1rem 1.2rem 2rem}
+html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats,html.basic #fx,html.basic #boot{display:none}
+html.basic #bgc{opacity:.45}
+html.basic #top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+html.basic .hbtns>.btn:not(#btnHelp){display:none}
+html.basic .brand .sub .asub{display:none}
+html.basic .brand .sub .bsub{display:inline}
+html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
+#basic .crit{animation:none}
+#basic .panel{font-size:1rem}
+#basic .ph h2{font-size:1rem}
+#basic .bcol{display:flex;flex-direction:column;gap:1rem;min-width:0}
+#b-verdict{grid-column:1 / -1}
+#b-verdict .pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem 2rem;align-items:center;padding:1.1rem 1.5rem 1.2rem}
+#b-verdict.ok{border-color:rgba(77,255,143,.6)}#b-verdict.warn{border-color:rgba(255,224,61,.6)}#b-verdict.bad{border-color:rgba(255,77,94,.8)}
+.bhead{font:800 2.1rem/1.15 var(--sans);letter-spacing:.04em}
+.bhead.ok{color:var(--gr)}.bhead.warn{color:var(--am)}.bhead.bad{color:var(--rd)}.bhead.info{color:var(--cy)}
+.bline{font-size:1.05rem;color:var(--tx);line-height:1.5;margin-top:.35rem}
+.bmeter{min-width:15rem;text-align:right}
+.bmeter b{display:block;font:800 2.4rem var(--sans);color:#fff}
+.bmeter small{font-size:.82rem;color:var(--mu);letter-spacing:.06em}
+.bbar{height:.55rem;background:rgba(60,242,255,.12);margin-top:.45rem;overflow:hidden}
+.bbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr));transition:width .4s}
+.bissues{grid-column:1 / -1;list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-top:.2rem}
+.bissues li{font-size:1rem;line-height:1.45;padding:.45rem .7rem;border-left:3px solid;background:rgba(255,255,255,.03);cursor:pointer}
+.bissues li.bad,.bissues li.crit{border-color:var(--rd)}.bissues li.warn{border-color:var(--am)}
+.bissues li span{color:var(--tx)!important;font-weight:400}
+.bgrp+.bgrp{margin-top:1rem}
+.bgrp .subh{margin-top:0;font-size:.78rem}
+.bgrp .subh em{font-style:normal;color:var(--mu);letter-spacing:.1em}
+.blist{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.bi{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem .7rem;background:rgba(60,242,255,.035);border:1px solid var(--ln2)}
+.bi .hex{flex:none;width:1.9rem;height:2rem}
+.bi b{font-size:1.02rem;color:#fff;line-height:1.35}
+.bi .bplain{font-size:.92rem;color:var(--mu);line-height:1.5;margin-top:.2rem}
+.bi .bev{font-size:.88rem;margin-top:.25rem}
+.bi .bhowbtn{margin-top:.35rem;background:none;border:0;color:var(--cy);font:600 .88rem var(--sans);cursor:pointer;padding:.1rem 0}
+.bi .bhow{font-size:.92rem;line-height:1.55;margin-top:.35rem;padding:.55rem .7rem;background:#03121a;border-left:2px solid var(--cy)}
+.bi .bhow a{display:inline-block;margin:.35rem .8rem 0 0}
+.bi .bhow p+p{margin-top:.4rem}
+.bi.done{opacity:.55}
+.bi.done b::after{content:"  ✓ done";color:var(--gr);font-size:.8rem;letter-spacing:.1em}
+.brouter{display:flex;white-space:nowrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--mu);margin:-.1rem 0 .55rem}
+.bmore{margin-top:1rem;font-size:.9rem;color:var(--mu)}
+.bnet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem 1rem;align-items:baseline;font-size:1rem}
+.bnet dt{color:var(--mu);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+.bnet dd{color:var(--tx);line-height:1.45}
+.bnet dd small{display:block;color:var(--mu);font-size:.88rem}
+.bspeed{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.bspeed .note{font-size:.86rem}
+#b-tools .tools{overflow:visible}
+html.basic #p-tools .ph .code{display:none}
+.startmode{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;padding:.7rem .9rem;margin-bottom:1rem;border:1px solid var(--ln);background:rgba(60,242,255,.05);font-size:.9rem}
+.startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
+.startmode .note{flex-basis:100%}
+@media (max-width:1100px){
+  html.basic #app{padding:.6rem .6rem 1.5rem}
+  html.basic #basic{grid-template-columns:minmax(0,1fr)}
+  /* phones: verdict, internet, checkers, then the must-do list */
+  #basic .bcol{display:contents}
+  #b-net{order:1}#b-tools{order:2}#b-must{order:3}#bStartNote{order:4}
+  html.basic #top{flex-wrap:wrap}
+  #b-verdict .pb{grid-template-columns:minmax(0,1fr);padding:1rem}
+  .bmeter{text-align:left;min-width:0}
+  .bhead{font-size:1.6rem}
+}
+@media (max-width:700px){
+  html.basic .brand .sub{display:none}
+  .modesw button{padding:.55rem .7rem}
+}
 </style>
 </head>
 <body>
+<script>/* Basic or Advanced: set before the page paints (see Mode below) */
+try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') === 'basic') document.documentElement.classList.add('basic'); } catch { document.documentElement.classList.add('basic'); }</script>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <div id="fx" aria-hidden="true"></div>
 
@@ -481,7 +566,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       </svg>
       <div>
         <h1>LOCK IT DOWN</h1>
-        <div class="sub">XENO-SENTINEL · HOME DEFENSE ARRAY<b class="glyph" data-n="10"></b></div>
+        <div class="sub"><span class="asub">XENO-SENTINEL · HOME DEFENSE ARRAY<b class="glyph" data-n="10"></b></span><span class="bsub">YOUR HOME SAFETY CHECK</span></div>
       </div>
     </div>
     <div id="banner" class="cal" role="status" aria-live="polite"><span class="orb"></span><b id="bannerText">CALIBRATING SENSORS</b><small id="bannerSub">Establishing uplink…</small></div>
@@ -497,6 +582,9 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
       <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
       <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
       <button class="btn" id="btnHelp">?<kbd>?</kbd></button>
+      <div class="modesw" role="group" aria-label="Basic or Advanced view" title="Basic: just what you need to be safe. Advanced: every gauge and chart. (key V)">
+        <button type="button" data-m="basic" aria-pressed="false">Basic</button><button type="button" data-m="advanced" aria-pressed="false">Advanced</button>
+      </div>
     </nav>
   </header>
 
@@ -646,6 +734,38 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
     </section>
   </main>
 
+  <!-- ================= BASIC MODE ================= -->
+  <main id="basic" aria-label="Basic view">
+    <article class="panel" id="b-verdict">
+      <div class="pb">
+        <div><div class="bhead info" id="bHead">Checking your setup…</div><div class="bline" id="bLine">This takes a few seconds.</div></div>
+        <div class="bmeter"><small>MUST-DOS DONE</small><b id="bCount">–</b><div class="bbar"><i id="bBar" style="width:0"></i></div></div>
+        <ul class="bissues" id="bIssues"></ul>
+      </div>
+    </article>
+    <div class="bcol">
+      <article class="panel" id="b-must">
+        <div class="ph"><h2>YOUR MUST-DOS</h2><span class="sub">The most important steps · tick each one when it's done</span></div>
+        <div class="pb">
+          <p class="note" style="font-size:.92rem;margin-bottom:.9rem">This page can't look inside your router, computer or accounts, so it can't tick these for you. Open <b>Show me how</b> on each one, do it, then tick it. Your ticks stay in this browser.</p>
+          <div id="bMust"></div>
+          <div class="bmore">That's everything you must do. There are more recommended steps in <a href="#" id="bAllItems">Advanced → Defense Protocols</a>.</div>
+        </div>
+      </article>
+    </div>
+    <div class="bcol">
+      <article class="panel" id="b-net">
+        <div class="ph"><h2>IS MY INTERNET OK?</h2></div>
+        <div class="pb">
+          <dl class="bnet" id="bNet"></dl>
+          <div class="bspeed"><button class="btn hot" id="bSpeedBtn">Test my speed</button><button class="btn" id="bSpeedSkip" hidden>Skip</button><span class="note" id="bSpeedNote">Takes about 30 seconds. Close other downloads first.</span></div>
+        </div>
+      </article>
+      <div id="b-tools"></div>
+      <p class="note" id="bStartNote" style="font-size:.85rem;padding:0 .2rem">Want every gauge and chart? Press <b>Advanced</b> at the top right. To choose which view opens first, press <b>?</b>.</p>
+    </div>
+  </main>
+
   <!-- ================= TICKER ================= -->
   <footer id="ticker">
     <div class="tk-label">INTEL FEED</div>
@@ -670,9 +790,16 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub">Press Esc or ? to close</span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
+      <div class="startmode" role="radiogroup" aria-label="Which view opens first">
+        <b>Open Lock It Down in:</b>
+        <label><input type="radio" name="startMode" value="basic"> Basic: just what you need to be safe</label>
+        <label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label>
+        <span class="note">You can switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</span>
+      </div>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <div class="keys">
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
+        <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
         <div><kbd>S</kbd><span>Engage the warp (speed + bufferbloat) test</span></div>
         <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
@@ -1940,7 +2067,7 @@ const Protocols = {
     if (sel) sel.addEventListener('change', () => {
       // keep any open how-to boxes open after re-rendering
       const open = $$('#pbody .pi').filter(li => !li.querySelector('.how').hidden).map(li => li.id);
-      Router.set(sel.value); this.show(this.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render();
+      Router.set(sel.value); this.show(this.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render(); Basic.renderMust();
       open.forEach(id => { const li = document.getElementById(id); if (li) li.querySelector('.how').hidden = false; });
       Log.add(`Router set to <b>${esc(Router.cur.n)}</b> — the Router steps now match its menus.`, 'info');
       $('#selRouter')?.focus();
@@ -1954,7 +2081,7 @@ const Protocols = {
     this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id]; store.set('protocols', this.done);
     const li = $('#pi-' + id); if (li) { li.classList.toggle('done', !!this.done[id]); li.querySelector('.hex').setAttribute('aria-checked', String(!!this.done[id])); }
     if (this.done[id]) Sound.tone(880, .08, 'triangle', .04);
-    this.renderTabs(); Score.update();
+    this.renderTabs(); Score.update(); Basic.renderMust();
   },
   // What the page measured itself, shown under the matching checklist item.
   refreshEvidence() {
@@ -2411,7 +2538,7 @@ function keys(e) {
     '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
     't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
     'm': () => { $('#inEmail').focus(); flash('#p-tools'); },
-    'a': () => Sound.toggle(), 'f': () => toggleFull()
+    'a': () => Sound.toggle(), 'f': () => toggleFull(), 'v': () => Mode.set(Mode.cur === 'basic' ? 'advanced' : 'basic')
   }[k.length === 1 ? k.toLowerCase() : k];
   if (act) { e.preventDefault(); act(); }
 }
@@ -2471,14 +2598,152 @@ const Ticker = {
     tk.style.animationDuration = Math.max(30, tk.scrollWidth / 2 / 70) + 's';   // about 70 pixels a second
   }
 };
+/* =====================================================================
+   BASIC MODE
+   A calm page for people who aren't computer experts: one plain answer
+   ("you're in good shape" / "fix this first"), the 15 MUST items, "is my
+   internet OK?" with one speed-test button, and the website / email /
+   password checkers. Everything still runs underneath; Basic only shows
+   less. The plain-language text matches the Windows app
+   (Network Tester HUD, Shared/defense-checklist.json).
+   ===================================================================== */
+const EXPLAIN = {"r-admin":{"p":"The router has its own login, separate from the Wi-Fi password. Whoever knows it controls the whole home network.","g":"Anyone on your Wi-Fi (a guest, a hacked smart plug) could log in and change settings: redirect your web traffic to fake sites, open your network to the internet, or lock you out.","a":"Change it. It takes two minutes and the password manager remembers it for you."},"r-fw":{"p":"Firmware is the router's own software. Makers fix security holes with updates, and many routers can install them by themselves.","g":"Known holes stay open. Criminals scan the internet for routers with published flaws and break in automatically, often within days.","a":"Turn on automatic firmware updates (or check monthly)."},"r-remote":{"p":"Remote management lets you open the router's settings page from outside the house, over the internet.","g":"The router's login page is visible to the whole internet, where bots try passwords and known flaws day and night.","a":"Keep it off. Use the maker's app if you need to check on things while away."},"r-wpa":{"p":"WPA2 and WPA3 are the modern locks on Wi-Fi. WEP and old WPA (TKIP) are broken locks.","g":"Someone parked outside could crack the Wi-Fi in minutes and be inside your network.","a":"Use WPA2-AES or WPA3 (or the mixed WPA2/WPA3 mode)."},"r-wifipass":{"p":"The Wi-Fi password is what lets devices join. The one printed on the sticker may be guessable from the model.","g":"Everyone who ever got the password, and anyone who can guess it, can still get onto your home network.","a":"Use 4 or more random words, and change it if it's been handed out a lot."},"r-wps":{"p":"WPS is the 'press a button or type an 8-digit PIN to join' feature on many routers.","g":"On many routers the PIN can be guessed by software, which then reveals the Wi-Fi password.","a":"Turn it off. Type the password once on each device instead."},"r-upnp":{"p":"UPnP lets devices inside your home ask the router to open doors to the internet, with no questions asked.","g":"A hacked device (or bad software on a PC) can quietly open your network to the outside.","a":"Turn it off unless a game console needs it; then check ShieldsUP from time to time."},"r-ports":{"p":"Port forwarding is a permanent door from the internet to one device inside the house (a camera, a game server, a NAS).","g":"That device is reachable by anyone on the internet; if it has a flaw or weak password, it's a way in.","a":"Delete forwards you don't use; for remote access prefer the maker's app or a VPN."},"r-guest":{"p":"A guest or IoT network is a second Wi-Fi network that keeps smart gadgets apart from your computers and phones.","g":"If a cheap smart device gets hacked, it sits on the same network as your PCs and can try to reach them.","a":"Put TVs, plugs, appliances and cameras on a guest or IoT network when practical."},"r-dns":{"p":"DNS turns names like bank.com into addresses. Some DNS services also refuse to look up known scam and malware sites.","g":"No safety net when someone clicks a bad link: the scam site opens normally.","a":"Set the router's DNS to Quad9 (9.9.9.9) or Cloudflare for Families (1.1.1.2)."},"r-devices":{"p":"The router keeps a list of every device connected to your network.","g":"An unknown device (a neighbor on your Wi-Fi, or something you forgot about) could go unnoticed for a long time.","a":"Glance at the list once a month; the Network Devices tab here helps."},"r-eol":{"p":"Routers get security updates for some years. After that ('end of life') the maker stops fixing problems.","g":"New security holes are never fixed, and the router stays open to them for as long as you use it.","a":"Replace a router that no longer gets updates."},"c-update":{"p":"Windows and macOS fix security holes in their regular updates.","g":"Known holes stay open on this computer. Most break-ins use flaws that were fixed months earlier.","a":"Leave automatic updates on."},"c-paste":{"p":"A common scam shows a fake 'verify you are human' or 'fix this error' page that tells you to copy a command and paste it into Windows (Win+R) or Terminal.","g":"Pasting it runs the criminal's program with your rights: it can steal passwords and bank logins in seconds.","a":"No real website ever asks you to paste a command. Close the page."},"c-av":{"p":"Antivirus checks files and programs for known bad software. Microsoft Defender is built into Windows and is good enough.","g":"Known malware could run without anything stopping it.","a":"Keep Microsoft Defender (or one other reputable antivirus) on."},"c-enc":{"p":"Disk encryption (BitLocker on Windows, FileVault on a Mac) scrambles everything on the drive. Without your sign-in, the files are unreadable.","g":"If the computer or its drive is stolen, or thrown out without wiping, a thief can read everything on it: documents, photos, saved passwords, tax returns. They just plug the drive into another computer, no password needed.","a":"About 95% of people should turn BitLocker / FileVault on and save the recovery key somewhere safe (it's in your Microsoft or Apple account)."},"c-backup":{"p":"A backup is a second copy of your files. '3 copies, 1 away from home' survives a dead drive, ransomware, fire and theft.","g":"One failed drive, stolen laptop or ransomware attack could wipe out photos and documents for good.","a":"Use OneDrive / iCloud plus an external drive, or a backup service like Backblaze."},"c-fw":{"p":"The computer's own firewall blocks other machines from reaching programs on it.","g":"On public Wi-Fi (or if something on your home network is hacked), other devices could reach this computer directly.","a":"Keep the Windows Firewall on for all networks."},"c-memint":{"p":"Core isolation (memory integrity) and reputation-based protection are extra Windows shields that block tricks malware uses and warn about unknown downloads.","g":"Some advanced malware has an easier time, and scam downloads get fewer warnings.","a":"Turn both on unless a specific program or device stops working."},"c-std":{"p":"An administrator account can change anything on the computer. A standard account can't install programs or change system settings without asking for the admin password.","g":"If you open something bad, it gets full control of the computer instead of being stopped at a password prompt.","a":"Use a standard account day to day and keep the admin account for installs, especially for family members."},"c-browser":{"p":"The web browser is where most scams start. Updates fix holes, and an ad/scam blocker removes fake download buttons and 'your PC is infected' pop-ups.","g":"More scam ads and fake warnings get through, and old browser flaws can be used by bad sites.","a":"Keep the browser updated and add uBlock Origin (or Microsoft Edge's built-in protections)."},"c-lock":{"p":"The screen locks by itself after you step away, so someone can't just sit down and use your logged-in computer.","g":"Anyone in the house or office can read your email, open your bank tab or install something while you're away.","a":"Lock after 5–15 minutes; press Win+L when you walk away."},"c-remove":{"p":"Every program installed is something that can have security holes and needs updates.","g":"Old, forgotten programs (Java, old PDF readers, toolbars) can stay unpatched and become the way in.","a":"Uninstall what you no longer use, once or twice a year."},"a-pm":{"p":"A password manager remembers a different strong password for every site, so you only remember one.","g":"Without one, people reuse passwords. When one site leaks, criminals try that password everywhere.","a":"Use the one built into your browser, Apple Passwords, or Bitwarden / 1Password."},"a-unique":{"p":"Using a different password for every account means one leak doesn't unlock the others.","g":"A leak at any one website can let criminals into your email, bank or shopping accounts.","a":"Let a password manager make a new password for each site."},"a-2fa":{"p":"Two-step verification asks for a code or a tap on your phone, as well as the password.","g":"Anyone who gets your password (from a leak or a fake login page) can walk straight into the account.","a":"Turn it on for email, banking, Apple/Google/Microsoft and shopping accounts."},"a-freeze":{"p":"A credit freeze stops anyone (including criminals) from opening new loans or cards in your name. It's free and you can lift it when you need credit.","g":"With your stolen details, someone could open accounts in your name and you'd find out months later.","a":"Freeze at all three bureaus; lift it for a day when you apply for credit."},"a-passkey":{"p":"Passkeys replace passwords with your phone's or computer's fingerprint / face / PIN. They can't be phished or leaked.","g":"You keep using passwords, which can be stolen by fake login pages.","a":"Say yes when Google, Apple, Microsoft, Amazon or your bank offers a passkey."},"a-hibp":{"p":"Have I Been Pwned is a free site that tells you which leaked databases your email address appears in.","g":"You might not know which of your passwords are already in criminals' hands.","a":"Check once, sign up for its free alerts, and change any reused password it turns up."},"a-sim":{"p":"A 'SIM swap' is when a criminal talks your phone company into moving your number to their phone, so they get your text-message codes.","g":"Someone could take over your phone number and use it to reset your email and bank passwords.","a":"Set a carrier PIN / Number Lock with your phone company."},"a-recovery":{"p":"The recovery email and phone are how you get back in if you forget a password or get hacked.","g":"If they're old or wrong, you could lose the account for good. If they belong to someone else, they could take it over.","a":"Check them on your main email, Apple/Google/Microsoft and bank accounts."},"a-alerts":{"p":"Your bank can text or email you whenever your card is used.","g":"Fraud on your card could go unnoticed until the statement arrives.","a":"Turn on alerts for every card transaction (or for anything over a small amount)."},"a-checkup":{"p":"Google, Microsoft and Apple each have a free security checkup page that walks you through your account settings.","g":"Old devices, forgotten app access or wrong recovery details may still be attached to your account.","a":"Run each checkup once a year (10 minutes)."},"h-update":{"p":"Phones and tablets get security fixes through system and app updates.","g":"Known holes stay open on the device you carry everywhere, with your email, photos and bank apps on it.","a":"Turn on automatic updates on every phone and tablet."},"h-scam":{"p":"A few house rules: never give codes read out over the phone, never pay with gift cards, and hang up and call back on a known number.","g":"Scammers count on panic and urgency. Without agreed rules, a convincing call can talk someone into paying.","a":"Agree the rules with the family, especially older parents and kids."},"h-lock":{"p":"A strong passcode plus Face/Touch ID protects a lost phone, and Find My lets you locate or erase it.","g":"A lost or stolen phone gives a stranger your email, photos, messages and banking apps.","a":"Use a 6+ digit passcode, Face/Touch ID and Find My on every phone."},"h-codeword":{"p":"A secret family word lets you check that a panicked call ('Grandma, I'm in jail, send money') really is family. Voices can now be faked with AI.","g":"An AI-cloned voice of a grandchild could be enough to make someone send money.","a":"Pick a word no one would guess and tell the family in person."},"h-apps":{"p":"Apps from the official App Store / Google Play are checked before they're listed. Permissions decide what an app can see.","g":"Apps from elsewhere (or with too many permissions) can steal data or spy on you.","a":"Install only from the official store and say no to permissions an app doesn't need."},"h-cams":{"p":"Cameras and doorbells are online all the time and show the inside of your home.","g":"Default passwords or old firmware can let strangers watch your cameras.","a":"Change the default password, turn on two-step login in the app, and keep updates on."},"h-printer":{"p":"Printers, network drives (NAS) and old gadgets are small computers that are rarely updated.","g":"An unpatched gadget can be the easy way into your network.","a":"Update them, turn off their cloud features if unused, and unplug what you don't use."},"h-public":{"p":"Public Wi-Fi in cafés, hotels and airports can be faked or watched by others.","g":"A fake hotspot can show fake login pages and steal what you type.","a":"Use your phone's hotspot or a reputable VPN when traveling."}};
+const EXPLAIN_MAC = { 'c-av': "Macs have malware protection (XProtect) built in and always on, so you don't need to buy antivirus. Just keep automatic updates on." };
+// The problems the page can find, said plainly
+const PLAIN_ALERT = {
+  vpn: 'Your VPN is off, so websites can see your home address. Turn it back on.',
+  exposure: 'Internet scanners have seen an open door at your home address. Ask someone handy to run ShieldsUP! (Advanced → Exposure).',
+  os: 'This computer runs Windows 10, which no longer gets free security updates. Plan to upgrade or replace it.',
+  bloat: 'Video calls and games may stutter when someone in the house downloads. A router setting called QoS / Smart Queue fixes it.',
+  plan: "Your internet is slower than the speed you pay for. Run the test again with a cable; if it's still slow, call your provider.",
+  kev: 'Criminals are attacking routers of your brand right now. Make sure your router installs its updates (first must-do below).',
+  tls: 'Your web browser is out of date. Update it (or restart it to finish an update).'
+};
+const Basic = {
+  open: new Set(),   // which "Show me how" boxes are open
+  isMac() { return /mac|ios/i.test(S.machine?.os || navigator.platform || ''); },
+  musts() { return PROTOCOLS.map(p => ({ p, items: p.items.filter(i => i.w === 3) })).filter(g => g.items.length); },
+  init() {
+    $('#bSpeedBtn').onclick = () => Speed.run();
+    $('#bSpeedSkip').onclick = () => { Speed.autoCancel = true; };
+    $('#bAllItems').onclick = e => { e.preventDefault(); Mode.set('advanced'); setTimeout(() => jumpTo('#p-prot'), 50); };
+    $('#bIssues').addEventListener('click', e => { const li = e.target.closest('li[data-go]'); if (!li) return; const go = li.dataset.go;
+      if (go.startsWith('pi:') && EXPLAIN[go.slice(3)]) { const el = $('#bi-' + go.slice(3)); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
+      Mode.set('advanced'); setTimeout(() => jumpTo(go), 50); });
+    $('#bMust').addEventListener('click', e => {
+      const hex = e.target.closest('.hex'); if (hex) { Protocols.toggle(hex.dataset.id); return; }
+      const hb = e.target.closest('.bhowbtn'); if (hb) { const id = hb.dataset.id; this.open.has(id) ? this.open.delete(id) : this.open.add(id); this.renderMust(); }
+    });
+    $('#bMust').addEventListener('change', e => {
+      if (e.target.id !== 'bRouter') return;
+      Router.set(e.target.value); Protocols.show(Protocols.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render(); this.renderMust();
+      $('#bRouter')?.focus();
+    });
+    setInterval(() => this.tick(), 1000);
+  },
+  renderMust() {
+    if (!$('#bMust')) return;
+    const groups = this.musts(), mac = this.isMac();
+    const names = { router: 'YOUR ROUTER', pc: 'THIS COMPUTER', acct: 'YOUR ACCOUNTS', home: 'PHONES & FAMILY' };
+    $('#bMust').innerHTML = groups.map(({ p, items }) => {
+      const done = items.filter(i => Protocols.done[i.id]).length;
+      const router = p.id === 'router' ? `<label class="brouter">My router: <select class="sel" id="bRouter" title="Pick your router so the steps match its menus">${Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>` : '';
+      return `<div class="bgrp"><div class="subh">${names[p.id] || p.name} <em>${done} of ${items.length} done</em></div>${router}<ul class="blist">` + items.map(it => {
+        const x = EXPLAIN[it.id] || {}, on = !!Protocols.done[it.id], open = this.open.has(it.id), ev = Evidence.for(it.id);
+        const plain = (mac && EXPLAIN_MAC[it.id]) || x.p || it.why;
+        const links = Router.links(it);
+        return `<li class="bi${on ? ' done' : ''}" id="bi-${it.id}">
+          <button class="hex" role="checkbox" aria-checked="${on}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
+          <div><b>${esc(it.t)}</b><p class="bplain">${esc(plain)}</p>${ev ? `<p class="bev">${lv(ev[0], esc(ev[1]))}</p>` : ''}
+            <button class="bhowbtn" data-id="${it.id}" aria-expanded="${open}">${open ? 'Hide ▾' : 'Show me how ▸'}</button>
+            <div class="bhow"${open ? '' : ' hidden'}><p>${esc(howText(it))}</p>${x.g ? `<p><b>If you skip it:</b> ${esc(x.g)}</p>` : ''}${x.a ? `<p><b>Our advice:</b> ${esc(x.a)}</p>` : ''}${links.length ? '<p>' + links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('') + '</p>' : ''}</div></div></li>`;
+      }).join('') + '</ul></div>';
+    }).join('');
+    this.tick();
+  },
+  set(id, html) { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; },
+  tick() {
+    if (Mode.cur !== 'basic') return;
+    // — the must-do count —
+    const all = this.musts().flatMap(g => g.items), done = all.filter(i => Protocols.done[i.id]).length;
+    $('#bCount').textContent = `${done} of ${all.length}`; $('#bBar').style.width = Math.round(done / all.length * 100) + '%';
+    // — problems the page found, in plain words —
+    const probs = [...Alerts.items.entries()].map(([id, a]) => ({ ...a, id, text: PLAIN_ALERT[id] || (id === 'outages' ? 'Your internet dropped out while this page was open. If it keeps happening, restart the router and modem, then call your provider.' : [a.text, a.tip].filter(Boolean).join(': ')) }));
+    const down = Monitor.outage || navigator.onLine === false;
+    probs.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
+    const red = probs.filter(p => p.level === 'bad' || p.level === 'crit');
+    const next = all.find(i => !Protocols.done[i.id]);
+    let cls, head, line;
+    if (down) { cls = 'bad'; head = 'Your internet is down'; line = "Check that the router and modem have their lights on. Turning them off for 30 seconds and back on fixes most drops. This page keeps checking."; }
+    else if (red.length) { cls = 'bad'; head = red.length === 1 ? 'Fix this first' : `Fix these ${red.length} things first`; line = 'Something on your connection needs attention now (below). After that, carry on with your must-dos.'; }
+    else if (done === all.length) { cls = 'ok'; head = "You're in good shape"; line = probs.length ? 'All your must-dos are done. A couple of small things are worth a look (below).' : "All your must-dos are done and nothing wrong was found. Check back every few months."; }
+    else if (!done) { cls = 'info'; head = "Let's lock it down"; line = `There are ${all.length} must-dos below. Do them one at a time and tick each one. Start with: <b>${esc(next.t)}</b>.`; }
+    else { cls = 'warn'; head = "You're on your way"; line = `${all.length - done} must-do${all.length - done === 1 ? '' : 's'} to go. Next: <b>${esc(next.t)}</b>.`; }
+    const v = $('#b-verdict'); v.className = 'panel ' + (cls === 'info' ? '' : cls);
+    const h = $('#bHead'); h.className = 'bhead ' + cls; if (h.textContent !== head) h.textContent = head;
+    this.set('#bLine', line);
+    this.set('#bIssues', (down ? [] : probs.slice(0, 4)).map(p => `<li class="${p.level}" data-go="${esc(p.go || '')}" title="Click to see the details">${lv(p.level, '')}<span>${esc(p.text)}</span></li>`).join(''));
+    // — is my internet OK? —
+    let net;
+    if (down) net = lv('bad', 'Not working right now');
+    else if (Monitor.samples < 2) net = '<span class="mu">Checking…</span>';
+    else { const deg = Monitor.degraded(), o = Monitor.overall(5 * 60000);
+      net = deg ? lv('warn', 'Working, but slow or patchy right now') + `<small>${esc(deg)}</small>` : lv('ok', 'Working well') + (o?.avg != null ? `<small>Answering in ${fmtMs(o.avg)} on average</small>` : ''); }
+    const last = Speed.history[Speed.history.length - 1], plan = +store.get('plan', 0) || 0;
+    let sp;
+    if (last) {
+      const when = new Date(last.t), today = when.toDateString() === new Date().toDateString();
+      const vsPlan = plan ? (last.down / plan >= .8 ? lv('ok', "about what you pay for") : lv(last.down / plan >= .5 ? 'warn' : 'bad', `${Math.round(last.down / plan * 100)}% of the ${plan} Mbps you pay for`)) : '';
+      const smooth = gradeClass(last.grade) === 'ok' ? 'Video calls and games stay smooth while someone downloads.' : 'Video calls may stutter while someone downloads.';
+      sp = `<b>${fmtMbps(last.down)}</b> Mbps download · <b>${fmtMbps(last.up)}</b> upload${vsPlan ? ' · ' + vsPlan : ''}<small>Tested ${today ? 'today at ' + when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : when.toLocaleDateString([], { month: 'short', day: 'numeric' })}. ${smooth}</small>`;
+    } else sp = '<span class="mu">Not tested yet</span><small>Press Test my speed to see how fast your internet is.</small>';
+    this.set('#bNet', `<dt>Internet</dt><dd>${net}</dd><dt>Speed</dt><dd>${sp}</dd>`);
+    const busy = Speed.running || Speed.counting, ph = $('#phase').textContent;
+    $('#bSpeedBtn').disabled = Speed.running;
+    $('#bSpeedBtn').textContent = Speed.running ? 'Testing…' : 'Test my speed';
+    $('#bSpeedSkip').hidden = !Speed.counting;
+    const note = busy ? (Speed.counting ? ph.replace(/AUTO TEST IN (\d+) s.*/, 'The daily speed test starts in $1 seconds.') : 'Testing: ' + ph.toLowerCase()) : 'Takes about 30 seconds. Close other downloads first.';
+    if ($('#bSpeedNote').textContent !== note) $('#bSpeedNote').textContent = note;
+  }
+};
+/* Basic | Advanced. Opens in the view chosen under ? (stored as startMode, Basic by default);
+   the buttons top right switch for this visit only. */
+const Mode = {
+  cur: document.documentElement.classList.contains('basic') ? 'basic' : 'advanced',
+  init() {
+    $$('.modesw button').forEach(b => b.addEventListener('click', () => this.set(b.dataset.m)));
+    const start = store.get('startMode', 'basic');
+    $$('input[name=startMode]').forEach(r => { r.checked = r.value === start; r.addEventListener('change', () => {
+      store.set('startMode', r.value); Log.add(`Lock It Down will open in <b>${r.value === 'basic' ? 'Basic' : 'Advanced'}</b> from now on.`, 'info'); }); });
+    this.tools = { el: $('#p-tools'), parent: $('#p-tools').parentNode, next: $('#p-tools').nextSibling, h2: $('#p-tools h2').textContent };
+    Basic.init();
+    this.apply(true);
+  },
+  set(m) { if (m === this.cur) return; this.cur = m; this.apply(false); },
+  apply(first) {
+    const basic = this.cur === 'basic';
+    document.documentElement.classList.toggle('basic', basic);
+    $$('.modesw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === this.cur)));
+    // the website / email / password checkers live in both views
+    const t = this.tools;
+    if (basic) { $('#b-tools').append(t.el); $('#p-tools h2').textContent = 'CHECK BEFORE YOU TRUST IT'; }
+    else { t.parent.insertBefore(t.el, t.next); $('#p-tools h2').textContent = t.h2; }
+    if (basic) Basic.renderMust();
+    else { Chart.fit(); Radar.fit(); Ticker.render(); Protocols.show(Protocols.tab); }
+    if (!first) scrollTo(0, 0);
+  }
+};
+
 function frame(t) { Bg.draw(t); Radar.draw(t); Chart.draw(t); requestAnimationFrame(frame); }
 
 async function main() {
   Bg.init(); wire(); Chart.init(); Radar.init(); Speed.init(); Protocols.init(); Library.init(); KEV.render(); Score.update();
+  Mode.init();
   requestAnimationFrame(frame);
   setInterval(clockTick, 1000); clockTick();
   setInterval(() => Banner.update(), 5000);
   Boot.start();
+  if (Mode.cur === 'basic') Boot.end();   // Basic opens straight to the results
   Log.add('XENO-SENTINEL online. Press <b>?</b> for controls, <b>S</b> for a speed test, <b>G</b> for ShieldsUP!.', 'info');
   Boot.ok(Boot.line('INITIALIZING XENO-SENTINEL CORE'), 'ONLINE', 'ok');
   const lM = Boot.line('SCANNING HOST SPECIMEN');
