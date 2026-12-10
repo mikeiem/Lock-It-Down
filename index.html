@@ -1348,8 +1348,9 @@ const Exposure = {
     ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; const c = info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''; return `<span class="chip ${c}" title="${esc(info[0])}">${c ? LV[c] + ' ' : ''}${p} · ${esc(info[0])}</span>`; }).join('');
     vul.innerHTML = vulns.length ? `<b class="crit">⚠ Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
       : (d.tags?.length ? `<span class="mu">Tags: ${esc(d.tags.join(', '))}</span>` : '');
-    if (cls !== 'ok') Log.add(`Exposure scan: <b>${text.toLowerCase()}</b> — ${esc((d.ports || []).join(', '))}`, cls === 'crit' ? 'crit' : 'warn');
-    else Log.add('Exposure scan: Shodan has no open ports on record for your IP ✓', 'ok');
+    // log only when the result changes, not on every recheck
+    const msg = cls !== 'ok' ? `Exposure scan: <b>${text.toLowerCase()}</b> — ${esc((d.ports || []).join(', '))}` : 'Exposure scan: Shodan has no open ports on record for your IP ✓';
+    if (msg !== this.lastMsg) { this.lastMsg = msg; Log.add(msg, cls === 'crit' ? 'crit' : cls === 'ok' ? 'ok' : 'warn'); }
     Score.update(); Banner.update(); Protocols.refreshEvidence();
   },
   shieldsUp() { window.open('https://www.grc.com/shieldsup', '_blank', 'noopener'); Log.add('Launched GRC ShieldsUP! probe in a new tab — click <b>Proceed</b>, then <b>All Service Ports</b>.', 'info'); }
@@ -2465,9 +2466,17 @@ const Watch = {
       try { const t = await fetchT('https://www.cloudflare.com/cdn-cgi/trace', {}, 6000).then(r => r.text()); ip = (/^ip=(.+)$/m.exec(t) || [])[1]?.trim() || null; } catch { }
       if (!ip) return;
       this.last = Date.now(); this.stamp(); this.n++;
-      const changed = ip.includes(':') ? !!S.ip6 && ip !== S.ip6 : ip !== S.ip;
+      // Compare Cloudflare's answer with Cloudflare's last answer: a VPN can show a different
+      // exit address to each website (ipify sees one, Cloudflare another), which isn't a change.
+      const v6 = ip.includes(':'), prev = v6 ? S.ip6 : (this.seen ?? S.trace?.ip ?? S.ip);
+      const changed = !!prev && ip !== prev;
+      if (!v6) this.seen = ip;
+      // A new address on the same network (the VPN moving you to another of its servers,
+      // or the provider renewing) is checked again quietly; only a different network is news.
+      let sameNet = false;
+      if (changed) { const [a, b] = await Promise.all([Nets.owner(prev), Nets.owner(ip)]); sameNet = Nets.same(a, b); }
       if (changed || force) {
-        if (changed) Log.add(`Your internet address changed${S.ip ? ` from <b>${esc(S.ip)}</b>` : ''} to <b>${esc(ip)}</b>: a VPN switched on or off, or your provider reconnected. Rechecking…`, 'warn');
+        if (changed && !sameNet) Log.add(`Your internet address changed from <b>${esc(prev)}</b> to <b>${esc(ip)}</b>: a VPN switched on or off, or your provider reconnected. Rechecking…`, 'warn');
         await Identity.load(); await Leaks.run(); await Exposure.load();
       } else if (this.n % 6 === 0) await Leaks.run();
     } finally { this.busy = false; }
