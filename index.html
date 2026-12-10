@@ -478,7 +478,7 @@ html.basic #app{display:block;height:auto;min-width:0;min-height:0;max-width:84r
 html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats,html.basic #fx,html.basic #boot{display:none}
 html.basic #bgc{opacity:.45}
 html.basic #top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-html.basic .hbtns>.btn:not(#btnHelp){display:none}
+html.basic .hbtns>.btn:not(#btnHelp):not(#btnSettings){display:none}
 html.basic .brand .sub .asub{display:none}
 html.basic .brand .sub .bsub{display:inline}
 html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
@@ -534,6 +534,16 @@ html.basic #p-tools .ph .code{display:none}
 .startmode{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;padding:.7rem .9rem;margin-bottom:1rem;border:1px solid var(--ln);background:rgba(60,242,255,.05);font-size:.9rem}
 .startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
 .startmode .note{flex-basis:100%}
+/* Settings window */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
+.setsec{border:1px solid var(--ln2);background:rgba(60,242,255,.03);padding:.8rem 1rem}
+.setsec h3{font:600 .78rem var(--mono);letter-spacing:.18em;color:var(--cy);margin:0 0 .6rem}
+.setrow{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;margin:.5rem 0;font-size:.92rem}
+.setrow label{cursor:pointer;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;min-width:0;max-width:100%}
+.setrow .sel{max-width:100%;min-width:0}
+.setrow input[type=number]{width:7rem}
+.setsec .note{font-size:.82rem;color:var(--mu);line-height:1.5;margin:.2rem 0 0}
+#settings .ovbox{width:min(60rem,92vw)}
 @media (max-width:1100px){
   html.basic #app{padding:.6rem .6rem 1.5rem}
   html.basic #basic{grid-template-columns:minmax(0,1fr)}
@@ -586,6 +596,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
       <button class="btn" id="btnReport">⎙ Report<kbd>X</kbd></button>
       <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
       <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
+      <button class="btn" id="btnSettings" title="Settings">⚙ Settings</button>
       <button class="btn" id="btnHelp" title="Help and controls">Help<kbd>?</kbd></button>
       <div class="modesw" role="group" aria-label="Basic or Advanced view" title="Basic: just what you need to be safe. Advanced: every gauge and chart. (key V)">
         <button type="button" data-m="basic" aria-pressed="false">Basic</button><button type="button" data-m="advanced" aria-pressed="false">Advanced</button>
@@ -790,21 +801,66 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
   </div>
 </div>
 
+<!-- ================= SETTINGS ================= -->
+<div class="overlay" id="settings" role="dialog" aria-modal="true" aria-label="Settings">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-⚙</span><h2>SETTINGS</h2><span class="sub">Saved in this browser only</span><span class="acts"><button class="btn small" id="btnSetClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb">
+      <div class="setgrid">
+        <section class="setsec">
+          <h3>VIEW</h3>
+          <div role="radiogroup" aria-label="Which view opens first">
+            <div class="setrow"><b>Open Lock It Down in:</b></div>
+            <div class="setrow"><label><input type="radio" name="startMode" value="basic"> Basic: just what you need to be safe</label></div>
+            <div class="setrow"><label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label></div>
+          </div>
+          <p class="note">Switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</p>
+        </section>
+        <section class="setsec">
+          <h3>YOUR INTERNET</h3>
+          <div class="setrow"><label>I pay for <input class="sel" id="setPlan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps download</label></div>
+          <p class="note">Speed tests are graded against this. Leave it empty if you don't know.</p>
+          <div class="setrow"><label><input type="checkbox" id="setAutoSpeed"> Run a speed test by itself once a day</label></div>
+          <p class="note">Uses about 1–2 GB on fast lines. Skipped on phone hotspots and data-saver connections.</p>
+          <div class="setrow"><label>Check the connection every <select class="sel" id="setInt"><option value="1">1 second</option><option value="2">2 seconds</option><option value="5">5 seconds</option></select></label></div>
+        </section>
+        <section class="setsec">
+          <h3>YOUR ROUTER &amp; VPN</h3>
+          <div class="setrow"><label>My router: <select class="sel" id="setRouter"></select></label></div>
+          <p class="note">The checklist's router steps then match your router's menus.</p>
+          <div class="setrow"><label><input type="checkbox" id="setVpnGuard"> Warn me if my VPN is off</label></div>
+          <p class="note" id="setVpnNote"></p>
+        </section>
+        <section class="setsec">
+          <h3>SOUND</h3>
+          <div class="setrow"><label><input type="checkbox" id="setSound"> Sound effects, and an alarm if the internet drops</label></div>
+          <p class="note">Same as the <b>♪ Sound</b> button (key <kbd>A</kbd>) in Advanced.</p>
+        </section>
+        <section class="setsec">
+          <h3>YOUR SAVED DATA</h3>
+          <p class="note">Your ticks, settings and speed history are kept only in this browser. Save a backup file to keep them safe, or to move them to another browser or computer.</p>
+          <div class="setrow"><button class="btn small" id="setSave">⇩ Save a backup</button><button class="btn small" id="setLoad">⇧ Load a backup</button></div>
+        </section>
+        <section class="setsec">
+          <h3>ALERTS</h3>
+          <p class="note">A web page can't send email or text alerts, and it only watches while it's open. When something turns red, the banner and the browser tab's title change, and the sound alarm (above) plays if the internet drops.</p>
+        </section>
+      </div>
+    </div>
+  </article>
+</div>
+
 <!-- ================= HELP ================= -->
 <div class="overlay" id="help" role="dialog" aria-modal="true" aria-label="Help and controls">
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub">Press Esc or ? to close</span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
-      <div class="startmode" role="radiogroup" aria-label="Which view opens first">
-        <b>Open Lock It Down in:</b>
-        <label><input type="radio" name="startMode" value="basic"> Basic: just what you need to be safe</label>
-        <label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label>
-        <span class="note">You can switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</span>
-      </div>
+      <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <div class="keys">
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
+        <div><kbd>⚙</kbd><span>Settings: start view, internet plan, router, VPN warning, sound, backups</span></div>
         <div><kbd>S</kbd><span>Engage the warp (speed + bufferbloat) test</span></div>
         <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
@@ -2522,6 +2578,46 @@ function buildReport() {
 }
 function report() { buildReport(); Log.add('Report prepared — choose “Save as PDF” in the print window to keep it.', 'info'); setTimeout(() => window.print(), 50); }
 function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); else document.exitFullscreen?.(); }
+/* One place for every setting. The same controls also stay next to what they change
+   (plan and auto test in Warp Core, interval in Vital Signs, router in the checklist,
+   VPN warning in Identity, Sound in the header); both stay in step. */
+const Settings = {
+  fill() {
+    $('#setPlan').value = store.get('plan', '') || '';
+    $('#setAutoSpeed').checked = $('#autoSpeed').checked;
+    $('#setInt').value = String(Monitor.interval);
+    $('#setRouter').innerHTML = Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('');
+    $('#setVpnGuard').checked = Nets.guardOn;
+    $('#setVpnNote').textContent = Nets.vpnSeen ? 'If your VPN switches off, the banner turns red so you know websites can see your home address.'
+      : 'No VPN has been seen in this browser yet. This turns on by itself the first time one is.';
+    $('#setSound').checked = Sound.on;
+    document.querySelectorAll('input[name=startMode]').forEach(r => { r.checked = r.value === store.get('startMode', 'basic'); });
+  },
+  show(on) {
+    const o = $('#settings'); on = on ?? !o.classList.contains('show');
+    if (on) { toggleHelp(false); this.fill(); }
+    o.classList.toggle('show', on); if (on) $('#btnSetClose').focus();
+  },
+  init() {
+    $('#btnSettings').onclick = () => this.show(true);
+    $('#btnSetClose').onclick = () => this.show(false);
+    $('#settings').addEventListener('click', e => { if (e.target.id === 'settings') this.show(false); });
+    $('#setPlan').addEventListener('input', e => { const p = $('#plan'); p.value = e.target.value; p.dispatchEvent(new Event('input')); });
+    $('#setAutoSpeed').addEventListener('change', e => { const a = $('#autoSpeed'); a.checked = e.target.checked; a.dispatchEvent(new Event('change')); });
+    $('#setInt').addEventListener('change', e => Monitor.setInterval(+e.target.value));
+    $('#setRouter').addEventListener('change', e => {
+      Router.set(e.target.value); Protocols.show(Protocols.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render(); Basic.renderMust();
+      Log.add(`Router set to <b>${esc(Router.cur.n)}</b> — the Router steps now match its menus.`, 'info');
+    });
+    $('#setVpnGuard').addEventListener('change', e => {
+      Nets.setGuard(e.target.checked); Leaks.run();
+      Log.add(`VPN warning ${e.target.checked ? 'ON: the banner turns red if your VPN switches off' : 'OFF'}.`, 'info');
+    });
+    $('#setSound').addEventListener('change', e => { if (e.target.checked !== Sound.on) Sound.toggle(); });
+    $('#setSave').onclick = () => Backup.save();
+    $('#setLoad').onclick = () => $('#inBackup').click();
+  }
+};
 function toggleHelp(show) { const h = $('#help'); const on = show ?? !h.classList.contains('show'); h.classList.toggle('show', on); if (on) $('#btnHelpClose').focus(); }
 async function rescan() {
   Log.add('Rescanning identity, exposure and leaks…', 'info'); flash('#p-id'); flash('#p-exp');
@@ -2532,7 +2628,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   const act = {
@@ -2555,6 +2651,7 @@ function wire() {
   $('#btnSpeed').onclick = $('#btnSpeedTop').onclick = () => Speed.run();
   $('#btnShields').onclick = $('#btnShieldsTop').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
+  Settings.init();
   $('#btnHelp').onclick = () => toggleHelp(); $('#btnHelpClose').onclick = () => toggleHelp(false);
   $('#help').addEventListener('click', e => { if (e.target.id === 'help') toggleHelp(false); });
   $('#btnPause').onclick = () => Monitor.togglePause(); $('#btnRescan').onclick = rescan;
