@@ -591,8 +591,6 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
       <div><label>DEFENSE</label><b id="hdrScore">--%</b></div>
     </div>
     <nav class="hbtns">
-      <button class="btn hot" id="btnSpeedTop">⚡ Warp test<kbd>S</kbd></button>
-      <button class="btn" id="btnShieldsTop">⛨ ShieldsUP!<kbd>G</kbd></button>
       <button class="btn" id="btnReport">⎙ Report<kbd>X</kbd></button>
       <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
       <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
@@ -679,7 +677,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
       </article>
 
       <article class="panel" id="p-speed">
-        <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">Engage<kbd>S</kbd></button></span></div>
+        <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed test + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">⚡ Speed test<kbd>S</kbd></button></span></div>
         <div class="speed">
           <div class="sp-top"><span class="phase" id="phase">STANDING BY</span><span class="note" id="spServer"></span>
             <label class="plan" style="margin-left:auto">I pay for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label>
@@ -689,7 +687,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
           <div class="sp-stats">
             <div class="grade" id="gradeBloat"><b class="mu">–</b><label>BUFFERBLOAT</label></div>
             <dl class="kv" id="spkv" style="font-size:.8rem"></dl>
-            <div><div class="note" style="margin-bottom:.25rem">PAST WARP TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--vi)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
+            <div><div class="note" style="margin-bottom:.25rem">PAST SPEED TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--vi)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
           </div>
         </div>
       </article>
@@ -861,11 +859,11 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
         <div><kbd>⚙</kbd><span>Settings: start view, internet plan, router, VPN warning, sound, backups</span></div>
-        <div><kbd>S</kbd><span>Engage the warp (speed + bufferbloat) test</span></div>
+        <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
         <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
         <div><kbd>W</kbd><span>Chart window: 1 → 5 → 15 → 30 minutes</span></div>
-        <div><kbd>G</kbd><span>Launch GRC ShieldsUP! (opens a new tab)</span></div>
+        <div><kbd>G</kbd><span>Launch GRC ShieldsUP! (opens a new tab), the Launch probe button in Exposure</span></div>
         <div><kbd>R</kbd><span>Rescan identity, exposure and leaks</span></div>
         <div><kbd>X</kbd><span>Print / save a report (choose “Save as PDF”)</span></div>
         <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / next Defense Protocol tab</span></div>
@@ -895,7 +893,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
         (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check; ipwho.is is then asked who owns any second address it finds), and <b>GitHub</b> (CISA's list of security holes criminals are using, about once a day). Your ticks, plan speed, test history and which network is your home are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
-        but it shows drops, spikes and outages just as well. A warp test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
+        but it shows drops, spikes and outages just as well. A speed test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
         devices on your network — that's what the Network Tester app is for.</p>
       <p><b>Best results:</b> Chrome or Edge on a PC or Mac, plugged in by cable for the speed test. Safari works too (a few machine details are hidden by Safari for privacy).</p>
     </div>
@@ -1763,9 +1761,9 @@ const Speed = {
       if (!confirm('The speed test downloads and uploads as fast as your connection allows: up to 1–2 GB on a fast line.\n\nOn a phone, use Wi-Fi, not cellular data.\n\nRun it now?')) return;
       this.phoneOk = true;
     }
-    this.running = true; Monitor.held = true; $('#btnSpeed').disabled = true; $('#btnSpeedTop').disabled = true;
+    this.running = true; Monitor.held = true; $('#btnSpeed').disabled = true;
     flash('#p-speed'); Sound.chirp();
-    Log.add('Warp test engaged → Cloudflare edge. Live monitor holds during the test.', 'info');
+    Log.add('Speed test started → Cloudflare edge. Live monitor holds during the test.', 'info');
     try {
       this.phase('IDLE LAG · measuring');
       const idle = [];
@@ -1781,13 +1779,13 @@ const Speed = {
       const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', gb: (d.bytes + u.bytes) / 1e9 };
       this.history.push(res); this.history = this.history.slice(-40); store.set('speedHistory', this.history);
       this.phase(`COMPLETE · ${new Date(res.t).toLocaleTimeString()}`);
-      Log.add(`Warp test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
+      Log.add(`Speed test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
       Sound.good();
       this.renderSummary(); this.renderHistory(); Score.update();
     } catch (e) {
-      this.phase('ABORTED'); Log.add('Warp test failed: ' + esc(e.message || e), 'bad');
+      this.phase('ABORTED'); Log.add('Speed test failed: ' + esc(e.message || e), 'bad');
     } finally {
-      this.running = false; Monitor.held = false; $('#btnSpeed').disabled = false; $('#btnSpeedTop').disabled = false;
+      this.running = false; Monitor.held = false; $('#btnSpeed').disabled = false;
     }
   },
   renderSummary() {
@@ -2580,7 +2578,7 @@ function buildReport() {
       ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc(w ? (w.connection?.org || w.connection?.isp) + ' (AS' + w.connection?.asn + ')' : '—'))}
       ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? `${t.tls} · ${t.kex} · ${t.http}` : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
-    <h2>Speed &amp; lag</h2><table>${last ? row('Latest warp test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest warp test', 'none yet')}
+    <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
       ${row('Live monitor', o ? `avg ${fmtMs(o.avg)}, jitter ${fmtMs(o.jit)}, loss ${o.loss.toFixed(1)}% · ${Monitor.outages.length} outage(s), ${fmtDur(Monitor.downtime())} down` : '—')}</table>
     <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW}×${m.physH}`))}</table>
     <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>`;
@@ -2657,8 +2655,8 @@ function keys(e) {
    WIRING + START
    ===================================================================== */
 function wire() {
-  $('#btnSpeed').onclick = $('#btnSpeedTop').onclick = () => Speed.run();
-  $('#btnShields').onclick = $('#btnShieldsTop').onclick = () => Exposure.shieldsUp();
+  $('#btnSpeed').onclick = () => Speed.run();
+  $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
   Settings.init();
   $('#btnHelp').onclick = () => toggleHelp(); $('#btnHelpClose').onclick = () => toggleHelp(false);
