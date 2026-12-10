@@ -310,8 +310,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .tk-track:hover #tk{animation-play-state:paused}
 /* Reduce motion (a common Mac setting): no scrolling, one tip at a time */
 #tk.still{display:block;animation:none!important;overflow:hidden;text-overflow:ellipsis}
-#tk span{margin-right:3.5rem}
-#tk span::before{content:"◈ ";color:var(--cy)}
+#tk a{margin-right:3.5rem;color:inherit;text-decoration:none;cursor:pointer}
+#tk a::before{content:"◈ ";color:var(--cy)}
+#tk a:hover,#tk a:focus-visible{color:var(--cy);text-decoration:underline;text-underline-offset:3px}
+#tk a::after{content:" ↗";color:var(--cy);opacity:.6}
 @keyframes tick{to{transform:translateX(-50%)}}
 .tk-right{font:600 .7rem var(--mono);color:var(--mu);padding-right:.6rem;white-space:nowrap}
 .tk-right b{color:var(--cy);font-weight:600}
@@ -2455,27 +2457,28 @@ const Library = {
 /* =====================================================================
    TICKER, CLOCK, REPORT, KEYS
    ===================================================================== */
+// Each tip: [what it says, the page it opens when clicked]
 const TIPS = [
-  'Your router is the front door of your digital home. Lock it.',
-  'Never read a one-time code to anyone who calls you — your bank will never ask for it.',
-  'Gift cards are for gifts. Anyone demanding payment in gift cards or crypto is a scammer.',
-  'A "your computer is infected" pop-up with a phone number is always a scam. Close the browser.',
-  'Smart washers, TVs and cameras belong on a guest network, away from your PCs.',
-  'Turn on two-step verification for your email first — it can reset every other password.',
-  'Freezing your credit is free and stops thieves opening accounts in your name.',
-  'Passkeys cannot be phished. Use them wherever a site offers them.',
-  'Updates fix the holes attackers use. Turn on automatic updates everywhere.',
-  'Back up your photos: ransomware, theft and dead drives only win if you have no copy.',
-  'If a caller says they are from Microsoft, Apple, Amazon or your bank: hang up and call back on a number you know.',
-  'Bufferbloat is why video calls freeze when someone downloads. Router QoS / Smart Queue fixes it.',
-  'Malware-blocking DNS (1.1.1.2 or 9.9.9.9) protects every device in your home at once.',
-  'UPnP lets devices open holes in your firewall without asking. Turn it off unless you need it.',
-  'A family code word defeats AI voice-cloning scams.',
-  'Check haveibeenpwned.com — and change any password from a listed breach.',
-  'Stealth beats closed: a stealth port gives scanners nothing at all to work with.',
-  'Windows 10 support has ended — move to Windows 11 or a supported Mac/ChromeOS.',
-  'Use a password manager. Let it invent long, unique passwords you never need to remember.',
-  'Hover before you click: the real address of a link is what counts, not the text.'
+  ['Your router is the front door of your digital home. Lock it.', 'https://routersecurity.org/'],
+  ['Never read a one-time code to anyone who calls you — your bank will never ask for it.', 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing'],
+  ['Gift cards are for gifts. Anyone demanding payment in gift cards or crypto is a scammer.', 'https://www.aarp.org/money/scams-fraud/'],
+  ['A "your computer is infected" pop-up with a phone number is always a scam. Close the browser.', 'https://support.microsoft.com/en-us/windows/protect-yourself-from-tech-support-scams-2ebf91bd-f94c-2a8a-e541-f5c800d18435'],
+  ['Smart washers, TVs and cameras belong on a guest network, away from your PCs.', 'https://routersecurity.org/'],
+  ['Turn on two-step verification for your email first — it can reset every other password.', 'https://www.cisa.gov/secure-our-world/turn-mfa'],
+  ['Freezing your credit is free and stops thieves opening accounts in your name.', 'https://www.usa.gov/credit-freeze'],
+  ['Passkeys cannot be phished. Use them wherever a site offers them.', 'https://passkeys.dev/'],
+  ['Updates fix the holes attackers use. Turn on automatic updates everywhere.', 'https://www.cisa.gov/secure-our-world/update-software'],
+  ['Back up your photos: ransomware, theft and dead drives only win if you have no copy.', 'https://www.cisa.gov/secure-our-world'],
+  ['If a caller says they are from Microsoft, Apple, Amazon or your bank: hang up and call back on a number you know.', 'https://support.microsoft.com/en-us/windows/protect-yourself-from-tech-support-scams-2ebf91bd-f94c-2a8a-e541-f5c800d18435'],
+  ['Bufferbloat is why video calls freeze when someone downloads. Router QoS / Smart Queue fixes it.', 'https://www.waveform.com/tools/bufferbloat'],
+  ['Malware-blocking DNS (1.1.1.2 or 9.9.9.9) protects every device in your home at once.', 'https://one.one.one.one/family/'],
+  ['UPnP lets devices open holes in your firewall without asking. Turn it off unless you need it.', 'https://en.wikipedia.org/wiki/Universal_Plug_and_Play'],
+  ['A family code word defeats AI voice-cloning scams.', 'https://www.aarp.org/money/scams-fraud/'],
+  ['Check haveibeenpwned.com — and change any password from a listed breach.', 'https://haveibeenpwned.com/'],
+  ['Stealth beats closed: a stealth port gives scanners nothing at all to work with.', 'https://www.grc.com/shieldsup'],
+  ['Windows 10 support has ended — move to Windows 11 or a supported Mac/ChromeOS.', 'https://www.microsoft.com/en-us/windows/end-of-support'],
+  ['Use a password manager. Let it invent long, unique passwords you never need to remember.', 'https://www.cisa.gov/secure-our-world/use-strong-passwords'],
+  ['Hover before you click: the real address of a link is what counts, not the text.', 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing']
 ];
 /* =====================================================================
    WATCHDOG — keeps checking in the background, so nobody has to press anything.
@@ -2588,7 +2591,7 @@ const KEV = {
     Alerts.set('kev', m30.length ? 'warn' : null, `New ${brand} router attack`, '#p-exp', m30.length ? `CISA added ${m30[0].v} ${m30[0].p} to its list of flaws being exploited on ${m30[0].d}. Check your router for a firmware update.` : '');
     Protocols.refreshEvidence();
   },
-  tips() { return this.data ? this.data.items.filter(x => this.days(x.d) <= 120).slice(0, 5).map(x => `HACKER WATCH: CISA says criminals are exploiting ${x.v} ${x.p} (listed ${x.d}). Own one? Update its firmware today.`) : []; }
+  tips() { return this.data ? this.data.items.filter(x => this.days(x.d) <= 120).slice(0, 5).map(x => [`HACKER WATCH: CISA says criminals are exploiting ${x.v} ${x.p} (listed ${x.d}). Own one? Update its firmware today.`, x.id ? 'https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(x.id) : 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog']) : []; }
 };
 
 function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
@@ -2731,15 +2734,16 @@ const Ticker = {
     this.render();
   },
   refresh() { this.tips = [...KEV.tips(), ...this.base]; this.i = 0; this.render(); },
+  item([t, u]) { return `<a href="${esc(u)}" target="_blank" rel="noopener" title="Open ${esc(new URL(u).hostname)} in a new tab">${esc(t)}</a>`; },
   render() {
     const tk = $('#tk'); clearInterval(this.timer);
     if (this.mq.matches) {
       tk.classList.add('still');
-      const show = () => { tk.innerHTML = `<span>${esc(this.tips[this.i++ % this.tips.length])}</span>`; };
+      const show = () => { tk.innerHTML = this.item(this.tips[this.i++ % this.tips.length]); };
       show(); this.timer = setInterval(show, 9000); return;
     }
     tk.classList.remove('still');
-    const one = this.tips.map(t => `<span>${esc(t)}</span>`).join('');
+    const one = this.tips.map(t => this.item(t)).join('');
     tk.innerHTML = one + one;
     tk.style.animationDuration = Math.max(30, tk.scrollWidth / 2 / 70) + 's';   // about 70 pixels a second
   }
