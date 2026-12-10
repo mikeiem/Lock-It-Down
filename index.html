@@ -1163,6 +1163,7 @@ const Identity = {
     S.ip = (ipify.status === 'fulfilled' && ipify.value?.ip) || S.who?.ip || S.trace?.ip || null;
     if (S.ip && S.ip.includes(':') && S.who?.ip && !S.who.ip.includes(':')) S.ip = S.who.ip;
     this.render();
+    DnsCheck.run();
     return S.ip;
   },
   render() {
@@ -1176,6 +1177,7 @@ const Identity = {
     const ipTz = w?.timezone?.offset, myTz = -new Date().getTimezoneOffset() * 60;
     const tzMatch = ipTz == null ? null : ipTz === myTz;
     const rows = [
+      ['Malware filter', DnsCheck.row(hosting)],
       ['Provider', w ? `${esc(org || isp)}${isp && org && isp !== org ? ` <small>via ${esc(isp)}</small>` : ''}` : '<span class="mu">—</span>'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
       ['IPv6', S.ip6 ? `${esc(S.ip6)}` : '<span class="mu">not available on this connection</span>'],
@@ -1196,6 +1198,35 @@ const Identity = {
       Alerts.set('tls', t.tls && t.tls !== 'TLSv1.3' ? 'warn' : null, 'Old browser encryption', '#p-id', 'Your browser connects with older encryption — update it');
       Protocols.refreshEvidence();
     } else $('#enckv').innerHTML = `<dt>Status</dt><dd class="mu">Cloudflare unreachable</dd>`;
+  }
+};
+
+/* ---------- malware-blocking DNS: does a known test malware site load? ----------
+   malware.testcategory.com is Cloudflare's test address: Cloudflare for Families (1.1.1.2)
+   and Quad9 (9.9.9.9) refuse to look it up, plain DNS (1.1.1.1, 8.8.8.8, most providers)
+   finds it. So if it loads, nothing is filtering. Checked only when a normal site loads,
+   so being offline never reads as "filtered". With a VPN on, the VPN's DNS is what's tested. */
+const DnsCheck = {
+  state: null, busy: false,   // null = not known yet, true = filtered, false = not filtered
+  async run() {
+    if (this.busy) return; this.busy = true;
+    try {
+      const loads = u => fetchT(u, { mode: 'no-cors', cache: 'no-store' }, 7000).then(() => true, () => false);
+      if (!await loads('https://www.cloudflare.com/cdn-cgi/trace?r=' + rnd())) return;   // offline: can't tell
+      const filtered = !await loads('https://malware.testcategory.com/?r=' + rnd());
+      const prev = this.state; this.state = filtered;
+      Alerts.set('dns', filtered ? null : 'warn', 'DNS has no malware filter', '#p-id',
+        "Known scam and malware sites aren't blocked. Set 1.1.1.2 and 1.0.0.2 as DNS on your router — see Identity");
+      if (prev !== filtered) Log.add(filtered
+        ? 'DNS check: a known test malware site is blocked — your DNS filters scam and malware sites ✓'
+        : 'DNS check: <b>a known test malware site loads</b> — your DNS doesn\'t block scam and malware sites. Set <b>1.1.1.2</b> and <b>1.0.0.2</b> on your router (Defense Protocols → Router).', filtered ? 'ok' : 'warn');
+      Identity.render(); Protocols.refreshEvidence(); Score.updateSoon(); Banner.update();
+    } finally { this.busy = false; }
+  },
+  row(onVpn) {
+    if (this.state === null) return '<span class="mu">checking…</span>';
+    if (this.state) return `${lv('ok', 'blocks malware sites')} <small>test site blocked</small>`;
+    return `${lv('warn', 'NO MALWARE FILTER')} <a href="#" data-fixdns>how to fix ›</a>${onVpn ? ' <small>(this is your VPN\'s DNS)</small>' : ''}`;
   }
 };
 
@@ -2062,6 +2093,11 @@ const Evidence = {
     const d = S.shodan, ports = d ? (d.ports || []) : null;
     const open = list => (ports || []).filter(p => list.includes(p));
     switch (id) {
+      case 'r-dns': {
+        if (DnsCheck.state === null) return null;
+        return DnsCheck.state ? ['ok', 'Tested: a known malware test site is blocked on this connection.']
+                              : ['warn', "Tested: a known malware test site loads on this connection — no filter. (With a VPN on, this tests the VPN's DNS.)"];
+      }
       case 'r-ports': {
         if (!d) return null;
         if (!ports.length) return ['ok', 'Shodan sees no open ports at your address. Confirm with ShieldsUP! (all Stealth), then tick it.'];
@@ -2625,6 +2661,7 @@ const Settings = {
     $('#setLoad').onclick = () => $('#inBackup').click();
   }
 };
+document.addEventListener('click', e => { if (e.target.closest('[data-fixdns]')) { e.preventDefault(); Protocols.focus('r-dns'); } });
 function toggleHelp(show) { const h = $('#help'); const on = show ?? !h.classList.contains('show'); h.classList.toggle('show', on); if (on) $('#btnHelpClose').focus(); }
 async function rescan() {
   Log.add('Rescanning identity, exposure and leaks…', 'info'); flash('#p-id'); flash('#p-exp');
@@ -2728,6 +2765,7 @@ const PLAIN_FIX = {
   plan: "Plug the computer into the router with a cable and run the speed test again. If it's still slow, call your internet provider.",
   kev: 'Log in to your router and install any update it offers, and turn on automatic updates.',
   tls: 'Update your web browser, or close it completely and open it again to finish an update.',
+  dns: "Log in to your router and set its DNS servers to 1.1.1.2 and 1.0.0.2 (Cloudflare's malware-blocking DNS). Put them in both the WAN (internet) and LAN (DHCP) DNS settings.",
   outages: 'Turn the router and modem off for 30 seconds and back on. If drops keep happening, call your internet provider and tell them the times.'
 };
 const PLAIN_ALERT = {
@@ -2737,7 +2775,8 @@ const PLAIN_ALERT = {
   bloat: 'Video calls and games may stutter when someone in the house downloads. A router setting called QoS / Smart Queue fixes it.',
   plan: "Your internet is slower than the speed you pay for. Run the test again with a cable; if it's still slow, call your provider.",
   kev: 'Criminals are attacking routers of your brand right now. Make sure your router installs its updates (first must-do below).',
-  tls: 'Your web browser is out of date. Update it (or restart it to finish an update).'
+  tls: 'Your web browser is out of date. Update it (or restart it to finish an update).',
+  dns: "Your internet doesn't block known scam and malware sites. A free router setting fixes it for every device in the house."
 };
 const Basic = {
   open: new Set(),   // which "Show me how" boxes are open
