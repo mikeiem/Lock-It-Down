@@ -496,7 +496,8 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 html.basic,html.basic body{height:auto;overflow:auto}
 html.basic{font-size:clamp(15px,calc(.5vw + .5vh),20px)}
 html.basic #app{display:block;height:auto;min-width:0;min-height:0;max-width:84rem;margin:0 auto;padding:1rem 1.2rem 2rem}
-html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats,html.basic #fx,html.basic #boot{display:none}
+html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats>div:not(.hclock),html.basic #fx,html.basic #boot{display:none}
+html.basic .hstats{margin-left:auto}
 html.basic #bgc{opacity:.45}
 html.basic #top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
 html.basic .hbtns>.btn:not(#btnHelp):not(#btnSettings){display:none}
@@ -607,7 +608,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
     </div>
     <div id="banner" class="cal" role="status" aria-live="polite"><span class="orb"></span><b id="bannerText">CALIBRATING SENSORS</b><small id="bannerSub">Establishing uplink…</small></div>
     <div class="hstats">
-      <div><label>LOCAL TIME</label><b id="clock">--:--:--</b></div>
+      <div class="hclock"><label>LOCAL TIME</label><b id="clock" title="Click to switch between 12-hour and 24-hour time" style="cursor:pointer">--:--:--</b></div>
       <div><label>WATCHING</label><b id="uptime">0s</b></div>
       <div><label>DEFENSE</label><b id="hdrScore">--%</b></div>
     </div>
@@ -834,6 +835,8 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
             <div class="setrow"><label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label></div>
           </div>
           <p class="note">Switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</p>
+          <div class="setrow"><label><input type="checkbox" id="setClock24"> 24-hour clock (military time, e.g. 17:25)</label></div>
+          <p class="note">Also changes the times in Transmissions. Clicking the clock at the top switches it too.</p>
         </section>
         <section class="setsec">
           <h3>YOUR INTERNET</h3>
@@ -943,7 +946,13 @@ const jitterOf = a => { if (a.length < 2) return null; let s = 0; for (let i = 1
 const fmtMs = v => v == null ? '—' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms';
 const fmtMbps = v => v == null ? '—' : (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
 const fmtDur = ms => { let s = Math.max(0, Math.round(ms / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + (d || h || m ? m + 'm ' : '') + (d ? '' : x + 's'); };
-const hhmmss = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+// 24-hour ("military") time if chosen in Settings or by clicking the clock. A web page can't read the
+// Windows / macOS clock setting, so until then it follows the browser's language.
+const Clock24 = {
+  get on() { const v = store.get('clock24', null); return v == null ? /h2[34]/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || '') : v; },
+  set(v) { store.set('clock24', !!v); $('#clock').textContent = hhmmss(); const c = $('#setClock24'); if (c) c.checked = !!v; }
+};
+const hhmmss = (d = new Date()) => d.toLocaleTimeString([], Clock24.on ? { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const store = {
   get(k, d) { try { const v = localStorage.getItem('lockitdown.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('lockitdown.' + k, JSON.stringify(v)); } catch { } }
@@ -2717,6 +2726,7 @@ const Settings = {
     $('#setVpnNote').textContent = Nets.vpnSeen ? 'If your VPN switches off, the banner turns red so you know websites can see your home address.'
       : 'No VPN has been seen in this browser yet. This turns on by itself the first time one is.';
     $('#setSound').checked = Sound.on;
+    $('#setClock24').checked = Clock24.on;
     document.querySelectorAll('input[name=startMode]').forEach(r => { r.checked = r.value === store.get('startMode', 'basic'); });
   },
   show(on) {
@@ -2740,6 +2750,8 @@ const Settings = {
       Log.add(`VPN warning ${e.target.checked ? 'ON: the banner turns red if your VPN switches off' : 'OFF'}.`, 'info');
     });
     $('#setSound').addEventListener('change', e => { if (e.target.checked !== Sound.on) Sound.toggle(); });
+    $('#setClock24').addEventListener('change', e => Clock24.set(e.target.checked));
+    $('#clock').onclick = () => Clock24.set(!Clock24.on);
     $('#setSave').onclick = () => Backup.save();
     $('#setLoad').onclick = () => $('#inBackup').click();
   }
