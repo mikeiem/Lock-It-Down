@@ -1295,7 +1295,7 @@ const DnsCheck = {
     } finally { this.busy = false; }
   },
   vpn: false, showFix: false,
-  VPN_FIX: "Your VPN uses its own DNS, which skips your router's filter. Open the VPN app's settings and turn on its malware or threat blocking (often called Threat Protection, CyberSec, NetShield or Block malicious sites), or set its custom DNS to 1.1.1.2 and 1.0.0.2. Then press R here to test again.",
+  VPN_FIX: "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's own malware blocking — ExpressVPN: Add-ons → Advanced Protection → Block malicious sites · NordVPN: shield icon → Threat Protection · Surfshark: Settings → VPN settings → CleanWeb · Proton VPN: NetShield → Block malware · Mullvad: Settings → VPN settings → DNS content blockers → Malware · PIA: MACE · CyberGhost: Block content · Windscribe: R.O.B.E.R.T. → Malware. Or set its custom DNS to 1.1.1.2 and 1.0.0.2. Then press R here to test again.",
   row(onVpn) {
     this.vpn = !!onVpn;
     if (this.state === null) return '<span class="mu">checking…</span>';
