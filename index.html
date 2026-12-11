@@ -557,6 +557,22 @@ html.basic #p-tools .ph .code{display:none}
 .startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
 .startmode .note{flex-basis:100%}
 /* Settings window */
+/* DNS guide */
+.dg{max-width:52rem}
+.dg ol.dgsteps{list-style:none;counter-reset:dg;display:grid;gap:1rem;margin-top:.8rem}
+.dg ol.dgsteps>li{counter-increment:dg;position:relative;padding:.75rem 1rem .8rem 3.1rem;border:1px solid var(--ln2);background:rgba(60,242,255,.03)}
+.dg ol.dgsteps>li::before{content:counter(dg);position:absolute;left:.9rem;top:.7rem;width:1.6rem;height:1.6rem;display:grid;place-items:center;border:1px solid var(--cy);color:var(--cy);font:700 .85rem var(--mono)}
+.dg h4{font:700 .95rem var(--sans);color:var(--tx);letter-spacing:.02em}
+.dg p,.dg li li{font-size:.9rem;color:var(--mu);line-height:1.6}
+.dg p b,.dg li li b{color:var(--tx)}
+.dg ol.rsteps{margin:.45rem 0 0 1.2rem;display:grid;gap:.3rem}
+.dg ol.rsteps li{list-style:decimal;color:var(--tx)}
+.dg .addr{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}
+.dg .addr span{display:flex;align-items:center;gap:.6rem;padding:.35rem .5rem .35rem .8rem;border:1px solid var(--ln);background:rgba(0,0,0,.25);font:700 1.25rem var(--mono);color:#fff}
+.dg .addr small{font:400 .72rem var(--sans);color:var(--mu)}
+.dg .dgres{margin-top:.6rem;font-size:.95rem}
+.dg details{margin-top:.5rem}.dg summary{cursor:pointer;color:var(--cy);font-size:.88rem}
+.dg .lock{border-color:rgba(255,230,0,.35);background:rgba(255,230,0,.05)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
 .setsec{border:1px solid var(--ln2);background:rgba(60,242,255,.03);padding:.8rem 1rem}
 .setsec h3{font:600 .78rem var(--mono);letter-spacing:.18em;color:var(--cy);margin:0 0 .6rem}
@@ -822,6 +838,12 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
 </div>
 
 <!-- ================= SETTINGS ================= -->
+<div class="overlay" id="dnsguide" role="dialog" aria-modal="true" aria-label="Block scam and malware sites">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-DNS</span><h2>BLOCK SCAM &amp; MALWARE SITES</h2><span class="sub">For every device in the house · about 10 minutes</span><span class="acts"><button class="btn small" id="btnDgClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb"><div class="dg" id="dgBody"></div></div>
+  </article>
+</div>
 <div class="overlay" id="settings" role="dialog" aria-modal="true" aria-label="Settings">
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-⚙</span><h2>SETTINGS</h2><span class="sub">Saved in this browser only</span><span class="acts"><button class="btn small" id="btnSetClose">Close<kbd>Esc</kbd></button></span></div>
@@ -2139,6 +2161,88 @@ const Router = {
 };
 const howText = it => Router.how(it);
 
+/* Step-by-step router DNS guide. The ASUS steps were checked on a real RT-BE86U (Dec 2026); the
+   others follow each maker's current menus as best known — the "where to look" line stays as a fallback. */
+const DNS_ADDR = ['1.1.1.2', '1.0.0.2'];
+const DNS_STEPS = {
+  asus: ["Go to <b>LAN → DHCP Server</b>. Set <b>DNS Server 1</b> to 1.1.1.2 and <b>DNS Server 2</b> to 1.0.0.2.",
+         "On the same page set <b>Advertise router's IP in addition to user-specified DNS</b> to <b>No</b>, then press <b>Apply</b>.",
+         "Go to <b>WAN → Internet Connection → WAN DNS Setting</b>. Next to DNS Server press <b>Assign</b>, choose <b>Manual setting</b> (Cloudflare's malware filter isn't in the list), type 1.1.1.2 and 1.0.0.2, and press <b>Apply</b>.",
+         "Optional extra: <b>AiProtection → Malicious Sites Blocking</b> on."],
+  netgear: ["Go to <b>Internet</b> (on newer models: <b>Advanced → Setup → Internet Setup</b>).",
+            "Under <b>Domain Name Server (DNS) Address</b> choose <b>Use These DNS Servers</b>.",
+            "Primary 1.1.1.2, Secondary 1.0.0.2, then <b>Apply</b>."],
+  tplink: ["Go to <b>Advanced → Network → Internet</b> and open <b>Advanced Settings</b>.",
+           "<b>DNS Server</b>: choose <b>Use the Following DNS Addresses</b>. Primary 1.1.1.2, Secondary 1.0.0.2, then <b>Save</b>.",
+           "Deco: <b>Deco app → More → Advanced → IPv4 → DNS Server → Custom</b>."],
+  linksys: ["Go to <b>Connectivity → Internet Settings</b> and press <b>Edit</b>.",
+            "Under <b>DNS</b> type Static DNS 1: 1.1.1.2 and Static DNS 2: 1.0.0.2, then <b>Apply</b>.",
+            "Velop app: <b>Advanced Settings → Internet Settings → DNS</b>."],
+  eero: ["In the <b>eero app</b> tap <b>Settings → Network settings → DNS</b>.",
+         "Choose <b>Customized DNS</b>, type 1.1.1.2 and 1.0.0.2, then <b>Save</b>. The network restarts.",
+         "If you pay for eero Plus, <b>Block malicious content</b> does the same job."],
+  google: ["In the <b>Google Home app</b> tap <b>Wi-Fi → Network settings → Advanced networking → DNS</b>.",
+           "Choose <b>Custom</b>, type 1.1.1.2 and 1.0.0.2, then <b>Save</b>."],
+  fios: ["Go to <b>Advanced</b> (or <b>Network Settings</b>) and find <b>DNS Server</b>.",
+         "Choose to use your own DNS servers, type 1.1.1.2 and 1.0.0.2, and <b>Apply</b>. Some Fios models lock this; then use one of the options at the bottom."],
+  other: ["Look for <b>DNS</b> under <b>Internet</b>, <b>WAN</b> or <b>Network</b>. Switch it from automatic to <b>your own / manual</b>.",
+          "Type 1.1.1.2 as the first (primary) DNS server and 1.0.0.2 as the second, and save.",
+          "If there's also a DNS setting under <b>LAN</b> or <b>DHCP</b>, put the same two addresses there."]
+};
+const DNS_LOCKED = ['spectrum', 'optimum', 'xfinity', 'att'];
+const DnsGuide = {
+  result: null,
+  open() { this.result = null; this.render(); $('#dnsguide').classList.add('show'); $('#btnDgClose').focus(); },
+  close() { $('#dnsguide').classList.remove('show'); },
+  render() {
+    const r = Router.cur, k = Router.key, hosts = k === 'other' ? COMMON_HOSTS : r.hosts, locked = DNS_LOCKED.includes(k);
+    const vpn = S.vpn === true;
+    const now = DnsCheck.state === true ? lv('ok', 'Right now: scam and malware sites are blocked on this connection.')
+      : DnsCheck.state === false ? lv('warn', vpn ? "Right now your VPN is on, and its DNS doesn't block them. Turn the VPN off to set up and test the router."
+                                                  : "Right now nothing blocks scam and malware sites on your internet.")
+      : '<span class="mu">Checking your connection…</span>';
+    const copy = a => `<span>${a}<button class="btn small" data-copy="${a}">Copy</button></span>`;
+    const steps = (locked ? [] : (DNS_STEPS[k] || DNS_STEPS.other));
+    const devices = `<details><summary>Can't change the router? Set it on each device instead</summary><ul class="rsteps" style="list-style:none;margin-left:0">
+      <li><b>Windows 11:</b> Settings → Network &amp; internet → Wi-Fi or Ethernet → your connection → <b>DNS server assignment → Edit</b> → Manual → IPv4 on → Preferred 1.1.1.2, Alternate 1.0.0.2 → Save.</li>
+      <li><b>Mac:</b> System Settings → Network → Wi-Fi (or Ethernet) → <b>Details → DNS</b> → + 1.1.1.2 and 1.0.0.2 → OK.</li>
+      <li><b>iPhone / iPad:</b> Settings → Wi-Fi → ⓘ next to your network → <b>Configure DNS → Manual</b> → add 1.1.1.2 and 1.0.0.2.</li>
+      <li><b>Android:</b> Settings → Network &amp; internet → <b>Private DNS</b> → Private DNS provider hostname: <b>security.cloudflare-dns.com</b>. This one works on any Wi-Fi and mobile data.</li>
+      <li><b>Edge / Chrome only:</b> Settings → Privacy → <b>Use secure DNS</b> → Custom → https://security.cloudflare-dns.com/dns-query</li></ul></details>`;
+    $('#dgBody').innerHTML = `<p>${now}</p>
+      <p>Cloudflare's free malware filter refuses to look up sites known for scams, phishing and malware. Set on the router, it protects <b>every device in the house</b> (phones, TVs, guests) with nothing to install. Normal sites aren't affected and it's just as fast.</p>
+      <ol class="dgsteps">
+        <li><h4>Pick your router</h4><p><label>My router: <select class="sel" id="dgRouter">${Object.entries(ROUTERS).map(([kk, b]) => `<option value="${kk}"${kk === k ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label> <small>The steps below change to match it.</small></p></li>
+        ${locked ? `<li class="lock"><h4>${esc(r.s)}'s box doesn't let you change DNS</h4><p>${esc(r.p.dns)}. Two ways round it: plug <b>your own Wi-Fi router</b> into the provider's box and set DNS there (the provider's support can switch their box to "bridge" mode), or set it on each device (below).</p>${devices}</li>` : `
+        <li><h4>Open the router's settings</h4><p>${hosts.length ? 'Click one of these, then log in with the router\'s admin password (often on a sticker underneath): ' + hosts.map(h => `<a class="btn small" href="http://${h}" target="_blank" rel="noopener">${h}</a>`).join(' ') : ''}${r.app ? ` ${hosts.length ? 'Or use' : 'Use'} the <b>${esc(r.app)}</b>.` : ''}</p></li>
+        <li><h4>These are the two addresses you'll type</h4><div class="addr">${copy(DNS_ADDR[0])}${copy(DNS_ADDR[1])}</div><p><small>Cloudflare for Families: blocks malware and scams only, no adult-content filter.</small></p></li>
+        <li><h4>Change the DNS setting</h4><ol class="rsteps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
+          ${k !== 'other' && r.p?.dns ? `<p><small>Menus moved? Look for: ${esc(r.p.dns)}</small></p>` : ''}${devices}</li>`}
+        <li><h4>Let your devices pick it up</h4><p>Restart the router, or on each device turn Wi-Fi off and on again. On a PC that's plugged in, unplug the cable for a few seconds (or restart it).</p></li>
+        <li><h4>Test it</h4><p>${vpn ? '<b>Turn your VPN off first</b> — a VPN uses its own DNS and skips the router. ' : ''}Press <b>Test now</b>. It tries to open a harmless test address that the filter should block.</p>
+          <p><button class="btn hot" id="dgTest">Test now</button></p><div class="dgres" id="dgRes">${this.result || ''}</div></li>
+      </ol>`;
+    $('#dgRouter').onchange = e => { Router.set(e.target.value); Protocols.show(Protocols.tab); Basic.renderMust?.(); this.render(); };
+    $('#dgTest').onclick = () => this.test();
+    $$('#dgBody [data-copy]').forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select it'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  },
+  async test() {
+    const b = $('#dgTest'); b.disabled = true; b.textContent = 'Testing…';
+    $('#dgRes').innerHTML = '<span class="mu">Testing…</span>';
+    DnsCheck.busy = false; await DnsCheck.run();
+    const vpn = S.vpn === true;
+    this.result = DnsCheck.state === true ? lv('ok', '<b>It works.</b> Scam and malware sites are now blocked on this connection.') + (vpn ? ' <small>(through your VPN)</small>' : '')
+      : DnsCheck.state === false ? lv('warn', vpn ? "Not blocked — but your VPN is on, so this tested the VPN's DNS, not the router. Turn the VPN off and test again."
+                                                  : 'Not blocked yet.') + (vpn ? '' : ' <small>Devices remember old answers for a few minutes: turn Wi-Fi off and on (or wait 5 minutes) and test again. Still no? Check both DNS boxes were saved.</small>')
+      : '<span class="mu">Couldn\'t test: is the internet working?</span>';
+    this.render();
+  }
+};
+document.addEventListener('click', e => { const g = e.target.closest('[data-dnsguide]'); if (!g) return; e.preventDefault(); DnsGuide.open(); });
+
 /* Evidence: facts this page measured that bear on a checklist item. It never ticks
    items itself — Shodan can be days old and can't see inside your home — it shows
    what it found so people know where they stand. Returns [level, text] or null. */
@@ -2212,7 +2316,7 @@ const Protocols = {
         <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span></div>
           <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
           <p class="ev" data-ev="${it.id}" hidden></p>
-          <div class="how" hidden>${esc(howText(it))}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
+          <div class="how" hidden>${esc(howText(it))}${it.id === 'r-dns' ? ' <button class="btn small hot" data-dnsguide>Step-by-step guide ›</button>' : ''}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
       </li>`).join('') + '</ul>';
     const sel = $('#selRouter');
     if (sel) sel.addEventListener('change', () => {
@@ -2759,7 +2863,7 @@ const Settings = {
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-fixdns]')) return;
   e.preventDefault();
-  if (DnsCheck.vpn) { DnsCheck.showFix = !DnsCheck.showFix; Identity.render(); } else Protocols.focus('r-dns');
+  if (DnsCheck.vpn) { DnsCheck.showFix = !DnsCheck.showFix; Identity.render(); } else DnsGuide.open();
 });
 function toggleHelp(show) { const h = $('#help'); const on = show ?? !h.classList.contains('show'); h.classList.toggle('show', on); if (on) $('#btnHelpClose').focus(); }
 async function rescan() {
@@ -2771,7 +2875,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   const act = {
@@ -2796,6 +2900,8 @@ function wire() {
   $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
   Settings.init();
+  $('#btnDgClose').onclick = () => DnsGuide.close();
+  $('#dnsguide').addEventListener('click', e => { if (e.target.id === 'dnsguide') DnsGuide.close(); });
   $('#btnHelp').onclick = () => toggleHelp(); $('#btnHelpClose').onclick = () => toggleHelp(false);
   $('#help').addEventListener('click', e => { if (e.target.id === 'help') toggleHelp(false); });
   $('#btnPause').onclick = () => Monitor.togglePause(); $('#btnRescan').onclick = rescan;
@@ -2890,6 +2996,7 @@ const Basic = {
     $('#bSpeedSkip').onclick = () => { Speed.autoCancel = true; };
     $('#bAllItems').onclick = e => { e.preventDefault(); Mode.set('advanced'); setTimeout(() => jumpTo('#p-prot'), 50); };
     $('#bIssues').addEventListener('click', e => {
+      if (e.target.closest('[data-dnsguide]')) return;   // the guide button opens its own window
       const li = e.target.closest('li[data-go]'); if (!li) return; const go = li.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'adv') { Mode.set('advanced'); setTimeout(() => jumpTo(go), 50); return; }
       if (act === 'vpnoff') { Nets.setGuard(false); Alerts.set('vpn', null); this.openIssue = null; Leaks.run(); this.tick(); return; }
@@ -2955,7 +3062,7 @@ const Basic = {
     if (extra <= 0) this.allIssues = false;
     this.set('#bIssues', shown.map(p => {
       const open = this.openIssue === p.id, fix = PLAIN_FIX[p.id] || p.tip || '';
-      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a></div>` : '';
+      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}${p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-dnsguide>Show me step by step</button> ' : ''}<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a></div>` : '';
       return `<li class="${p.level}" data-id="${esc(p.id)}" data-go="${esc(p.go || '')}" title="${open ? 'Click to close' : 'Click for what to do'}">${lv(p.level, '')}<span>${esc(p.text)}</span>${box}</li>`;
     }).join('') + (extra > 0 ? `<li class="bmore-i" data-go="" data-more="${this.allIssues ? 'hide' : 'show'}">${this.allIssues ? '− Show fewer' : `+ ${extra} more thing${extra === 1 ? '' : 's'} worth a look ▸`}</li>` : ''));
     // — is my internet OK? —
