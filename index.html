@@ -88,9 +88,10 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 
 /* ---------- grid ---------- */
 #grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
-.colA{display:grid;grid-template-rows:1.55fr 1fr;gap:.7rem;min-height:0}
+.colA{display:grid;grid-template-rows:var(--idh,1.55fr) minmax(0,1fr);gap:.7rem;min-height:0}
 /* Identity and This Machine share the top of the left column: two tabs, one shows at a time.
-   The rows match the right column, so Exposure starts level with Intel Library. */
+   IdTabs.fit() makes the top row exactly as tall as Identity needs (so it never scrolls), and the
+   right column uses the same row, so Exposure and Intel Library start on the same line. */
 #p-id,#p-mach{grid-row:1}
 #p-exp{grid-row:2}
 .colA[data-tab="id"] #p-mach,.colA[data-tab="mach"] #p-id{display:none}
@@ -105,7 +106,7 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .vpnchip{margin-top:.3rem;font:700 .74rem var(--mono);letter-spacing:.08em}
 .vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
 .colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
-.colD{display:grid;grid-template-rows:1.55fr 1fr;gap:.7rem;min-height:0}
+.colD{display:grid;grid-template-rows:var(--idh,1.55fr) minmax(0,1fr);gap:.7rem;min-height:0}
 #p-tele{grid-column:1 / span 2}
 
 /* ---------- panels ---------- */
@@ -2643,12 +2644,32 @@ const IdTabs = {
   init() {
     document.querySelectorAll('[data-idtab]').forEach(b => b.onclick = () => this.show(b.dataset.idtab, true));
     this.show(store.get('idtab', 'id'));
+    // refit whenever Identity's contents or the window change
+    let q = 0; const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => this.fit()); };
+    new MutationObserver(later).observe($('#p-id .pb'), { childList: true, subtree: true, characterData: true });
+    addEventListener('resize', later); new ResizeObserver(later).observe(document.querySelector('#grid')); later();   // #grid resizes when Advanced is shown
+  },
+  need: 0,
+  // Height Identity needs to show everything, capped so Exposure keeps at least a third of the column
+  fit() {
+    const grid = $('#grid'), col = $('.colA'), p = $('#p-id'), pb = $('#p-id .pb');
+    if (matchMedia('(max-width:1100px)').matches) { grid.style.removeProperty('--idh'); return; }
+    if (getComputedStyle(p).display !== 'none') {
+      const kids = [...pb.children].filter(k => k.offsetParent);
+      if (!kids.length) return;
+      const pr = p.getBoundingClientRect(), br = pb.getBoundingClientRect();
+      const bottom = Math.max(...kids.map(k => k.getBoundingClientRect().bottom)) + pb.scrollTop;
+      this.need = Math.ceil(bottom - pr.top + parseFloat(getComputedStyle(pb).paddingBottom) + (pr.bottom - br.bottom) + 2);
+    }
+    const gap = parseFloat(getComputedStyle(col).rowGap) || 0, room = col.clientHeight - gap;
+    if (this.need && room > 0) grid.style.setProperty('--idh', Math.min(this.need, Math.round(room * .66)) + 'px');
   },
   show(t, save) {
     this.cur = t === 'mach' ? 'mach' : 'id';
     $('.colA').dataset.tab = this.cur;
     document.querySelectorAll('[data-idtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.idtab === this.cur)));
     if (save) store.set('idtab', this.cur);
+    if (this.cur === 'id' && this.need) requestAnimationFrame(() => this.fit());
   },
   toggle() { this.show(this.cur === 'id' ? 'mach' : 'id', true); flash(this.cur === 'id' ? '#p-id' : '#p-mach'); }
 };
