@@ -1607,7 +1607,7 @@ const Machine = {
     const name = /Windows/.test(os) ? 'Windows Hello' : /iOS/.test(os) ? 'Face ID / Touch ID' : /mac/i.test(os) ? 'Touch ID' : /Android/.test(os) ? 'screen lock' : 'device unlock';
     const how = /Windows/.test(os) ? 'set a PIN: Settings → Accounts → Sign-in options' : /mac/i.test(os) ? 'turn on Touch ID in System Settings' : 'set a screen lock';
     if (!PK?.isUserVerifyingPlatformAuthenticatorAvailable) return this.tile('pk', 'not supported', 'update the browser to use passkeys', 'warn');
-    if (await PK.isUserVerifyingPlatformAuthenticatorAvailable()) this.tile('pk', `${name} ready`, "use passkeys where offered — they can't be phished ✓");
+    if (await PK.isUserVerifyingPlatformAuthenticatorAvailable()) this.tile('pk', `${name} ready`, "passkeys work here ✓");
     else this.tile('pk', `${name} off`, how, 'warn');
   },
   // A blocker either hides the bait box or stops the ad script loading. (Only counts when we're online.)
@@ -1622,7 +1622,7 @@ const Machine = {
     const hidden = !bait.offsetHeight || getComputedStyle(bait).display === 'none'; bait.remove();
     if (!navigator.onLine) return this.tile('blk', 'offline', 'check again when online');
     if (stopped || hidden) this.tile('blk', 'working ✓', 'ads and tracking scripts are blocked');
-    else this.tile('blk', 'none found', 'add uBlock Origin Lite (free) — it blocks scam ads', 'warn');
+    else this.tile('blk', 'none found', 'optional: uBlock Origin Lite blocks scam ads');   // not yellow: nice to have, not a problem
   },
   // Private (incognito) window? Each browser gives it away differently; "can't tell" when unsure.
   async checkPrivate() {
