@@ -88,7 +88,20 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 
 /* ---------- grid ---------- */
 #grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
-.colA{display:grid;grid-template-rows:1.45fr 1.12fr .73fr;gap:.7rem;min-height:0}
+.colA{display:grid;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
+/* Identity and This Machine share the top of the left column: two tabs, one shows at a time.
+   The rows match the centre column, so Exposure starts level with Transmissions. */
+#p-id,#p-mach{grid-row:1 / span 2}
+#p-exp{grid-row:3}
+.colA[data-tab="id"] #p-mach,.colA[data-tab="mach"] #p-id{display:none}
+.ptabs{display:flex;gap:.25rem;min-width:0}
+.ptabs button{font:800 .92rem var(--sans);letter-spacing:.22em;white-space:nowrap;cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--mu);padding:.1rem .35rem .15rem;transition:color .2s,border-color .2s}
+.ptabs button:hover{color:var(--cy)}
+.ptabs button[aria-selected="true"]{color:#effeff;text-shadow:0 0 .6rem rgba(60,242,255,.6);border-bottom-color:var(--cy)}
+.ptabs button:focus-visible{outline:1px solid var(--cy);outline-offset:2px}
+.ptabs kbd{font-size:.6rem;letter-spacing:0}
+#idkv dd.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vpnchip{margin-top:.3rem;font:700 .74rem var(--mono);letter-spacing:.08em}
 .vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
 .colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
@@ -401,6 +414,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   .colA,.colB,.colD{display:contents}
   #p-score{order:1}#p-exp{order:2}#p-speed{order:3}#p-tools{order:4}#p-prot{order:5}
   #p-id{order:6}#p-tele{order:7}#p-lib{order:8}#p-mach{order:9}#p-log{order:10}
+  #p-id,#p-mach,#p-exp{grid-row:auto}
+  .colA[data-tab] #p-id,.colA[data-tab] #p-mach{display:flex}
+  .ptabs button:not([aria-selected="true"]){display:none}
+  .ptabs button{cursor:default;border-bottom-color:transparent!important;padding-left:0}
   #p-speed,#p-prot,#p-tele,#p-lib,#p-tools{grid-column:1 / -1}
   .pb,.tools,.sc-right{overflow:visible}
   #p-log .pb{max-height:22rem;overflow:auto}
@@ -612,9 +629,9 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
   <!-- ================= MAIN GRID ================= -->
   <main id="grid">
     <!-- ---------- LEFT COLUMN ---------- -->
-    <section class="colA">
+    <section class="colA" data-tab="id">
       <article class="panel" id="p-id">
-        <div class="ph"><span class="code">ZΞ-01</span><h2>IDENTITY</h2><span class="sub">How the internet sees you</span><span class="acts"><button class="btn small" id="btnRescan" title="Rescan identity, exposure and leaks">↻<kbd>R</kbd></button></span></div>
+        <div class="ph"><span class="code">ZΞ-01</span><span class="ptabs" role="tablist"><button role="tab" data-idtab="id" aria-selected="true" title="How the internet sees you (key I switches)">IDENTITY</button><button role="tab" data-idtab="mach" aria-selected="false" title="This computer and browser (key I switches)">THIS MACHINE</button></span><span class="acts"><button class="btn small" id="btnRescan" title="Rescan identity, exposure and leaks">↻<kbd>R</kbd></button></span></div>
         <div class="pb">
           <div class="ipwrap"><label>PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div><div class="vpnchip" id="vpnChip" hidden></div></div>
           <dl class="kv" id="idkv"></dl>
@@ -647,7 +664,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
       </article>
 
       <article class="panel" id="p-mach">
-        <div class="ph"><span class="code">ZΞ-03</span><h2>THIS MACHINE</h2><span class="sub">Host specimen analysis</span><span class="gl glyph" data-n="5"></span></div>
+        <div class="ph"><span class="code">ZΞ-03</span><span class="ptabs" role="tablist"><button role="tab" data-idtab="id" aria-selected="false" title="How the internet sees you (key I switches)">IDENTITY</button><button role="tab" data-idtab="mach" aria-selected="true" title="This computer and browser (key I switches)">THIS MACHINE</button></span><span class="gl glyph" data-n="5"></span></div>
         <div class="pb"><div class="tiles" id="tiles"></div></div>
       </article>
     </section>
@@ -868,6 +885,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <div><kbd>W</kbd><span>Chart window: 1 → 5 → 15 → 30 minutes</span></div>
         <div><kbd>G</kbd><span>Launch GRC ShieldsUP! (opens a new tab), the Launch probe button in Exposure</span></div>
         <div><kbd>R</kbd><span>Rescan identity, exposure and leaks</span></div>
+        <div><kbd>I</kbd><span>Switch the top-left panel between Identity and This Machine</span></div>
         <div><kbd>X</kbd><span>Print / save a report (choose “Save as PDF”)</span></div>
         <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / next Defense Protocol tab</span></div>
         <div><kbd>⇩ Save</kbd> <kbd>⇧ Load</kbd><span>Back up your ticks &amp; settings to a file / restore them in any browser</span></div>
@@ -936,6 +954,16 @@ const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
 const LV_RANK = { warn: 1, bad: 2, crit: 3 };
 const lv = (level, html) => `<span class="${level}">${LV[level] ? LV[level] + ' ' : ''}${html}</span>`;
 // Problems found anywhere on the page. The banner shows the worst level and lists them all.
+// A provider name without the city/country the location line already shows
+function shortOrg(name, w) {
+  let n = String(name || '');
+  for (const p of [w?.country, w?.region, w?.city, 'United States of America', 'United States', 'USA']) {
+    if (!p) continue;
+    const re = new RegExp('[,\\s]+' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+    if (re.test(n) && n.replace(re, '').length > 3) n = n.replace(re, '');
+  }
+  return n;
+}
 const Alerts = {
   items: new Map(),
   set(id, level, text, go, tip) {
@@ -1118,7 +1146,7 @@ const Nets = {
   guard: store.get('vpnGuard', null),        // warn when the VPN is off (unset = yes, once a VPN has been seen)
   cache: new Map(),
   of(w) { return w ? { asn: +w.connection?.asn || 0, org: w.connection?.org || '', isp: w.connection?.isp || '', city: w.city || '', tz: w.timezone?.offset ?? null } : null; },
-  name(o) { if (!o) return 'unknown network'; const g = /^(private customer|customer|residential)?$/i; return !g.test(o.org) ? o.org : o.isp || (o.asn ? 'AS' + o.asn : 'unknown network'); },
+  name(o) { if (!o) return 'unknown network'; const g = /^(private customer|customer|residential)?$/i; return shortOrg(!g.test(o.org) ? o.org : o.isp || (o.asn ? 'AS' + o.asn : 'unknown network'), o); },   // short: no trailing country
   async owner(ip) {
     if (ip === S.ip && S.who) return this.of(S.who);
     if (this.cache.has(ip)) return this.cache.get(ip);
@@ -1181,14 +1209,14 @@ const Identity = {
     const tzMatch = ipTz == null ? null : ipTz === myTz;
     const rows = [
       ['Malware filter', DnsCheck.row(hosting)],
-      ['Provider', w ? `${esc(org || isp)}${isp && org && isp !== org ? ` <small>via ${esc(isp)}</small>` : ''}` : '<span class="mu">—</span>'],
+      ['Provider', w ? `<span title="${esc((org || isp) + (isp && org && isp !== org ? ' · via ' + isp : ''))}">${esc(shortOrg(org || isp, w))}</span>` : '<span class="mu">—</span>', 'one'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
       ['IPv6', S.ip6 ? `${esc(S.ip6)}` : '<span class="mu">not available on this connection</span>'],
-      ['Connection', hosting ? `<span class="info">VPN / data-center address</span> <small>(${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'provider looks like a hosting company')})</small>` : lv('ok', 'Home internet provider')],
+      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider'), 'one'],
       ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
-    $('#idkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    $('#idkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd${r[2] ? ` class="${r[2]}"` : ''}>${r[1]}</dd>`).join('');
     if (t) {
       const pq = /mlkem|kyber/i.test(t.kex || '');
       const enc = [
@@ -1317,8 +1345,8 @@ const Leaks = {
     Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
     Alerts.set('vpn', vpn === false && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
-    rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off · optional</span> <small>Brave, DuckDuckGo &amp; Firefox can send it</small>']);
-    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">cookies enabled</span> <small>normal; block 3rd-party in settings</small>' : lv('ok', 'cookies blocked')]);
+    rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off</span> <small>use Brave, DuckDuckGo or Firefox</small>']);
+    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">allowed</span> <small>block in Settings</small>' : lv('ok', 'cookies blocked')]);
     rows.push(['Watchdog', this.watchCell()]);
     $('#leakkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     this.wire(); Identity.render(); Score.update();
@@ -2609,10 +2637,26 @@ const KEV = {
   tips() { return this.data ? this.data.items.filter(x => this.days(x.d) <= 120).slice(0, 5).map(x => [`HACKER WATCH: CISA says criminals are exploiting ${x.v} ${x.p} (listed ${x.d}). Own one? Update its firmware today.`, x.id ? 'https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(x.id) : 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog']) : []; }
 };
 
+// Identity / This Machine tabs (one panel's worth of room, so Identity doesn't need scrolling)
+const IdTabs = {
+  cur: 'id',
+  init() {
+    document.querySelectorAll('[data-idtab]').forEach(b => b.onclick = () => this.show(b.dataset.idtab, true));
+    this.show(store.get('idtab', 'id'));
+  },
+  show(t, save) {
+    this.cur = t === 'mach' ? 'mach' : 'id';
+    $('.colA').dataset.tab = this.cur;
+    document.querySelectorAll('[data-idtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.idtab === this.cur)));
+    if (save) store.set('idtab', this.cur);
+  },
+  toggle() { this.show(this.cur === 'id' ? 'mach' : 'id', true); flash(this.cur === 'id' ? '#p-id' : '#p-mach'); }
+};
 function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
 // Jump to where a problem was found: a panel (#p-…) or a checklist item (pi:id).
 function jumpTo(go) {
   if (go.startsWith("pi:")) return Protocols.focus(go.slice(3));
+  if (go === '#p-id' || go === '#p-mach') IdTabs.show(go === '#p-id' ? 'id' : 'mach');
   const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia("(max-width:1100px)").matches ? "start" : "nearest", behavior: "smooth" }); flash(go);
 }
 function clockTick() {
@@ -2701,7 +2745,7 @@ function keys(e) {
     '?': () => toggleHelp(), 'h': () => toggleHelp(), 's': () => Speed.run(), 'p': () => Monitor.togglePause(),
     '1': () => Monitor.setInterval(1), '2': () => Monitor.setInterval(2), '5': () => Monitor.setInterval(5),
     'w': () => { const ws = [1, 5, 15, 30]; Monitor.setWindow(ws[(ws.indexOf(Monitor.win) + 1) % ws.length]); },
-    'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
+    'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'i': () => IdTabs.toggle(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
     '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
     't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
     'm': () => { $('#inEmail').focus(); flash('#p-tools'); },
@@ -2715,6 +2759,7 @@ function keys(e) {
    ===================================================================== */
 function wire() {
   $('#btnSpeed').onclick = () => Speed.run();
+  IdTabs.init();
   $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
   Settings.init();
