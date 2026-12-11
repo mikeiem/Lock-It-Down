@@ -1646,8 +1646,19 @@ function fmtOffset(min) { const s = min >= 0 ? '+' : '−'; min = Math.abs(min);
 /* =====================================================================
    VITAL SIGNS — live monitor
    ===================================================================== */
+// Some networks block https://1.1.1.1 (routers that hijack it, some security software). If it never
+// answers while the other sites do, Cloudflare is reached through www.cloudflare.com instead.
+const CF = { alt: false, misses: 0,
+  url: () => (CF.alt ? 'https://www.cloudflare.com/cdn-cgi/trace?r=' : 'https://1.1.1.1/cdn-cgi/trace?r=') + rnd(),
+  switchToAlt(why) {
+    if (CF.alt) return; CF.alt = true;
+    const t = TARGETS.find(x => x.id === 'cf'); if (t) t.short = 'CLOUDFLARE';
+    if (typeof Monitor !== 'undefined') { Monitor.data.cf = Monitor.data.cf.filter(p => p.v != null); Monitor.warm.cf = false; }
+    Log.add(`This network blocks Cloudflare's address 1.1.1.1${why ? ' (' + why + ')' : ''}, so Cloudflare is now checked through cloudflare.com instead. ` +
+      'Nothing to fix for browsing; some routers and security apps do this.', 'info');
+  } };
 const TARGETS = [
-  { id: 'cf', name: 'Cloudflare', short: '1.1.1.1', color: '#3cf2ff', url: () => 'https://1.1.1.1/cdn-cgi/trace?r=' + rnd() },
+  { id: 'cf', name: 'Cloudflare', short: '1.1.1.1', color: '#3cf2ff', url: () => CF.url() },
   { id: 'gd', name: 'Google DNS', short: '8.8.8.8', color: '#b48cff', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
   { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#ff7ad9', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
   { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#e6f3ff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
@@ -1683,6 +1694,12 @@ const Monitor = {
     try {
       const res = await Promise.all(TARGETS.map(t => this.ping(t)));
       const now = Date.now(); let anyOk = false;
+      // 1.1.1.1 silent three times in a row while another site answers → it's blocked here, not down
+      const cfi = TARGETS.findIndex(t => t.id === 'cf');
+      if (!CF.alt && cfi >= 0) {
+        if (res[cfi] == null && res.some((v, i) => i !== cfi && v != null)) { if (++CF.misses >= 3) { CF.switchToAlt(); res[cfi] = await this.ping(TARGETS[cfi]); } }
+        else if (res[cfi] != null) CF.misses = 0;
+      }
       TARGETS.forEach((t, i) => {
         const v = res[i];
         if (v != null) anyOk = true;
@@ -1904,7 +1921,7 @@ const Speed = {
   },
   // Lag is measured to a different server (1.1.1.1) than the one carrying the test traffic,
   // so it shows queueing in your router/modem (bufferbloat), not the test's own queue.
-  async ping(ms = 2000) { const s = performance.now(); try { await fetchT('https://1.1.1.1/cdn-cgi/trace?r=' + rnd(), { mode: 'no-cors' }, ms); return performance.now() - s; } catch { return null; } },
+  async ping(ms = 2000) { const s = performance.now(); try { await fetchT(CF.url(), { mode: 'no-cors' }, ms); return performance.now() - s; } catch { return null; } },
   phase(t) { $('#phase').textContent = t; },
   // Once a day, run the test without waiting for a click. A 15-second countdown lets
   // people skip it (Esc), and it never runs on phone hotspots or data-saver connections.
@@ -1981,13 +1998,18 @@ const Speed = {
     try {
       this.phase('IDLE LAG · measuring');
       const idle = [];
-      for (let i = 0; i < 12; i++) { const v = await this.ping(); if (v != null && i > 0) idle.push(v); await sleep(110); }
-      if (!idle.length) throw new Error('the Cloudflare speed servers did not answer');
+      for (let i = 0; i < 12; i++) {
+        const v = await this.ping(); if (v != null && i > 0) idle.push(v); await sleep(110);
+        if (i === 3 && !idle.length && !CF.alt) { CF.switchToAlt('found by the speed test'); i = -1; }   // blocked: start again via cloudflare.com
+      }
+      if (!idle.length) throw new Error("Cloudflare didn't answer. Check the internet connection, or whether a firewall, VPN or ad blocker blocks cloudflare.com");
       const idleMs = median(idle), idleJit = jitterOf(idle);
       $('#spServer').textContent = S.trace?.colo ? `server: Cloudflare ${S.trace.colo}` : 'server: Cloudflare';
       const d = await this.transfer('down', 8000);
+      if (!d.bytes) throw new Error("Cloudflare's speed test server (speed.cloudflare.com) sent nothing. A firewall, VPN, ad blocker or school/work network may block it");
       this.phase('UPLOAD · spinning up');
       const u = await this.transfer('up', 8000);
+      if (!u.bytes) throw new Error("Cloudflare's speed test server (speed.cloudflare.com) took no upload. A firewall, VPN, ad blocker or school/work network may block it");
       const dl = median(d.loaded), ul = median(u.loaded);
       const worst = Math.max(dl ?? idleMs, ul ?? idleMs);
       const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', gb: (d.bytes + u.bytes) / 1e9 };
