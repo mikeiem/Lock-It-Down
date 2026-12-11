@@ -1510,7 +1510,6 @@ const Machine = {
     const p3 = matchMedia('(color-gamut: p3)').matches;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const conn = navigator.connection;
-    let quota = null; try { const est = await navigator.storage?.estimate?.(); if (est?.quota) quota = est.quota; } catch { }
     let batt = null; try { if (navigator.getBattery) batt = await navigator.getBattery(); } catch { }
     const hz = await this.hz();
     const fp = [ua, navigator.language, (navigator.languages || []).join(), screen.width, screen.height, screen.colorDepth, dpr, tz, navigator.hardwareConcurrency, navigator.deviceMemory, gpu, this.canvasPrint()].join('|');
@@ -1523,15 +1522,13 @@ const Machine = {
       ['AD & SCAM BLOCKER', 'checking…', 'scam ads are a common trap', '', 'blk'],
       ['PRIVATE WINDOW', 'checking…', '', '', 'priv'],
       ['PROCESSOR', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} threads` : '—', arch || 'logical cores'],
-      ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? '8 GB or more' : navigator.deviceMemory + ' GB') : 'hidden', navigator.deviceMemory ? 'browser caps this at 8' : 'your browser keeps this private'],
+      ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? 'at least 8 GB' : 'about ' + navigator.deviceMemory + ' GB') : 'hidden', 'browsers hide the exact and free amount'],
       ['GRAPHICS', gpu || 'hidden', gpu ? 'graphics processor' : ''],
       ['DISPLAY', `${physW} × ${physH}`, `${hz ? hz + ' Hz · ' : ''}${dpr}× scale · ${screen.colorDepth}-bit${hdr ? ' · HDR' : ''}${p3 ? ' · wide color' : ''}`],
       ['WINDOW', `${innerWidth} × ${innerHeight}`, 'page area in CSS pixels'],
       ['TIME ZONE', tz.split('/').pop().replace(/_/g, ' '), `${tz} · UTC${fmtOffset(-new Date().getTimezoneOffset())}`, '', 'tz'],
-      ['LANGUAGE', navigator.language, (navigator.languages || []).slice(0, 3).join(', ')],
       ['NETWORK HINT', conn ? (conn.type ? conn.type : conn.effectiveType?.toUpperCase() || '—') : 'hidden', conn ? `browser estimate ${conn.downlink ?? '?'} Mbps · ${conn.rtt ?? '?'} ms${conn.saveData ? ' · data saver' : ''}` : 'Safari keeps this private'],
       ['POWER', batt ? `${Math.round(batt.level * 100)}% ${batt.charging ? '⚡ charging' : 'on battery'}` : 'mains / hidden', batt ? (batt.charging && batt.level === 1 ? 'desktop or full' : 'battery') : ''],
-      ['STORAGE FOR SITES', quota ? (quota / 1e9 >= 1000 ? (quota / 1e12).toFixed(1) + ' TB' : Math.round(quota / 1e9) + ' GB') : '—', 'browser quota (part of your disk)'],
     ];
     $('#tiles').innerHTML = tiles.map(t => `<div class="tile"${t[4] ? ` data-k="${t[4]}"` : ''}><label>${t[0]}</label><b class="${t[3] || ''}" title="${esc(t[1])}">${t[3] ? LV[t[3]] + ' ' : ''}${esc(t[1])}</b><small title="${esc(t[2])}">${esc(t[2] || ' ')}</small></div>`).join('') +
       `<div class="tile wide"><label>BROWSER FINGERPRINT · XENO-SIGNATURE</label><b class="sig">${S.machine.sig.match(/.{4}/g).join(' · ')}</b><small>Websites can combine details like these to recognize your browser without cookies. <a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">How unique are you? ↗</a></small></div>`;
