@@ -88,11 +88,11 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 
 /* ---------- grid ---------- */
 #grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
-.colA{display:grid;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
+.colA{display:grid;grid-template-rows:1.55fr 1fr;gap:.7rem;min-height:0}
 /* Identity and This Machine share the top of the left column: two tabs, one shows at a time.
-   The rows match the centre column, so Exposure starts level with Transmissions. */
-#p-id,#p-mach{grid-row:1 / span 2}
-#p-exp{grid-row:3}
+   The rows match the right column, so Exposure starts level with Intel Library. */
+#p-id,#p-mach{grid-row:1}
+#p-exp{grid-row:2}
 .colA[data-tab="id"] #p-mach,.colA[data-tab="mach"] #p-id{display:none}
 .ptabs{display:flex;gap:.25rem;min-width:0}
 .ptabs button{font:800 .92rem var(--sans);letter-spacing:.22em;white-space:nowrap;cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;
