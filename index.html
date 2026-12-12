@@ -1190,28 +1190,34 @@ const WhoIs = {
   busy: 0,   // when ipwho.is last said "too many requests": skip it for 10 minutes
   flag(cc) { return /^[A-Z]{2}$/i.test(cc || '') ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : ''; },
   offset(id) { try { const m = new Date().toLocaleString('en-US', { timeZone: id, timeZoneName: 'longOffset' }).match(/GMT([+-])(\d\d):?(\d\d)?/); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 3600 + (+m[3] || 0) * 60) : (/GMT$/.test(new Date().toLocaleString('en-US', { timeZone: id, timeZoneName: 'longOffset' })) ? 0 : null); } catch { return null; } },
+  country(cc) { try { return /^[A-Z]{2}$/i.test(cc || '') ? new Intl.DisplayNames(['en'], { type: 'region' }).of(cc.toUpperCase()) : cc || ''; } catch { return cc || ''; } },
+  // Reading each service's answer (no network here). Shared/test-samples/lookup-cases.json in the Windows
+  // project holds real answers; check-sync.js makes sure these read them the same as the Windows app.
+  fromIpWho(j) { return j && j.success !== false && j.ip ? j : null; },
+  fromIpSb(j) {
+    if (!j?.ip) return null;
+    return { ip: j.ip, city: j.city || '', region: j.region || '', country: j.country || '', flag: { emoji: this.flag(j.country_code) },
+      connection: { asn: +j.asn || 0, org: j.organization || j.asn_organization || '', isp: j.isp || j.asn_organization || '', domain: '' },
+      timezone: { id: j.timezone || '', offset: j.timezone ? j.offset ?? this.offset(j.timezone) : null }, via: 'ip.sb' };   // ip.sb makes up an offset when it has no zone
+  },
+  fromIpInfo(j) {
+    if (!j?.ip) return null;
+    const m = (j.org || '').match(/^AS(\d+)\s*(.*)$/);
+    return { ip: j.ip, city: j.city || '', region: j.region || '', country: this.country(j.country), flag: { emoji: this.flag(j.country) },
+      connection: { asn: m ? +m[1] : 0, org: m ? m[2] : j.org || '', isp: m ? m[2] : j.org || '', domain: '' },
+      timezone: { id: j.timezone || '', offset: j.timezone ? this.offset(j.timezone) : null }, via: 'ipinfo.io' };
+  },
   async get(ip = '') {
     const q = ip ? '/' + encodeURIComponent(ip) : '';
     if (Date.now() - this.busy > 600000) {
       try {
         const r = await fetchT('https://ipwho.is' + (q || '/'), {}, 6000);
         if (r.status === 429) this.busy = Date.now();
-        else { const j = await r.json(); if (j && j.success !== false && j.ip) return j; }
+        else { const j = this.fromIpWho(await r.json()); if (j) return j; }
       } catch { }
     }
-    try {
-      const j = await fetchT('https://api.ip.sb/geoip' + q, {}, 6000).then(r => r.json());
-      if (j?.ip) return { ip: j.ip, city: j.city || '', region: j.region || '', country: j.country || '', flag: { emoji: this.flag(j.country_code) },
-        connection: { asn: +j.asn || 0, org: j.organization || j.asn_organization || '', isp: j.isp || j.asn_organization || '', domain: '' },
-        timezone: { id: j.timezone || '', offset: j.timezone ? j.offset ?? this.offset(j.timezone) : null }, via: 'ip.sb' };
-    } catch { }
-    try {
-      const j = await fetchT('https://ipinfo.io' + q + '/json', {}, 6000).then(r => r.json());
-      if (j?.ip) { const m = (j.org || '').match(/^AS(\d+)\s*(.*)$/);
-        return { ip: j.ip, city: j.city || '', region: j.region || '', country: j.country || '', flag: { emoji: this.flag(j.country) },
-          connection: { asn: m ? +m[1] : 0, org: m ? m[2] : j.org || '', isp: m ? m[2] : j.org || '', domain: '' },
-          timezone: { id: j.timezone || '', offset: j.timezone ? this.offset(j.timezone) : null }, via: 'ipinfo.io' }; }
-    } catch { }
+    try { const j = this.fromIpSb(await fetchT('https://api.ip.sb/geoip' + q, {}, 6000).then(r => r.json())); if (j) return j; } catch { }
+    try { const j = this.fromIpInfo(await fetchT('https://ipinfo.io' + q + '/json', {}, 6000).then(r => r.json())); if (j) return j; } catch { }
     return null;
   }
 };
@@ -1227,12 +1233,15 @@ const Nets = {
   cache: new Map(),
   of(w) { return w ? { asn: +w.connection?.asn || 0, org: w.connection?.org || '', isp: w.connection?.isp || '', city: w.city || '', tz: w.timezone?.offset ?? null } : null; },
   name(o) { if (!o) return 'unknown network'; const g = /^(private customer|customer|residential)?$/i; return shortOrg(!g.test(o.org) ? o.org : o.isp || (o.asn ? 'AS' + o.asn : 'unknown network'), o); },   // short: no trailing country
+  // Cached for 6 hours (same as the Windows app). A failed lookup isn't remembered, so it's tried
+  // again next time; the oldest entries go first, because a VPN can hand out a new address every few minutes.
   async owner(ip) {
     if (ip === S.ip && S.who) return this.of(S.who);
-    if (this.cache.has(ip)) return this.cache.get(ip);
-    let o = null;
-    const j = await WhoIs.get(ip); if (j) o = this.of(j);
-    this.cache.set(ip, o); return o;
+    const hit = this.cache.get(ip);
+    if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.o;
+    const j = await WhoIs.get(ip), o = j ? this.of(j) : null;
+    if (o) { this.cache.delete(ip); this.cache.set(ip, { o, at: Date.now() }); while (this.cache.size > 200) this.cache.delete(this.cache.keys().next().value); }
+    return o;
   },
   same(a, b) { if (!a || !b) return false; if (a.asn && b.asn) return a.asn === b.asn; return !!a.isp && a.isp.toLowerCase() === (b.isp || '').toLowerCase(); },
   isHome(o, ip) { return !!this.home && (ip === this.home.ip || this.same(o, this.home)); },
@@ -1358,7 +1367,7 @@ const DnsCheck = {
 const Leaks = {
   async webrtc() {
     if (!window.RTCPeerConnection) return { supported: false };
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+    let pc; try { pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] }); } catch { return { supported: false }; }   // blocked by the browser or an add-on: nothing can leak
     const cands = [];
     try {
       pc.createDataChannel('lid');
@@ -1728,7 +1737,7 @@ const jitLv = v => v == null ? '' : v < 20 ? 'ok' : v < 60 ? 'warn' : 'bad';
 const lossLv = v => v == null ? '' : v < 1 ? 'ok' : v < 5 ? 'warn' : 'bad';
 const Monitor = {
   interval: store.get('interval', 2), win: store.get('window', 5), paused: false, held: false, busy: false,
-  data: Object.fromEntries(TARGETS.map(t => [t.id, []])), warm: {}, failStreak: 0, firstFail: 0, outage: null, outages: [], samples: 0, since: Date.now(), firstTick: null,
+  data: Object.fromEntries(TARGETS.map(t => [t.id, []])), radar: [], warm: {}, failStreak: 0, firstFail: 0, outage: null, outages: [], samples: 0, since: Date.now(), firstTick: null,
   init() {
     $('#selInt').value = String(this.interval); $('#selWin').value = String(this.win);
     let resolveFirst; this.firstTick = new Promise(r => resolveFirst = r); this._first = resolveFirst;
@@ -1741,7 +1750,7 @@ const Monitor = {
   async loop() {
     for (; ;) {
       const t0 = performance.now();
-      if (!this.paused && !this.held) await this.tick();
+      try { if (!this.paused && !this.held) await this.tick(); } catch (e) { console.error('Vital Signs round failed', e); }   // never let one bad round stop the monitor
       // the first round only warms up the connections, so take the first real measurement right away
       const gap = this.samples === 1 ? 300 : this.interval * 1000;
       await sleep(Math.max(150, gap - (performance.now() - t0)));
@@ -1762,9 +1771,10 @@ const Monitor = {
       TARGETS.forEach((t, i) => {
         const v = res[i];
         if (v != null) anyOk = true;
-        if (!this.warm[t.id]) { if (v != null) this.warm[t.id] = true; else this.data[t.id].push({ t: now, v: null }); return; } // first answer includes connection setup
-        this.data[t.id].push({ t: now, v });
-        const cut = now - 31 * 60000; const arr = this.data[t.id]; while (arr.length && arr[0].t < cut) arr.shift();
+        const arr = this.data[t.id], cut = now - 31 * 60000;
+        if (!this.warm[t.id]) { if (v != null) this.warm[t.id] = true; else arr.push({ t: now, v: null }); }   // first answer includes connection setup
+        else arr.push({ t: now, v });
+        while (arr.length && arr[0].t < cut) arr.shift();   // keep 31 minutes, even for a server that never answers
       });
       this.samples++;
       const down = !anyOk || navigator.onLine === false;
@@ -1777,7 +1787,7 @@ const Monitor = {
         }
       } else {
         if (this.outage) {
-          const o = { start: this.outage.start, end: now }; this.outages.push(o);
+          const o = { start: this.outage.start, end: now }; this.outages.push(o); if (this.outages.length > 500) this.outages.shift();
           const all = store.get('outages', []); all.push(o); store.set('outages', all.slice(-300));
           Log.add(`<b>UPLINK RESTORED</b> after ${fmtDur(o.end - o.start)} of downtime.`, 'ok'); Sound.good();
           this.since = now;
@@ -1786,6 +1796,7 @@ const Monitor = {
       }
       // "first tick" = first round with a real (non-warm-up) answer; after 3 silent rounds, report no answer
       if (this._first && (this.overall(60000)?.avg != null || this.samples >= 3)) { this._first(); this._first = null; }
+      this.radar = TARGETS.map(t => this.stats(t.id, 15000));   // the radar redraws ~30 times a second: give it ready numbers
       this.render(); Banner.update(); Score.updateSoon();
     } finally { this.busy = false; }
   },
@@ -1890,11 +1901,12 @@ const Chart = {
 
 /* ---------- radar ---------- */
 const Radar = {
-  c: null, x: null,
+  c: null, x: null, last: 0,
   init() { this.c = $('#radar'); this.x = this.c.getContext('2d'); new ResizeObserver(() => this.fit()).observe(this.c.parentElement); this.fit(); },
   fit() { const r = this.c.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); this.c.width = Math.max(1, r.width * d); this.c.height = Math.max(1, r.height * d); },
   rOf(v, R) { return R * clamp(Math.log(Math.max(v, 1) / 1) / Math.log(400), .08, 1); },
   draw(t) {
+    if (t - this.last < 33 || !this.c.offsetParent) return; this.last = t;   // about 30 frames a second, and nothing while hidden (Basic view)
     const x = this.x, d = Math.min(devicePixelRatio || 1, 2), W = this.c.width / d, H = this.c.height / d;
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 16; if (R < 20) return;
@@ -1909,7 +1921,7 @@ const Radar = {
     }
     x.strokeStyle = 'rgba(60,242,255,.8)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); x.stroke();
     TARGETS.forEach((tg, i) => {
-      const s = Monitor.stats(tg.id, 15000); if (s.last == null) return;
+      const s = Monitor.radar[i]; if (!s || s.last == null) return;
       const a = -Math.PI / 4 + i * Math.PI / 2, r = this.rOf(s.last, R), bx = cx + Math.cos(a) * r, by = cy + Math.sin(a) * r;
       let diff = (ang - ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2);
       const glow = .35 + .65 * Math.exp(-diff * 1.6);
@@ -1987,7 +1999,7 @@ const Speed = {
   counting: false, autoCancel: false,
   async autoMaybe() {
     const last = this.history[this.history.length - 1], c = navigator.connection;
-    if (!store.get('autoSpeed', !TOUCH) || this.running) return;
+    if (!store.get('autoSpeed', !TOUCH) || this.running || this.counting || Monitor.outage) return;
     if (last && Date.now() - last.t < 20 * 3600e3) return;
     if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. Press <b>S</b> to run it anyway.', 'info'); return; }
     this.counting = true; this.autoCancel = false;
@@ -2616,7 +2628,7 @@ const Banner = {
     const b = $('#banner'); if (b.className !== cls) b.className = cls;
     $('#bannerSub').classList.toggle('list', /class="iss/.test(subHtml || ''));
     $('#bannerText').textContent = text;
-    const sub = $('#bannerSub'); if (sub.innerHTML !== subHtml) sub.innerHTML = subHtml || '';
+    const sub = $('#bannerSub'); if (this.lastSub !== subHtml) { this.lastSub = subHtml; sub.innerHTML = subHtml || ''; }
     if (!this.wired) {   // clicking a listed problem jumps to the panel that found it
       this.wired = true;
       const go = e => { const i = e.target.closest('.iss'); if (i?.dataset.go) jumpTo(i.dataset.go); };
@@ -2732,19 +2744,16 @@ const EmailCheck = {
     out.innerHTML = '<span class="info">Searching known data breaches…</span>';
     try {
       const r = await fetchT('https://api.xposedornot.com/v1/check-email/' + encodeURIComponent(email), { headers: { accept: 'application/json' } }, 10000);
-      if (r.status === 404) {
+      const notFound = () => {
         out.innerHTML = `<b class="ok">✓ ${esc(email)} was not found in any known breach.</b> <span class="mu">Good news, though no database sees every leak.</span> Turn on free alerts for future breaches at ${hibp}`;
         Log.add('Email breach check: not found in any known breach.', 'ok');
-        return;
-      }
+      };
+      if (r.status === 404) return notFound();   // older answer for "not found"
       if (r.status === 429) throw new Error('too many checks in a row — wait a minute');
       if (!r.ok) throw new Error('the breach service answered ' + r.status);
-      const j = await r.json();
-      const names = [...new Set((j.breaches || []).flat().filter(Boolean))];
-      if (!names.length) {
-        out.innerHTML = `<b class="ok">✓ ${esc(email)} was not found in any known breach.</b> Free alerts for future breaches: ${hibp}`;
-        return;
-      }
+      const j = await r.json();   // now "not found" comes back as 200 {"Error":"Not found"}
+      const names = [...new Set((Array.isArray(j?.breaches) ? j.breaches : []).flat().filter(x => typeof x === 'string' && x))];
+      if (!names.length) return notFound();
       const shown = names.slice(0, 12).map(esc).join(', ') + (names.length > 12 ? ` and ${names.length - 12} more` : '');
       out.innerHTML = `<b class="crit">⚠ Found in ${names.length} data breach${names.length > 1 ? 'es' : ''}:</b> ${shown}.`
         + ` <span class="mu">Change the password on those sites, and anywhere you reused it. Turn on two-step sign-in for your email first.</span>`
@@ -2874,7 +2883,9 @@ const Watch = {
       // or the provider renewing) is checked again quietly; only a different network is news.
       let sameNet = false;
       if (changed) { const [a, b] = await Promise.all([Nets.owner(prev), Nets.owner(ip)]); sameNet = Nets.same(a, b); }
+      if (changed && sameNet && !force && Date.now() - (this.full || 0) < 600000) return;   // same VPN, new exit: recheck at most every 10 minutes
       if (changed || force) {
+        this.full = Date.now();
         if (changed && !sameNet) Log.add(`Your internet address changed from <b>${esc(prev)}</b> to <b>${esc(ip)}</b>: a VPN switched on or off, or your provider reconnected. Rechecking…`, 'warn');
         await Identity.load(); await Leaks.run(); await Exposure.load();
       } else if (this.n % 6 === 0) await Leaks.run();
@@ -3247,7 +3258,8 @@ const Basic = {
     }).join('');
     this.tick();
   },
-  set(id, html) { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; },
+  shown: {},   // what each box was last given (innerHTML can't be compared: the browser rewrites some characters)
+  set(id, html) { const el = $(id); if (el && this.shown[id] !== html) { this.shown[id] = html; el.innerHTML = html; } },
   tick() {
     if (Mode.cur !== 'basic') return;
     // — the must-do count —
@@ -3359,6 +3371,7 @@ async function main() {
   await sleep(5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
   Score.update(); Banner.update();
   Watch.start(); KEV.refresh();
+  setInterval(() => { KEV.refresh(); Speed.autoMaybe(); }, 3600e3);   // left open for days: refresh CISA's list and run the daily test (the Windows app does the same)
   await sleep(6000); Speed.autoMaybe();
 }
 /* Backup file: browsers keep saved data per web address (and per browser), so ticks don't
