@@ -1245,10 +1245,18 @@ const Nets = {
   },
   same(a, b) { if (!a || !b) return false; if (a.asn && b.asn) return a.asn === b.asn; return !!a.isp && a.isp.toLowerCase() === (b.isp || '').toLowerCase(); },
   isHome(o, ip) { return !!this.home && (ip === this.home.ip || this.same(o, this.home)); },
+  // Seen on the home internet again: remember today's address (providers change it now and then).
+  noteHome(ip) {
+    if (!this.home || !ip || (ip === this.home.ip && Date.now() - (this.home.at || 0) < 3600e3)) return;
+    this.home.ip = ip; this.home.at = Date.now(); store.set('homeNet', this.home);
+  },
+  // The home address to check from outside while a VPN is on, if seen in the last 3 days (same as the
+  // Windows app): an older one may have been handed to someone else by now.
+  homeIp() { const h = this.home; return h?.ip && h.at && Date.now() - h.at <= 3 * 864e5 ? h.ip : null; },
   isVpn(o) { return !!o?.asn && this.vpnAsns.includes(o.asn); },
   vpnish(o) { return !!o && HOSTING.test(o.org + ' ' + o.isp); },
   setHome(o, ip, how) {
-    this.home = { ip, asn: o?.asn || 0, isp: o?.isp || '', org: o?.org || '', name: this.name(o) }; store.set('homeNet', this.home);
+    this.home = { ip, at: Date.now(), asn: o?.asn || 0, isp: o?.isp || '', org: o?.org || '', name: this.name(o) }; store.set('homeNet', this.home);
     Log.add(`Home internet ${how}: <b>${esc(this.home.name)}</b>. Lock It Down will now warn you if a VPN ever lets this address slip out.`, 'info');
   },
   sawVpn(o) {
@@ -1421,6 +1429,7 @@ const Leaks = {
       else if (page.tz == null || page.tz === -new Date().getTimezoneOffset() * 60) { Nets.setHome(page, S.ip, 'learned'); vpn = false; }
     }
     if (vpn === true && page) Nets.sawVpn(page);
+    if (vpn === false && page && Nets.isHome(page, S.ip)) Nets.noteHome(S.ip);
     if (was != null && vpn != null && was !== vpn) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
     S.vpn = vpn; S.leakLv = leak?.[0] || null;
     if (vpn === true && Exposure.ip && Exposure.ip === S.ip) Exposure.load();   // it looked up the VPN server before the VPN was spotted
@@ -1487,12 +1496,15 @@ const Exposure = {
     // instead (same as the Windows app). Not learned yet: say so rather than praise the VPN's server.
     const page = Nets.of(S.who);
     const onVpn = S.vpn === true || Nets.isVpn(page) || (!!Nets.home && !!page && !Nets.isHome(page, S.ip));
-    const ip = onVpn ? Nets.home?.ip || null : S.ip;
+    const ip = onVpn ? Nets.homeIp() : S.ip;
     this.ip = ip; this.vpnNoHome = onVpn && !ip;
     if (this.vpnNoHome) {
       S.shodan = null; Alerts.set('exposure', null);
-      v.innerHTML = '<span class="orb mu"></span><span class="mu">VPN ON — HOME NOT CHECKED YET</span>';
-      note.innerHTML = "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and press <b>R</b>: the app learns your home address and checks it from then on, even with the VPN on.";
+      const old = Nets.home?.ip;   // known, but not seen for 3+ days: it may belong to someone else now
+      v.innerHTML = `<span class="orb mu"></span><span class="mu">VPN ON — HOME NOT CHECKED ${old ? 'RECENTLY' : 'YET'}</span>`;
+      note.innerHTML = old
+        ? "Your VPN hides your home address, and the one the app last saw is more than 3 days old (providers change it now and then), so it isn't checked. Turn the VPN off once and press <b>R</b> to refresh it."
+        : "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and press <b>R</b>: the app learns your home address and checks it from then on, even with the VPN on.";
       ports.innerHTML = ''; vul.innerHTML = ''; Score.update(); return;
     }
     try {
@@ -1603,8 +1615,16 @@ const Machine = {
     Protocols.refreshEvidence();
     for (const job of [() => this.checkBrowser(browser, ver, list, os), () => this.checkNet(os, tz), () => this.checkPasskey(os), () => this.checkBlocker(), () => this.checkPrivate()])
       job().catch(() => { });   // each fills its own tile when done; none holds up the start
+    this.again = { browser, ver, list, os, tz, at: Date.now() };
     if (osNote && /ended/.test(osNote)) { Log.add('This PC runs <b>Windows 10</b>, which no longer gets free security updates. Upgrade to Windows 11 if the PC supports it.', 'bad'); Alerts.set('os', 'bad', 'Windows 10 unsupported', '#p-mach', 'Windows 10 no longer gets free security updates'); }
     return S.machine;
+  },
+  // Left open for days: once a day, check again whether the browser fell behind and the clock drifted.
+  recheck() {
+    const a = this.again; if (!a || Date.now() - a.at < 20 * 3600e3) return;
+    a.at = Date.now();
+    this.checkBrowser(a.browser, a.ver, a.list, a.os).catch(() => { });
+    this.checkNet(a.os, a.tz).catch(() => { });
   },
   // Fill a tile; 'warn' turns it yellow (something to fix, and the small line says how)
   tile(k, b, small, lvl) {
@@ -1640,7 +1660,7 @@ const Machine = {
       this.tile('br', name, `out of date — update: ${how}`, 'warn');
       Log.add(`<b>${esc(name)}</b> is out of date (the current version is ${latest}). Updates fix security holes that attackers use. Update: ${esc(how)}.`, 'warn');
       Alerts.set('browser', 'warn', 'Browser out of date', '#p-mach', 'Update your browser: ' + how);
-    } else this.tile('br', name, `version ${ver} · ${esr ? 'ESR, supported' : 'up to date'} ✓`);
+    } else { this.tile('br', name, `version ${ver} · ${esr ? 'ESR, supported' : 'up to date'} ✓`); Alerts.set('browser', null); }
   },
   // Clock (compared with Cloudflare's) and the encryption this browser uses
   async checkNet(os, tz) {
@@ -2648,7 +2668,7 @@ const Banner = {
       if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
       if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
       const o = Monitor.overall(Monitor.win * 60000);
-      return this.set('ok', 'ALL SYSTEMS NOMINAL', esc(`${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}no problems found · watching ${fmtDur(Date.now() - S.started)}`));
+      return this.set('ok', 'ALL SYSTEMS NORMAL', esc(`${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}no problems found · watching ${fmtDur(Date.now() - S.started)}`));
     }
     const worst = list[0].level;
     const title = list[0].title || { crit: 'ACT NOW', bad: 'FIX THIS', warn: 'WORTH A LOOK' }[worst];
@@ -2878,12 +2898,14 @@ const Watch = {
       // exit address to each website (ipify sees one, Cloudflare another), which isn't a change.
       const v6 = ip.includes(':'), prev = v6 ? S.ip6 : (this.seen ?? S.trace?.ip ?? S.ip);
       const changed = !!prev && ip !== prev;
-      if (!v6) this.seen = ip;
       // A new address on the same network (the VPN moving you to another of its servers,
       // or the provider renewing) is checked again quietly; only a different network is news.
       let sameNet = false;
       if (changed) { const [a, b] = await Promise.all([Nets.owner(prev), Nets.owner(ip)]); sameNet = Nets.same(a, b); }
-      if (changed && sameNet && !force && Date.now() - (this.full || 0) < 600000) return;   // same VPN, new exit: recheck at most every 10 minutes
+      // same VPN, new exit: recheck at most every 10 minutes. The new address isn't marked as seen yet,
+      // so a later round still sees the change and rechecks (Identity would otherwise keep the old address).
+      if (changed && sameNet && !force && Date.now() - (this.full || 0) < 600000) return;
+      if (!v6) this.seen = ip;
       if (changed || force) {
         this.full = Date.now();
         if (changed && !sameNet) Log.add(`Your internet address changed from <b>${esc(prev)}</b> to <b>${esc(ip)}</b>: a VPN switched on or off, or your provider reconnected. Rechecking…`, 'warn');
@@ -3371,7 +3393,7 @@ async function main() {
   await sleep(5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
   Score.update(); Banner.update();
   Watch.start(); KEV.refresh();
-  setInterval(() => { KEV.refresh(); Speed.autoMaybe(); }, 3600e3);   // left open for days: refresh CISA's list and run the daily test (the Windows app does the same)
+  setInterval(() => { KEV.refresh(); Speed.autoMaybe(); Machine.recheck(); }, 3600e3);   // left open for days: refresh CISA's list, run the daily test, recheck browser and clock (the Windows app does the same)
   await sleep(6000); Speed.autoMaybe();
 }
 /* Backup file: browsers keep saved data per web address (and per browser), so ticks don't
