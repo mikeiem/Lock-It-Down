@@ -949,7 +949,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
       <p><b>Watchdog.</b> While this page is open it rechecks your internet address every 2 minutes. If your VPN switches off, a VPN starts leaking your home address, or anything else turns red, the banner changes, the browser tab's title shows ✕ or ⚠, and if you turn on <b>🔔 desktop alerts</b> (Identity → Leak Check) a pop-up appears even when the tab is in the background.
         Lock It Down learns which network is your home by itself; if it guesses wrong, use the <b>this is my home internet / this is a VPN</b> links. <b>Hacker Watch</b> (in Exposure) shows CISA's newest attacks on home routers, cameras and NAS drives, with your router's brand first.</p>
       <p><b>How it works.</b> Everything runs inside your browser — nothing to install and no server of ours. The page talks directly to:
-        <b>ipwho.is</b> and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
+        <b>ipwho.is</b> (with <b>ip.sb</b> and <b>ipinfo.io</b> as backups) and <b>ipify</b> (your public IP, provider and city), <b>Cloudflare</b> (connection encryption, speed test, malware-domain lookups),
         <b>Google</b> and <b>Apple</b> (ping timing only), <b>Shodan InternetDB</b> (what scanners have seen at your IP), <b>Have I Been Pwned</b>
         (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check; ipwho.is is then asked who owns any second address it finds), and <b>GitHub</b> (CISA's list of security holes criminals are using, about once a day). Your ticks, plan speed, test history and which network is your home are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
@@ -1181,6 +1181,38 @@ const Boot = {
 /* =====================================================================
    IDENTITY — public IP, provider, location, encryption, leaks
    ===================================================================== */
+// Who runs an IP address (provider, network number, city, time zone). ipwho.is first; it
+// sometimes refuses with "too many requests", so ip.sb and ipinfo.io are backups. Every answer
+// is reshaped to ipwho.is's layout so the rest of the page needs no changes.
+const WhoIs = {
+  busy: 0,   // when ipwho.is last said "too many requests": skip it for 10 minutes
+  flag(cc) { return /^[A-Z]{2}$/i.test(cc || '') ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : ''; },
+  offset(id) { try { const m = new Date().toLocaleString('en-US', { timeZone: id, timeZoneName: 'longOffset' }).match(/GMT([+-])(\d\d):?(\d\d)?/); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 3600 + (+m[3] || 0) * 60) : (/GMT$/.test(new Date().toLocaleString('en-US', { timeZone: id, timeZoneName: 'longOffset' })) ? 0 : null); } catch { return null; } },
+  async get(ip = '') {
+    const q = ip ? '/' + encodeURIComponent(ip) : '';
+    if (Date.now() - this.busy > 600000) {
+      try {
+        const r = await fetchT('https://ipwho.is' + (q || '/'), {}, 6000);
+        if (r.status === 429) this.busy = Date.now();
+        else { const j = await r.json(); if (j && j.success !== false && j.ip) return j; }
+      } catch { }
+    }
+    try {
+      const j = await fetchT('https://api.ip.sb/geoip' + q, {}, 6000).then(r => r.json());
+      if (j?.ip) return { ip: j.ip, city: j.city || '', region: j.region || '', country: j.country || '', flag: { emoji: this.flag(j.country_code) },
+        connection: { asn: +j.asn || 0, org: j.organization || j.asn_organization || '', isp: j.isp || j.asn_organization || '', domain: '' },
+        timezone: { id: j.timezone || '', offset: j.timezone ? j.offset ?? this.offset(j.timezone) : null }, via: 'ip.sb' };
+    } catch { }
+    try {
+      const j = await fetchT('https://ipinfo.io' + q + '/json', {}, 6000).then(r => r.json());
+      if (j?.ip) { const m = (j.org || '').match(/^AS(\d+)\s*(.*)$/);
+        return { ip: j.ip, city: j.city || '', region: j.region || '', country: j.country || '', flag: { emoji: this.flag(j.country) },
+          connection: { asn: m ? +m[1] : 0, org: m ? m[2] : j.org || '', isp: m ? m[2] : j.org || '', domain: '' },
+          timezone: { id: j.timezone || '', offset: j.timezone ? this.offset(j.timezone) : null }, via: 'ipinfo.io' }; }
+    } catch { }
+    return null;
+  }
+};
 const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|m247|datacamp|leaseweb|choopa|vultr|contabo|cloudflare|zscaler|nord|express|proton|mullvad|surfshark|private internet|hosting|data ?center|server|vpn/i;
 /* Which network is home and which is a VPN. Learned by itself in this browser (and you can
    correct it), so the leak check can tell a real leak from two VPN addresses. */
@@ -1196,7 +1228,7 @@ const Nets = {
     if (ip === S.ip && S.who) return this.of(S.who);
     if (this.cache.has(ip)) return this.cache.get(ip);
     let o = null;
-    try { const j = await fetchT('https://ipwho.is/' + encodeURIComponent(ip), {}, 6000).then(r => r.json()); if (j && j.success !== false) o = this.of(j); } catch { }
+    const j = await WhoIs.get(ip); if (j) o = this.of(j);
     this.cache.set(ip, o); return o;
   },
   same(a, b) { if (!a || !b) return false; if (a.asn && b.asn) return a.asn === b.asn; return !!a.isp && a.isp.toLowerCase() === (b.isp || '').toLowerCase(); },
@@ -1228,7 +1260,7 @@ const Nets = {
 const Identity = {
   async load() {
     const [who, trace, v6, ipify] = await Promise.allSettled([
-      fetchT('https://ipwho.is/', {}, 7000).then(r => r.json()),
+      WhoIs.get(),
       fetchT('https://www.cloudflare.com/cdn-cgi/trace', {}, 7000).then(r => r.text()),
       fetchT('https://api6.ipify.org?format=json', {}, 4500).then(r => r.json()),
       fetchT('https://api.ipify.org?format=json', {}, 7000).then(r => r.json())
