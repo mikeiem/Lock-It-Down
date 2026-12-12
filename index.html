@@ -1780,6 +1780,22 @@ const Monitor = {
   async tick() {
     if (this.busy) return; this.busy = true;
     try {
+      // Asleep? Rounds come every few seconds (about once a minute in a hidden tab); one 2½+ minutes after
+      // the last means the computer slept or the tab was frozen. An open outage ends where it was last
+      // seen (it used to count the whole night), and the first minute after waking (Wi-Fi reconnecting)
+      // doesn't start a new one. Same rule as the Windows app.
+      const before = this.lastRound, start = Date.now(); this.lastRound = start;
+      if (before && start - before > 150000) {
+        this.wokeAt = start;
+        Log.add(`The computer was asleep (or this tab was paused) from ${hhmmss(new Date(before))} to ${hhmmss(new Date(start))}: that time isn't counted as an outage.`, 'info');
+        if (this.outage) {
+          const o = { start: this.outage.start, end: Math.max(this.outage.start, before) }; this.outages.push(o); if (this.outages.length > 500) this.outages.shift();
+          const all = store.get('outages', []); all.push(o); store.set('outages', all.slice(-300));
+          Log.add(`The internet outage that started at ${hhmmss(new Date(o.start))} was still going when the computer went to sleep; it lasted at least ${fmtDur(o.end - o.start)}.`, 'warn');
+          this.outage = null;
+        }
+        this.failStreak = 0;
+      }
       const res = await Promise.all(TARGETS.map(t => this.ping(t)));
       const now = Date.now(); let anyOk = false;
       // 1.1.1.1 silent three times in a row while another site answers → it's blocked here, not down
@@ -1798,7 +1814,8 @@ const Monitor = {
       });
       this.samples++;
       const down = !anyOk || navigator.onLine === false;
-      if (down) {
+      if (down && !this.outage && now - (this.wokeAt || 0) < 60000) { /* just woke up: still reconnecting */ }
+      else if (down) {
         if (this.failStreak === 0) this.firstFail = now;
         this.failStreak++;
         if (this.failStreak === 2 && !this.outage) {
