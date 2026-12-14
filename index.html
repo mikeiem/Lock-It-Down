@@ -424,13 +424,13 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   /* the grid: columns dissolve, panels re-ordered, most important first */
   #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;min-height:0}
   .colA,.colB,.colD{display:contents}
-  #p-score{order:1}#p-exp{order:2}#p-speed{order:3}#p-tools{order:4}#p-prot{order:5}
-  #p-id{order:6}#p-tele{order:7}#p-lib{order:8}#p-mach{order:9}#p-log{order:10}
+  #p-id{order:1}#p-exp{order:2}#p-score{order:3}#p-prot{order:4}#p-speed{order:5}
+  #p-tools{order:6}#p-tele{order:7}#p-lib{order:8}#p-mach{order:9}#p-log{order:10}
   #p-id,#p-mach,#p-exp{grid-row:auto}
   .colA[data-tab] #p-id,.colA[data-tab] #p-mach{display:flex}
   .ptabs button:not([aria-selected="true"]){display:none}
   .ptabs button{cursor:default;border-bottom-color:transparent!important;padding-left:0}
-  #p-speed,#p-prot,#p-tele,#p-lib,#p-tools{grid-column:1 / -1}
+  #p-speed,#p-prot,#p-tele,#p-lib,#p-tools,#p-score{grid-column:1 / -1}
   .pb,.tools,.sc-right{overflow:visible}
   #p-log .pb{max-height:22rem;overflow:auto}
   .ph{flex-wrap:wrap;row-gap:.25rem}
@@ -662,7 +662,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
   </header>
 
   <nav id="mnav" aria-label="Jump to a section">
-    <a href="#p-score">Score</a><a href="#p-exp">Exposure</a><a href="#p-speed">Speed</a><a href="#p-tools">Scanners</a><a href="#p-prot">Checklist</a><a href="#p-id">Identity</a><a href="#p-tele">Ping</a><a href="#p-lib">Library</a><a href="#p-mach">Device</a>
+    <a href="#p-id">Identity</a><a href="#p-exp">Exposure</a><a href="#p-score">Score</a><a href="#p-prot">Checklist</a><a href="#p-speed">Speed</a><a href="#p-tools">Scanners</a><a href="#p-tele">Ping</a><a href="#p-lib">Library</a><a href="#p-mach">Device</a>
   </nav>
 
   <!-- ================= MAIN GRID ================= -->
