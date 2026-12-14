@@ -310,7 +310,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .pi .dn{display:none;font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--gr)}
 .pi.done .imp{display:none}.pi.done .dn{display:inline-block}
 .ev{font-size:.74rem;margin-top:.25rem;line-height:1.4}
-.pintro{font-size:.74rem;color:var(--mu);margin:0 0 .55rem}.pintro b{color:var(--tx);font-weight:600}
+.pintro{font-size:.74rem;color:var(--mu);margin:0 0 .55rem}.visitnote{font-size:.76rem;color:var(--cy);margin:0 0 .5rem}.visitnote b{font-weight:600}.pintro b{color:var(--tx);font-weight:600}
 .why{font-size:.76rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
 .how{font-size:.78rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
 .how a{margin-right:.8rem;white-space:nowrap}
@@ -740,7 +740,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed test + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">⚡ Speed test<kbd>S</kbd></button></span></div>
         <div class="speed">
           <div class="sp-top"><span class="phase" id="phase">STANDING BY</span><span class="note" id="spServer"></span>
-            <label class="plan" style="margin-left:auto">I pay for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label>
+            <label class="plan" style="margin-left:auto"><span class="planWho">I pay</span> for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label>
             <label class="plan auto" title="Run this test by itself once a day when the page opens (uses about 1–2 GB on fast lines). Skipped on phone hotspots and data-saver connections."><input type="checkbox" id="autoSpeed"> auto daily</label></div>
           <div class="gwrap"><div class="gauge" id="gDown"></div></div>
           <div class="gwrap"><div class="gauge" id="gUp"></div></div>
@@ -894,7 +894,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         </section>
         <section class="setsec">
           <h3>YOUR INTERNET</h3>
-          <div class="setrow"><label>I pay for <input class="sel" id="setPlan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps download</label></div>
+          <div class="setrow"><label><span class="planWho">I pay</span> for <input class="sel" id="setPlan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps download</label></div>
           <p class="note">Speed tests are graded against this. Leave it empty if you don't know.</p>
           <div class="setrow"><label><input type="checkbox" id="setAutoSpeed"> Run a speed test by itself once a day</label></div>
           <p class="note">Uses about 1–2 GB on fast lines. Skipped on phone hotspots and data-saver connections.</p>
@@ -1248,6 +1248,7 @@ const Nets = {
   vpnAsns: store.get('vpnAsns', []),         // networks seen acting as a VPN
   vpnSeen: store.get('vpnSeen', 0),          // when a VPN was last seen
   guard: store.get('vpnGuard', null),        // warn when the VPN is off (unset = yes, once a VPN has been seen)
+  awayAsns: store.get('awayAsns', []),       // networks you said aren't home (a friend's house)
   cache: new Map(),
   of(w) { return w ? { asn: +w.connection?.asn || 0, org: w.connection?.org || '', isp: w.connection?.isp || '', city: w.city || '', tz: w.timezone?.offset ?? null } : null; },
   name(o) { if (!o) return 'unknown network'; const g = /^(private customer|customer|residential)?$/i; return shortOrg(!g.test(o.org) ? o.org : o.isp || (o.asn ? 'AS' + o.asn : 'unknown network'), o); },   // short: no trailing country
@@ -1272,6 +1273,8 @@ const Nets = {
   // Windows app): an older one may have been handed to someone else by now.
   homeIp() { const h = this.home; return h?.ip && h.at && Date.now() - h.at <= 3 * 864e5 ? h.ip : null; },
   isVpn(o) { return !!o?.asn && this.vpnAsns.includes(o.asn); },
+  isAway(o) { return !!o?.asn && this.awayAsns.includes(o.asn); },
+  setAway(o, on) { this.awayAsns = this.awayAsns.filter(a => a !== o?.asn); if (on && o?.asn) this.awayAsns.push(o.asn); store.set('awayAsns', this.awayAsns.slice(-50)); },
   vpnish(o) { return !!o && HOSTING.test(o.org + ' ' + o.isp); },
   setHome(o, ip, how) {
     this.home = { ip, at: Date.now(), asn: o?.asn || 0, isp: o?.isp || '', org: o?.org || '', name: this.name(o) }; store.set('homeNet', this.home);
@@ -1286,15 +1289,60 @@ const Nets = {
   // the "this is my home internet / this is a VPN" links
   correct(kind) {
     const page = this.of(S.who); if (!page || !S.ip) return;
-    if (kind === 'home') { this.vpnAsns = this.vpnAsns.filter(a => a !== page.asn); store.set('vpnAsns', this.vpnAsns); this.setHome(page, S.ip, 'set by you'); }
-    else {
+    if (kind === 'home') { this.vpnAsns = this.vpnAsns.filter(a => a !== page.asn); store.set('vpnAsns', this.vpnAsns); this.setAway(page, false); this.setHome(page, S.ip, 'set by you'); }
+    else if (kind === 'away') {
+      // a friend's house: test this network, and never learn it as your home
       if (this.isHome(page, S.ip)) { this.home = null; store.set('homeNet', null); }
-      this.sawVpn(page);
+      this.vpnAsns = this.vpnAsns.filter(a => a !== page.asn); store.set('vpnAsns', this.vpnAsns); this.setAway(page, true);
+      Log.add(`Noted: <b>${esc(this.name(page))}</b> isn't your home internet. Lock It Down now tests it as the home you're visiting.`, 'info');
+    } else {
+      if (this.isHome(page, S.ip)) { this.home = null; store.set('homeNet', null); }
+      this.setAway(page, false); this.sawVpn(page);
       Log.add(`Noted: <b>${esc(this.name(page))}</b> is a VPN. Turn the VPN off for a moment and press <b>R</b> so Lock It Down learns your real home address.`, 'info');
     }
     Leaks.run();
   }
 };
+/* Visiting someone else's home (a friend's Wi-Fi). When the internet here isn't your home's and doesn't
+   look like a VPN, Lock It Down tests THIS network (its address, open doors, speed) and keeps your plan
+   speed, checklist ticks, router, speed tests and outages apart: the visit gets its own, remembered for
+   30 days in case you come back. Same rule as the Windows app. */
+const Visit = {
+  on: false, d: store.get('visit', null),   // { key, name, at, plan, router, done, time, speed }
+  enter(o) {
+    const key = o?.asn ? 'AS' + o.asn : String(o?.isp || o?.org || '?').toLowerCase();
+    if (!this.d || this.d.key !== key || Date.now() - (this.d.at || 0) > 30 * 864e5)
+      this.d = { key, name: Nets.name(o), plan: '', router: 'other', done: {}, time: {}, speed: [] };
+    this.d.at = Date.now(); this.save();
+    if (!this.on) { this.on = true; this.changed(); }
+  },
+  leave() { if (this.on) { this.on = false; this.changed(); } },
+  save() { if (this.d) store.set('visit', this.d); },
+  get name() { return this.d?.name || 'this network'; },
+  // one line above the lists that are kept apart while visiting
+  note(what) { return this.on ? `<p class="visitnote">◈ <b>Visiting ${esc(this.name)}:</b> ${what}</p>` : ''; },
+  changed() {
+    for (const id of ['#plan', '#setPlan']) { const e = $(id); if (e) e.value = Plan.get() || ''; }
+    $$('.planWho').forEach(e => { e.textContent = this.on ? 'They pay' : 'I pay'; });
+    const last = Speed.history[Speed.history.length - 1];
+    Gauge.set($('#gDown'), last ? last.down : null); Gauge.set($('#gUp'), last ? last.up : null);
+    Speed.renderSummary(); Speed.renderHistory();
+    Protocols.show(Protocols.tab); Library.show(Library.cat); KEV.render(); Basic.renderMust?.();
+    Score.update(); Banner.update?.();
+  }
+};
+// The download speed you pay for (while visiting: what that home pays for)
+const Plan = {
+  get() { return +(Visit.on ? Visit.d.plan : store.get('plan', '')) || 0; },
+  set(v) { if (Visit.on) { Visit.d.plan = v; Visit.save(); } else store.set('plan', v); }
+};
+// The address the Exposure check looks up: on a VPN your home's own (the page's is the VPN company's
+// server); at home or visiting, the one this page sees.
+function exposureTarget() {
+  const page = Nets.of(S.who);
+  const onVpn = !S.away && (S.vpn === true || Nets.isVpn(page) || (!!Nets.home && !!page && !Nets.isHome(page, S.ip)));
+  return { onVpn, ip: onVpn ? Nets.homeIp() : S.ip };
+}
 const Identity = {
   async load() {
     const [who, trace, v6, ipify] = await Promise.allSettled([
@@ -1318,7 +1366,7 @@ const Identity = {
     if (w) $('#iploc').innerHTML = `<span class="flag">${esc(w.flag?.emoji || '')}</span>${esc([w.city, w.region, w.country].filter(Boolean).join(', '))}`;
     else $('#iploc').innerHTML = `<span class="mu">Location service unreachable${t?.loc ? ' · country ' + esc(t.loc) : ''}</span>`;
     const org = w?.connection?.org || '', isp = w?.connection?.isp || '';
-    const away = (Nets.home ? !Nets.isHome(Nets.of(w), S.ip) : false) || Nets.isVpn(Nets.of(w)) || S.vpn === true;   // not your home network
+    const away = !S.away && ((Nets.home ? !Nets.isHome(Nets.of(w), S.ip) : false) || Nets.isVpn(Nets.of(w)) || S.vpn === true);   // not your home network (a friend's house is still a home)
     const hosting = HOSTING.test(org + ' ' + isp) || t?.warp === 'on' || t?.warp === 'plus' || away;
     const ipTz = w?.timezone?.offset, myTz = -new Date().getTimezoneOffset() * 60;
     const tzMatch = ipTz == null ? null : ipTz === myTz;
@@ -1327,7 +1375,7 @@ const Identity = {
       ['Provider', w ? `<span title="${esc((org || isp) + (isp && org && isp !== org ? ' · via ' + isp : ''))}">${esc(shortOrg(org || isp, w))}</span>` : '<span class="mu">—</span>', 'one'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
       ['IPv6', S.ip6 ? `${esc(S.ip6)}` : S.vpn === true || hosting ? `${lv('ok', 'blocked by your VPN')} <small>that's safer: nothing slips around it</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
-      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider'), 'one'],
+      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
       ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
@@ -1441,26 +1489,36 @@ const Leaks = {
       }
     }
     // VPN on or off, when the two routes agreed
+    // Not home and not a VPN = someone else's home internet (a friend's Wi-Fi): test it as the home you're visiting
+    let away = false;
     if (vpn === null && S.ip && page) {
-      if (Nets.home) vpn = !Nets.isHome(page, S.ip);
-      else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) vpn = true;
-      else if (page.tz == null || page.tz === -new Date().getTimezoneOffset() * 60) { Nets.setHome(page, S.ip, 'learned'); vpn = false; }
+      const vpnLike = Nets.vpnish(page) || warp || Nets.isVpn(page), localTz = page.tz == null || page.tz === -new Date().getTimezoneOffset() * 60;
+      if (Nets.home && Nets.isHome(page, S.ip)) vpn = false;
+      else if (Nets.isAway(page)) { vpn = false; away = true; }   // you said so
+      else if (vpnLike) vpn = true;
+      else if (Nets.home && localTz) { vpn = false; away = true; }
+      else if (Nets.home) vpn = true;   // another time zone: a VPN server somewhere else
+      else if (localTz) { Nets.setHome(page, S.ip, 'learned'); vpn = false; }
     }
     if (vpn === true && page) Nets.sawVpn(page);
     if (vpn === false && page && Nets.isHome(page, S.ip)) Nets.noteHome(S.ip);
-    if (was != null && vpn != null && was !== vpn) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
-    S.vpn = vpn; S.leakLv = leak?.[0] || null;
-    if (vpn === true && Exposure.ip && Exposure.ip === S.ip) Exposure.load();   // it looked up the VPN server before the VPN was spotted
+    if (away && !Visit.on) Log.add(`<b>Visiting ${esc(Nets.name(page))}</b>: this isn't your home internet, so Lock It Down now tests this network (its address, open doors and speed). Your plan speed, checklist ticks, router and speed tests are kept apart until you're home. Is it a VPN? Use “this is a VPN” in Leak Check.`, 'info');
+    else if (!away && Visit.on && vpn != null) Log.add(vpn ? 'Left the network you were visiting: now on a VPN.' : "Back on your home internet: your own checklist, plan speed and speed tests are back.", 'info');
+    else if (was != null && vpn != null && was !== vpn && !S.away) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
+    S.vpn = vpn; S.leakLv = leak?.[0] || null; S.away = away;
+    if (away) Visit.enter(page); else if (vpn != null) Visit.leave();
+    if (Exposure.at && exposureTarget().ip !== Exposure.ip) Exposure.load();   // it looked up the wrong address before the VPN (or a visit) was spotted
     const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak;
     chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
       : leak ? lv(leak[0], 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
+      : away ? `<span class="info">◈ VISITING</span> <small>testing ${esc(Visit.name)}, not your home</small>`
       : vpn ? lv('ok', 'VPN ON') + ' <small>your home address is hidden</small>'
       : Nets.guardOn ? lv('bad', 'VPN OFF') + ' <small>websites see your home address</small>'
       : '<span class="info">◈ NO VPN</span> <small>home internet</small>';
     rows.unshift(['VPN', this.vpnCell(vpn, page)]);
     if (leak && leak[0] !== 'warn') rows.push(['How to fix', `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then press R.</small>`]);
     Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
-    Alerts.set('vpn', vpn === false && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
+    Alerts.set('vpn', vpn === false && !away && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
     rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off</span> <small>use Brave, DuckDuckGo or Firefox</small>']);
     rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">allowed</span> <small>block in Settings</small>' : lv('ok', 'cookies blocked')]);
@@ -1471,11 +1529,12 @@ const Leaks = {
   vpnCell(vpn, page) {
     const nm = page ? Nets.name(page) : '', where = page ? esc(page.city && !nm.includes(page.city) ? nm + ', ' + page.city : nm) : '';
     let s;
-    if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}, not your home</small>`;
+    if (S.away) s = `<span class="info">◈ visiting</span> <small>${where} isn't your home internet: Lock It Down is testing this network</small>`;
+    else if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}, not your home</small>`;
     else if (vpn === false) s = Nets.guardOn ? `${lv('bad', 'OFF')} <small>sites see your home internet (${where}). Turn your VPN back on.</small>` : `<span class="info">◈ not in use</span> <small>sites see your home internet (${where})</small>`;
     else s = '<span class="mu">can\'t tell</span>';
     const guard = Nets.vpnSeen ? `<label class="chk"><input type="checkbox" id="vpnGuard"${Nets.guardOn ? ' checked' : ''}> warn me if my VPN is off</label>` : '';
-    return `${s}<span class="netfix">wrong? <a href="#" data-net="home">this is my home internet</a> · <a href="#" data-net="vpn">this is a VPN</a></span>${guard}`;
+    return `${s}<span class="netfix">wrong? <a href="#" data-net="home">this is my home internet</a> · <a href="#" data-net="vpn">this is a VPN</a>${S.away ? '' : ` · <a href="#" data-net="away">I'm visiting</a>`}</span>${guard}`;
   },
   watchCell() {
     const n = 'Notification' in window ? Notification.permission : 'none';
@@ -1512,9 +1571,7 @@ const Exposure = {
     if (!S.ip) { v.innerHTML = '<span class="orb mu"></span><span class="mu">NO IP — CANNOT SCAN</span>'; S.shodan = null; return; }
     // On a VPN the page's address is the VPN company's server, so look up the home's own address
     // instead (same as the Windows app). Not learned yet: say so rather than praise the VPN's server.
-    const page = Nets.of(S.who);
-    const onVpn = S.vpn === true || Nets.isVpn(page) || (!!Nets.home && !!page && !Nets.isHome(page, S.ip));
-    const ip = onVpn ? Nets.homeIp() : S.ip;
+    const { onVpn, ip } = exposureTarget(), visiting = S.away === true;
     this.ip = ip; this.vpnNoHome = onVpn && !ip; this.at = Date.now(); this.onVpn = onVpn;
     if (this.vpnNoHome) {
       S.shodan = null; Alerts.set('exposure', null);
@@ -1541,15 +1598,15 @@ const Exposure = {
     const vulns = d.vulns || [];
     // dangerous open ports or known vulnerabilities = act now; other open ports = worth a look
     let cls, text, alert = null;
-    if (vulns.length) { cls = 'crit'; text = `${vulns.length} KNOWN VULNERABILIT${vulns.length > 1 ? 'IES' : 'Y'} AT YOUR IP`; alert = `${vulns.length} known vulnerabilit${vulns.length > 1 ? 'ies' : 'y'}`; }
+    if (vulns.length) { cls = 'crit'; text = `${vulns.length} KNOWN VULNERABILIT${vulns.length > 1 ? 'IES' : 'Y'} AT ${visiting ? 'THIS' : 'YOUR'} IP`; alert = `${vulns.length} known vulnerabilit${vulns.length > 1 ? 'ies' : 'y'}`; }
     else if (risky.length) { cls = 'crit'; text = `${risky.length} DANGEROUS DOOR${risky.length > 1 ? 'S' : ''} OPEN`; alert = `Port${risky.length > 1 ? 's' : ''} ${risky.slice(0, 3).join(', ')}${risky.length > 3 ? '…' : ''} open`; }
     else if ((d.ports || []).length) { cls = 'warn'; text = `${d.ports.length} OPEN PORT${d.ports.length > 1 ? 'S' : ''} SEEN`; alert = `${d.ports.length} open port${d.ports.length > 1 ? 's' : ''}`; }
     else { cls = 'ok'; text = 'NO OPEN DOORS ON RECORD'; }
-    Alerts.set('exposure', alert ? cls : null, alert, '#p-exp', 'What Shodan has recorded at your address — see Exposure');
+    Alerts.set('exposure', alert ? cls : null, alert, '#p-exp', visiting ? "What Shodan has recorded at this home's address — see Exposure" : 'What Shodan has recorded at your address — see Exposure');
     v.innerHTML = `<span class="orb ${cls === 'crit' ? 'bad' : cls}"></span><span class="${cls}">${LV[cls]} ${text}</span>`;
     note.innerHTML = d.none
-      ? `Shodan scans the whole internet every week and has <b>nothing</b> recorded at your ${onVpn ? 'home address (' + esc(ip) + ', looked up while your VPN is on)' : 'address'} — scanners found no open doors. 👽 Excellent.`
-      : `Shodan's scanners recorded this at your ${onVpn ? 'home address ' + esc(ip) : 'address'}${d.hostnames?.length ? ` (${esc(d.hostnames.slice(0, 2).join(', '))})` : ''}. It can be days old — confirm with ShieldsUP!. <a href="https://www.shodan.io/host/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Full Shodan record ↗</a>`;
+      ? `Shodan scans the whole internet every week and has <b>nothing</b> recorded at ${onVpn ? 'your home address (' + esc(ip) + ', looked up while your VPN is on)' : visiting ? `this home's address (${esc(Visit.name)})` : 'your address'} — scanners found no open doors. 👽 Excellent.`
+      : `Shodan's scanners recorded this at ${onVpn ? 'your home address ' + esc(ip) : visiting ? `this home's address (${esc(Visit.name)})` : 'your address'}${d.hostnames?.length ? ` (${esc(d.hostnames.slice(0, 2).join(', '))})` : ''}. It can be days old — confirm with ShieldsUP!. <a href="https://www.shodan.io/host/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Full Shodan record ↗</a>`;
     ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; const c = info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''; return `<span class="chip ${c}" title="${esc(info[0])}">${c ? LV[c] + ' ' : ''}${p} · ${esc(info[0])}</span>`; }).join('');
     vul.innerHTML = vulns.length ? `<b class="crit">⚠ Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
       : (d.tags?.length ? `<span class="mu">Tags: ${esc(d.tags.join(', '))}</span>` : '');
@@ -1781,7 +1838,7 @@ const Monitor = {
     let resolveFirst; this.firstTick = new Promise(r => resolveFirst = r); this._first = resolveFirst;
     addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'crit'); this.tick(); });
     addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); this.tick(); });
-    const prev = store.get('outages', []);
+    const prev = store.get('outages', []).filter(o => !o.away);
     if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString()}).`, 'info');
     this.loop();
   },
@@ -1808,7 +1865,7 @@ const Monitor = {
         Log.add(`The computer was asleep (or this tab was paused) from ${hhmmss(new Date(before))} to ${hhmmss(new Date(start))}: that time isn't counted as an outage.`, 'info');
         if (this.outage) {
           const o = { start: this.outage.start, end: Math.max(this.outage.start, before) }; this.outages.push(o); if (this.outages.length > 500) this.outages.shift();
-          const all = store.get('outages', []); all.push(o); store.set('outages', all.slice(-300));
+          this.keep(o);
           Log.add(`The internet outage that started at ${hhmmss(new Date(o.start))} was still going when the computer went to sleep; it lasted at least ${fmtDur(o.end - o.start)}.`, 'warn');
           this.outage = null;
         }
@@ -1843,7 +1900,7 @@ const Monitor = {
       } else {
         if (this.outage) {
           const o = { start: this.outage.start, end: now }; this.outages.push(o); if (this.outages.length > 500) this.outages.shift();
-          const all = store.get('outages', []); all.push(o); store.set('outages', all.slice(-300));
+          this.keep(o);
           Log.add(`<b>UPLINK RESTORED</b> after ${fmtDur(o.end - o.start)} of downtime.`, 'ok'); Sound.good();
           this.since = now;
         } else if (this.failStreak === 1) Log.add('Blip: every relay missed one measurement, then answered again.', 'warn');
@@ -1865,10 +1922,12 @@ const Monitor = {
     if (!st.length) return null;
     return { avg: mean(st.map(s => s.avg).filter(v => v != null)), jit: mean(st.map(s => s.jit).filter(v => v != null)), loss: mean(st.map(s => s.loss)), best: Math.min(...st.map(s => s.avg ?? 1e9)) };
   },
+  // saved for the history; while visiting, tagged with that network so it isn't counted as yours
+  keep(o) { const all = store.get('outages', []); all.push(Visit.on ? { ...o, away: Visit.d.key } : o); store.set('outages', all.slice(-300)); },
   // Internet drops today and in the last 7 days, from this browser's outage log (seen while the page was open)
   drops() {
     const now = Date.now(), day0 = new Date().setHours(0, 0, 0, 0), week0 = day0 - 6 * 864e5;
-    const all = store.get('outages', []).concat(this.outage ? [{ start: this.outage.start, end: now }] : []);
+    const all = store.get('outages', []).filter(o => Visit.on ? o.away === Visit.d.key : !o.away).concat(this.outage ? [{ start: this.outage.start, end: now }] : []);
     const wk = all.filter(o => o.start >= week0);
     return { today: wk.filter(o => o.start >= day0).length, week: wk.length, longest: Math.max(0, ...wk.map(o => o.end - o.start)) };
   },
@@ -2038,11 +2097,15 @@ const Gauge = {
 const SCALES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
 const fmtScale = v => v >= 1000 ? (v / 1000) + 'G' : String(Math.round(v));
 const Speed = {
-  running: false, history: store.get('speedHistory', []), upBlob: null,
+  running: false, homeHist: store.get('speedHistory', []), upBlob: null,
+  // visiting: that home's own tests, so they don't mix with yours
+  get history() { return Visit.on ? Visit.d.speed : this.homeHist; },
+  set history(v) { if (Visit.on) Visit.d.speed = v; else this.homeHist = v; },
+  save() { if (Visit.on) Visit.save(); else store.set('speedHistory', this.homeHist); },
   init() {
     Gauge.make($('#gDown'), 'DOWNLOAD', ['#3cf2ff', '#b48cff']); Gauge.make($('#gUp'), 'UPLOAD', ['#b48cff', '#ff7ad9']);
-    const plan = store.get('plan', ''); $('#plan').value = plan || '';
-    $('#plan').addEventListener('input', e => { store.set('plan', +e.target.value || ''); this.renderSummary(); });
+    const plan = Plan.get(); $('#plan').value = plan || '';
+    $('#plan').addEventListener('input', e => { Plan.set(+e.target.value || ''); this.renderSummary(); });
     $('#autoSpeed').checked = store.get('autoSpeed', !TOUCH);
     $('#autoSpeed').addEventListener('change', e => { store.set('autoSpeed', e.target.checked); if (!e.target.checked) this.autoCancel = true; Log.add(`Daily automatic speed test ${e.target.checked ? 'ON' : 'OFF'}.`, 'info'); });
     const last = this.history[this.history.length - 1];
@@ -2061,7 +2124,8 @@ const Speed = {
   counting: false, autoCancel: false,
   async autoMaybe() {
     const last = this.history[this.history.length - 1], c = navigator.connection;
-    if (!store.get('autoSpeed', !TOUCH) || this.running || this.counting || Monitor.outage) return;
+    // never on someone else's internet without asking: a test can use 1–2 GB of their data
+    if (!store.get('autoSpeed', !TOUCH) || this.running || this.counting || Monitor.outage || Visit.on) return;
     if (last && Date.now() - last.t < 20 * 3600e3) return;
     if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. Press <b>S</b> to run it anyway.', 'info'); return; }
     this.counting = true; this.autoCancel = false;
@@ -2146,7 +2210,7 @@ const Speed = {
       const dl = median(d.loaded), ul = median(u.loaded);
       const worst = Math.max(dl ?? idleMs, ul ?? idleMs);
       const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', vpn: S.vpn === true, gb: (d.bytes + u.bytes) / 1e9 };
-      this.history.push(res); this.history = this.history.slice(-40); store.set('speedHistory', this.history);
+      this.history.push(res); this.history = this.history.slice(-40); this.save();
       this.phase(`COMPLETE · ${new Date(res.t).toLocaleTimeString()}`);
       Log.add(`Speed test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
       Sound.good();
@@ -2184,8 +2248,8 @@ const Speed = {
       "Plug the computer into the router with a cable if you can, and test again. Still slow? Turn the router and modem off for 30 seconds, test again, then call your internet provider: this page keeps every test as proof. If your plan changed, update it in Settings.";
     Alerts.set('plan', gl === 'ok' ? null : gl, plan ? `Speed ${Math.round(last.down / plan * 100)}% of plan` : `Speed ${fmtMbps(last.down)} Mbps`, '#p-speed', plan ? `Last test reached ${Math.round(last.down / plan * 100)}% of the ${plan} Mbps you pay for` : `Last test reached ${fmtMbps(last.down)} Mbps`);
     $('#planNote').innerHTML = plan
-      ? `Delivering ${lv(pl, '<b>' + Math.round(last.down / plan * 100) + '%</b>')} of the ${plan} Mbps you pay for. ${esc(bloatTip)}`
-      : esc(bloatTip) + ' <span class="mu">Enter your plan speed to grade your provider.</span>';
+      ? `Delivering ${lv(pl, '<b>' + Math.round(last.down / plan * 100) + '%</b>')} of the ${plan} Mbps ${Visit.on ? 'they pay' : 'you pay'} for. ${esc(bloatTip)}`
+      : esc(bloatTip) + (Visit.on ? ' <span class="mu">Ask what speed this home pays for and enter it to grade their provider.</span>' : ' <span class="mu">Enter your plan speed to grade your provider.</span>');
   },
   renderHistory() {
     const h = this.history.slice(-14); const max = Math.max(1, ...h.map(r => Math.max(r.down, r.up)));
@@ -2429,9 +2493,10 @@ const ROUTERS = {
 };
 const COMMON_HOSTS = ['192.168.1.1', '192.168.0.1', '10.0.0.1'];
 const Router = {
-  key: store.get('routerBrand', 'other'),
+  homeKey: store.get('routerBrand', 'other'),
+  get key() { return Visit.on ? Visit.d.router || 'other' : this.homeKey; },   // visiting: that home's router
   get cur() { return ROUTERS[this.key] || ROUTERS.other; },
-  set(k) { this.key = ROUTERS[k] ? k : 'other'; store.set('routerBrand', this.key); },
+  set(k) { k = ROUTERS[k] ? k : 'other'; if (Visit.on) { Visit.d.router = k; Visit.save(); } else { this.homeKey = k; store.set('routerBrand', k); } },
   // The full how-to for a checklist item, with this brand's menu path in front.
   how(it) {
     const r = this.cur, path = it.k && r.p[it.k];
@@ -2573,20 +2638,24 @@ const Evidence = {
 };
 
 const Protocols = {
-  done: store.get('protocols', {}), tab: store.get('protocolTab', 0),
+  homeDone: store.get('protocols', {}), tab: store.get('protocolTab', 0),
+  // visiting: that home's own ticks, kept apart from yours
+  get done() { return Visit.on ? Visit.d.done : this.homeDone; },
+  get time() { return Visit.on ? Visit.d.time : this.homeTime; },
+  save() { if (Visit.on) Visit.save(); else { store.set('protocols', this.homeDone); store.set('protTime', this.homeTime); } },
   // when each item was ticked (ms). Ticks from before dates were kept count from the first visit that sees them.
   // After 6 months Basic asks for a quick "still done?" check, like the Windows app.
-  time: store.get('protTime', {}), STALE_DAYS: 183,
+  homeTime: store.get('protTime', {}), STALE_DAYS: 183,
   stale(id) { return !!this.done[id] && Date.now() - (this.time[id] || Date.now()) > this.STALE_DAYS * 864e5; },
   stillDone() {
     const ids = Object.keys(this.done).filter(id => this.stale(id)); ids.forEach(id => { this.time[id] = Date.now(); });
-    store.set('protTime', this.time);
+    this.save();
     Log.add(`Checklist: you confirmed ${ids.length} item${ids.length === 1 ? ' is' : 's are'} still done.`, 'ok');
   },
   init() {
     let added = false;
     for (const id of Object.keys(this.done)) if (!this.time[id]) { this.time[id] = Date.now(); added = true; }
-    if (added) store.set('protTime', this.time);
+    if (added) this.save();
     $('#ptabs').innerHTML = PROTOCOLS.map((p, i) => `<button class="tab" data-i="${i}">${p.name}<span></span><em class="bar"><i></i></em></button>`).join('');
     $$('#ptabs .tab').forEach(b => b.addEventListener('click', () => this.show(+b.dataset.i)));
     this.show(this.tab);
@@ -2606,7 +2675,7 @@ const Protocols = {
     }
     const where = { router: 'your router', pc: "your computer's settings", acct: 'your accounts', home: 'your phones and smart devices' }[p.id];
     const intro = `<p class="pintro">This page <b>can't see inside ${where}</b>, so everything starts unticked. Check each item (<b>▸ how</b> shows where) and tick the ones already done. MUST · SHOULD · NICE = how much it matters.</p>`;
-    $('#pbody').innerHTML = consoles + intro + '<ul class="plist">' + p.items.map(it => `
+    $('#pbody').innerHTML = Visit.note("ticks here are for this home only; yours are kept for when you're back.") + consoles + intro + '<ul class="plist">' + p.items.map(it => `
       <li class="pi ${this.done[it.id] ? 'done' : ''}" id="pi-${it.id}">
         <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
         <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span></div>
@@ -2629,9 +2698,9 @@ const Protocols = {
     this.renderTabs();
   },
   toggle(id) {
-    this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id]; store.set('protocols', this.done);
+    this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
     if (this.done[id]) this.time[id] = Date.now(); else delete this.time[id];
-    store.set('protTime', this.time);
+    this.save();
     const li = $('#pi-' + id); if (li) { li.classList.toggle('done', !!this.done[id]); li.querySelector('.hex').setAttribute('aria-checked', String(!!this.done[id])); }
     if (this.done[id]) Sound.tone(880, .08, 'triangle', .04);
     this.renderTabs(); Score.update(); Basic.renderMust();
@@ -3107,7 +3176,7 @@ function buildReport() {
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
   const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · MUST' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
   $('#report').innerHTML = `
-    <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}</div>
+    <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}${Visit.on ? ` · for the home you're visiting: ${esc(Visit.name)}` : ''}</div>
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
@@ -3126,7 +3195,7 @@ function toggleFull() { if (!document.fullscreenElement) document.documentElemen
    VPN warning in Identity, Sound in the header); both stay in step. */
 const Settings = {
   fill() {
-    $('#setPlan').value = store.get('plan', '') || '';
+    $('#setPlan').value = Plan.get() || '';
     $('#setAutoSpeed').checked = $('#autoSpeed').checked;
     $('#setInt').value = String(Monitor.interval);
     $('#setRouter').innerHTML = Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('');
@@ -3282,7 +3351,7 @@ const PLAIN_FIX = {
 };
 const PLAIN_ALERT = {
   vpn: 'Your VPN is off, so websites can see your home address. Turn it back on.',
-  exposure: 'Internet scanners have seen an open door at your home address. Ask someone handy to run ShieldsUP! (Advanced → Exposure).',
+  exposure: 'Internet scanners have seen an open door at this internet address. Ask someone handy to run ShieldsUP! (Advanced → Exposure).',
   os: 'This computer runs Windows 10, which no longer gets free security updates. Plan to upgrade or replace it.',
   bloat: 'Video calls and games may stutter when someone in the house downloads. A router setting called QoS / Smart Queue fixes it.',
   plan: "Your internet is slower than the speed you pay for. Run the test again with a cable; if it's still slow, call your provider.",
@@ -3332,7 +3401,7 @@ const Basic = {
     if (!$('#bMust')) return;
     const groups = this.musts(), mac = this.isMac();
     const names = { top: 'START HERE · MOST THEFT BEGINS WITH A CALL OR AN EMAIL', router: 'YOUR ROUTER', pc: 'THIS COMPUTER', acct: 'YOUR ACCOUNTS', home: 'PHONES & FAMILY' };
-    $('#bMust').innerHTML = groups.map(({ p, items }) => {
+    $('#bMust').innerHTML = Visit.note("ticks here are for this home only; yours are kept for when you're back.") + groups.map(({ p, items }) => {
       const done = items.filter(i => Protocols.done[i.id]).length;
       const router = p.id === 'router' ? `<label class="brouter">My router: <select class="sel" id="bRouter" title="Pick your router so the steps match its menus">${Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>` : '';
       return `<div class="bgrp"><div class="subh">${names[p.id] || p.name} <em>${done} of ${items.length} done</em></div>${router}<ul class="blist">` + items.map(it => {
@@ -3416,11 +3485,11 @@ const Basic = {
     else { const deg = Monitor.degraded(), o = Monitor.overall(5 * 60000);
       net = deg ? row('Internet', 'warn', 'Working, but slow or patchy right now', esc(deg) + ' · ' + dropLine)
                 : row('Internet', drops.today ? 'warn' : 'ok', 'Working well' + (o?.avg != null ? ` · answering in ${fmtMs(o.avg)}` : ''), dropLine); }
-    const last = Speed.history[Speed.history.length - 1], plan = +store.get('plan', 0) || 0;
+    const last = Speed.history[Speed.history.length - 1], plan = Plan.get();
     let sp;
     if (Speed.running) sp = row('Speed', 'pend', 'Testing… about 30 seconds');
     else if (last) sp = row('Speed', last.down / (plan || 100) >= .6 ? 'ok' : 'warn', `<b>${fmtMbps(last.down)}</b> Mbps download · <b>${fmtMbps(last.up)}</b> upload`,
-      (plan ? `${Math.round(last.down / plan * 100)}% of your ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + ` · tested ${when(last.t)}${last.vpn ? ' · VPN on' : ''}`);
+      (plan ? `${Math.round(last.down / plan * 100)}% of ${Visit.on ? 'their' : 'your'} ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + ` · tested ${when(last.t)}${last.vpn ? ' · VPN on' : ''}`);
     else sp = row('Speed', 'unk', 'Not tested yet', 'Press Test my speed to see how fast your internet is.');
     // lag when busy (bufferbloat): every speed test measures it; hover the caption for what it means
     let lag;
@@ -3428,6 +3497,7 @@ const Basic = {
       lag = row('Lag when busy', gc, `Grade ${last.grade} · +${Math.round(last.bloat)} ms`, gc === 'ok' ? 'Video calls and games stay smooth while someone downloads.' : 'Video calls may stutter while someone downloads.'); }
     else lag = row('Lag when busy', 'unk', 'Not tested yet', 'The speed test measures it too.');
     const vpnRow = S.leakLv === 'crit' || S.leakLv === 'bad' ? row('VPN', 'bad', 'On, but it may be leaking your home address', 'See Advanced → Leak Check')
+      : S.away ? row('VPN', 'off', `Visiting ${esc(Visit.name)}`, "Testing this network, not yours. Your checklist, plan speed and speed tests are kept apart.")
       : S.vpn === true ? row('VPN', 'ok', 'On · websites see the VPN, not your home address')
       : S.vpn === false ? (Nets.guardOn ? row('VPN', 'warn', 'Off · websites can see your home address') : row('VPN', 'off', 'Not in use'))
       : row('VPN', 'pend', 'Checking…');
@@ -3452,7 +3522,7 @@ const Basic = {
     else if (sh === null) doors = row('Open doors', 'unk', "The internet scanner database didn't answer", 'The page tries again by itself');
     else { const al = Alerts.items.get('exposure');
       doors = al ? row('Open doors', al.level === 'crit' || al.level === 'bad' ? 'bad' : 'warn', esc(al.text), 'Seen by internet scanners · Advanced → Exposure shows how to close them')
-                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at your home address · looked up ${when(Exposure.at)}${Exposure.onVpn ? ' through the VPN' : ''}`); }
+                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at ${S.away ? "this home's" : 'your home'} address · looked up ${when(Exposure.at)}${Exposure.onVpn ? ' through the VPN' : ''}`); }
     let kev;
     if (!KEV.data) kev = row('Router flaws', 'pend', "Fetching CISA's list of flaws under attack…");
     else {
@@ -3562,7 +3632,7 @@ const Backup = {
     a.download = `lock-it-down-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    const ticks = Object.keys(Protocols.done).length;
+    const ticks = Object.keys(Protocols.homeDone).length;
     Log.add(`Backup saved: ${ticks} ticked item${ticks === 1 ? '' : 's'} plus your settings. Use <b>⇧ Load</b> to put them back in any browser.`, 'info');
   },
   async load(file) {
