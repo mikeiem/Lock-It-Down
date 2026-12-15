@@ -601,6 +601,18 @@ html.basic #p-tools .ph .code{display:none}
 .setrow input[type=number]{width:7rem}
 .setsec .note{font-size:.82rem;color:var(--mu);line-height:1.5;margin:.2rem 0 0}
 #settings .ovbox{width:min(60rem,92vw)}
+.safebtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;justify-content:space-between}
+.safebtn>div{flex:1 1 16rem}.safebtn h3{margin-bottom:.3rem}
+#safety{z-index:81}#safety .ovbox{width:min(56rem,92vw);overflow:hidden}#safety .pb{overflow:auto}
+.safe{max-width:none}.safe .lead{font-size:1.02rem;margin:0}.safe .lead b.ok{color:var(--gr)}
+.safe h4{margin:1.15rem 0 .35rem;color:var(--cy)}.safe h4.warn{color:var(--am);margin:0 0 .2rem}
+.safe ul{margin:0 0 0 1.2rem;display:grid;gap:.3rem}.safe ul li{list-style:disc}
+.safe li,.safe dd{font-size:.9rem;line-height:1.55;color:var(--tx)}
+.safe p{margin-top:0}.safe a{color:var(--cy)}
+.safe dl{display:grid;grid-template-columns:minmax(9rem,14rem) 1fr;gap:.4rem 1.2rem;margin-top:.5rem}
+.safe dt{font-weight:700;font-size:.9rem;line-height:1.55;color:var(--tx);overflow-wrap:anywhere}.safe dd{margin:0}
+.safe .sfnote{margin-top:.9rem;padding:.7rem 1rem;border:1px solid rgba(255,230,0,.35);background:rgba(255,230,0,.05)}
+@media(max-width:640px){.safe dl{grid-template-columns:1fr;gap:0}.safe dd{margin-bottom:.55rem}}
 @media (max-width:1100px){
   html.basic #app{padding:.6rem .6rem 1.5rem}
   html.basic #basic{grid-template-columns:minmax(0,1fr)}
@@ -881,6 +893,11 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
     <div class="ph"><span class="code">ZΞ-⚙</span><h2>SETTINGS</h2><span class="sub">Saved in this browser only</span><span class="acts"><button class="btn small" id="btnSetClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <div class="setgrid">
+        <section class="setsec safebtn">
+          <div><h3>IS THIS SAFE TO RUN?</h3>
+          <p class="note">What Lock It Down can and can't do, every service it talks to, and what they see.</p></div>
+          <button class="btn hot" id="btnSafe">🛡 Is this safe?</button>
+        </section>
         <section class="setsec">
           <h3>VIEW</h3>
           <div role="radiogroup" aria-label="Which view opens first">
@@ -926,6 +943,58 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
   </article>
 </div>
 
+<!-- ================= IS THIS SAFE? =================
+     Keep this list in step with the fetchT() calls below, and with the HUD's Form1.SafetyInfo.vb. -->
+<div class="overlay" id="safety" role="dialog" aria-modal="true" aria-label="Is this safe to run?">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-OK</span><h2>IS THIS SAFE TO RUN?</h2><span class="sub">What it does, and who it talks to</span><span class="acts"><button class="btn small" id="btnSafeClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb"><div class="dg safe">
+      <p class="lead"><b class="ok">Yes, on your own computer, phone or tablet.</b> Lock It Down is a web page, not a program. It installs nothing, and the person who made it doesn't collect anything about you.</p>
+      <div class="sfnote"><h4 class="warn">! Using a work computer? Ask your IT department first</h4>
+        <p>It won't harm the computer, but two of its checks can look odd to a company's security software: a harmless "malware test" address and a Shodan lookup (both explained below). Any personal device on your home Wi-Fi checks your home internet just as well.</p></div>
+
+      <h4>What it can't do</h4>
+      <ul>
+        <li>It can't install anything or change your computer, your router or your settings.</li>
+        <li>It can't see your files. The only file it ever opens is a backup you pick yourself.</li>
+        <li>It never asks for your camera, microphone or exact location.</li>
+      </ul>
+
+      <h4>What stays with you</h4>
+      <ul>
+        <li>Your ticks, settings and speed history are saved only in this browser.</li>
+        <li>There are no accounts, no cookies and no tracking, and it shows no ads.</li>
+      </ul>
+
+      <h4>Who it talks to by itself</h4>
+      <p>To check your internet it has to ask other services. Like every website you visit, each one sees your public internet address. None of them gets your name, files or passwords from this page.</p>
+      <dl>
+        <dt>GitHub</dt><dd>hosts this page, and supplies the US government's (CISA) list of security holes criminals are using</dd>
+        <dt>Cloudflare</dt><dd>connection checks, encryption, your clock and the speed test</dd>
+        <dt>Google and Apple</dt><dd>timing only, to see how quickly your internet answers. Google also helps with the VPN leak check and lists the newest Chrome version (Mozilla does that for Firefox)</dd>
+        <dt>ipify and ipwho.is</dt><dd>tell you your public address, provider and rough city (ip.sb and ipinfo.io are backups)</dd>
+        <dt>Shodan</dt><dd>a well-known security search engine. It's asked what it already has on file about your address; this doesn't start a scan</dd>
+        <dt>malware.testcategory.com</dt><dd>Cloudflare's harmless test address. It holds no malware; it only shows whether bad sites are blocked for you</dd>
+        <dt>A Google ad address</dt><dd>only to see whether your ad blocker stops it. The ad code is never run and no ad is shown</dd>
+      </dl>
+
+      <h4>Only if you use them</h4>
+      <dl>
+        <dt>Password check</dt><dd>your password never leaves this page. Only the first 5 characters of its scrambled fingerprint go to Have I Been Pwned</dd>
+        <dt>Email check</dt><dd>the address you type goes to XposedOrNot, which looks it up in known data breaches</dd>
+        <dt>Website check</dt><dd>the website name you type goes to Cloudflare, which says whether it's on its danger list</dd>
+      </dl>
+
+      <h4>Good to know</h4>
+      <ul>
+        <li>The speed test can use 1–2 GB of data on a fast connection. On computers it runs by itself once a day; you can turn that off in Settings. It doesn't run by itself on phones and tablets unless you turn it on.</li>
+        <li>Nobody has to take our word for it: <a href="https://github.com/mikeiem/Lock-It-Down/blob/main/index.html" target="_blank" rel="noopener">all of the code is public ↗</a>, so anyone can read it.</li>
+        <li>The services above are run by other companies, each with its own privacy policy.</li>
+      </ul>
+    </div></div>
+  </article>
+</div>
+
 <!-- ================= HELP ================= -->
 <div class="overlay" id="help" role="dialog" aria-modal="true" aria-label="Help and controls">
   <article class="panel ovbox">
@@ -937,7 +1006,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd class="gt" style="cursor:default">abc</kbd><span>Dotted-underlined words: point at them (or tap) to see what they are, why they matter and what to do</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
-        <div><kbd>⚙</kbd><span>Settings: start view, internet plan, router, VPN warning, sound, backups</span></div>
+        <div><kbd>⚙</kbd><span>Settings: start view, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
         <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
         <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
@@ -3211,9 +3280,17 @@ const Settings = {
     if (on) { toggleHelp(false); this.fill(); }
     o.classList.toggle('show', on); if (on) $('#btnSetClose').focus();
   },
+  // "Is this safe to run?" opens on top of Settings; closing it goes back there
+  safety(on) {
+    const o = $('#safety'); o.classList.toggle('show', on);
+    if (on) { o.querySelector('.ovbox').scrollTop = o.querySelector('.pb').scrollTop = 0; $('#btnSafeClose').focus(); } else $('#btnSafe').focus();
+  },
   init() {
     $('#btnSettings').onclick = () => this.show(true);
     $('#btnSetClose').onclick = () => this.show(false);
+    $('#btnSafe').onclick = () => this.safety(true);
+    $('#btnSafeClose').onclick = () => this.safety(false);
+    $('#safety').addEventListener('click', e => { if (e.target.id === 'safety') this.safety(false); });
     $('#settings').addEventListener('click', e => { if (e.target.id === 'settings') this.show(false); });
     $('#setPlan').addEventListener('input', e => { const p = $('#plan'); p.value = e.target.value; p.dispatchEvent(new Event('input')); });
     $('#setAutoSpeed').addEventListener('change', e => { const a = $('#autoSpeed'); a.checked = e.target.checked; a.dispatchEvent(new Event('change')); });
@@ -3248,7 +3325,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   const act = {
