@@ -507,7 +507,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 html.basic,html.basic body{height:auto;overflow:auto}
 html.basic{font-size:clamp(15px,calc(.5vw + .5vh),20px)}
 html.basic #app{display:block;height:auto;min-width:0;min-height:0;max-width:84rem;margin:0 auto;padding:1rem 1.2rem 2rem}
-html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats>div:not(.hclock),html.basic #fx,html.basic #boot{display:none}
+html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.basic .hstats>div:not(.hclock),html.basic #fx,html.noboot #boot{display:none}
 html.basic .hstats{margin-left:auto}
 html.basic #bgc{opacity:.45}
 html.basic #top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
@@ -634,7 +634,8 @@ html.basic #p-tools .ph .code{display:none}
 </head>
 <body>
 <script>/* Basic or Advanced: set before the page paints (see Mode below) */
-try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') === 'basic') document.documentElement.classList.add('basic'); } catch { document.documentElement.classList.add('basic'); }</script>
+try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') === 'basic') document.documentElement.classList.add('basic'); } catch { document.documentElement.classList.add('basic'); }
+try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) document.documentElement.classList.add('noboot'); } catch {}</script>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <div id="fx" aria-hidden="true"></div>
 
@@ -906,6 +907,8 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
             <div class="setrow"><label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label></div>
           </div>
           <p class="note">Switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</p>
+          <div class="setrow"><label><input type="checkbox" id="setBoot"> Show the startup screen</label></div>
+          <p class="note">The list of checks when the page opens. Any key or tap skips it.</p>
           <div class="setrow"><label><input type="checkbox" id="setClock24"> 24-hour clock (military time, e.g. 17:25)</label></div>
           <p class="note">Also changes the times in Transmissions. Clicking the clock at the top switches it too.</p>
         </section>
@@ -1006,7 +1009,7 @@ try { if ((JSON.parse(localStorage.getItem('lockitdown.startMode')) || 'basic') 
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd class="gt" style="cursor:default">abc</kbd><span>Dotted-underlined words: point at them (or tap) to see what they are, why they matter and what to do</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
-        <div><kbd>⚙</kbd><span>Settings: start view, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
+        <div><kbd>⚙</kbd><span>Settings: start view, startup screen, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
         <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
         <div><kbd>P</kbd><span>Pause / resume the live monitor</span></div>
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>5</kbd><span>Measure every 1, 2 or 5 seconds</span></div>
@@ -1253,7 +1256,8 @@ const Bg = {
    BOOT SEQUENCE
    ===================================================================== */
 const Boot = {
-  el: null, n: 0, total: 7, gone: false,
+  el: null, n: 0, total: 8, gone: false,
+  get on() { return store.get('bootScreen', true); },
   start() { this.el = $('#boot'); const skip = () => this.end(); addEventListener('keydown', skip, { once: true }); this.el.addEventListener('click', skip, { once: true }); setTimeout(skip, 25000); },  // safety net if a check hangs
   line(text) {
     if (this.gone) return null;
@@ -3273,6 +3277,7 @@ const Settings = {
       : 'No VPN has been seen in this browser yet. This turns on by itself the first time one is.';
     $('#setSound').checked = Sound.on;
     $('#setClock24').checked = Clock24.on;
+    $('#setBoot').checked = Boot.on;
     document.querySelectorAll('input[name=startMode]').forEach(r => { r.checked = r.value === store.get('startMode', 'basic'); });
   },
   show(on) {
@@ -3305,6 +3310,10 @@ const Settings = {
     });
     $('#setSound').addEventListener('change', e => { if (e.target.checked !== Sound.on) Sound.toggle(); });
     $('#setClock24').addEventListener('change', e => Clock24.set(e.target.checked));
+    $('#setBoot').addEventListener('change', e => {
+      store.set('bootScreen', e.target.checked);
+      Log.add(`Startup screen ${e.target.checked ? 'ON' : 'OFF'} from the next time you open the page.`, 'info');
+    });
     $('#clock').onclick = () => Clock24.set(!Clock24.on);
     $('#setSave').onclick = () => Backup.save();
     $('#setLoad').onclick = () => $('#inBackup').click();
@@ -3665,28 +3674,31 @@ async function main() {
   setInterval(clockTick, 1000); clockTick();
   setInterval(() => Banner.update(), 5000);
   Boot.start();
-  if (Mode.cur === 'basic') Boot.end();   // Basic opens straight to the results
+  if (!Boot.on) Boot.end();   // switched off in Settings
+  const plain = Mode.cur === 'basic', say = (hud, basic) => plain ? basic : hud;   // Basic gets everyday words
   Log.add('XENO-SENTINEL online. Press <b>?</b> for controls, <b>S</b> for a speed test, <b>G</b> for ShieldsUP!.', 'info');
-  Boot.ok(Boot.line('INITIALIZING XENO-SENTINEL CORE'), 'ONLINE', 'ok');
-  const lM = Boot.line('SCANNING HOST SPECIMEN');
-  const machine = Machine.load().then(m => Boot.ok(lM, `${m.os.toUpperCase()} · ${m.browser.toUpperCase()}`, 'ok')).catch(() => Boot.ok(lM, 'PARTIAL', 'warn'));
-  const lR = Boot.line('MEASURING LIGHT-LAG TO 4 RELAYS');
+  Boot.ok(Boot.line(say('INITIALIZING XENO-SENTINEL CORE', 'Starting up')), say('ONLINE', 'Ready'), 'ok');
+  const lM = Boot.line(say('SCANNING HOST SPECIMEN', 'Your device and browser'));
+  const machine = Machine.load().then(m => { const t = `${m.os} · ${m.browser}`; Boot.ok(lM, say(t.toUpperCase(), t), 'ok'); }).catch(() => Boot.ok(lM, say('PARTIAL', 'Partly checked'), 'warn'));
+  const lR = Boot.line(say('MEASURING LIGHT-LAG TO 4 RELAYS', 'Your internet'));
   Monitor.init();
-  const relays = Monitor.firstTick.then(() => { const o = Monitor.overall(60000); Boot.ok(lR, o?.avg != null ? fmtMs(o.avg) : 'NO ANSWER', o?.avg != null ? 'ok' : 'bad'); });
-  const lI = Boot.line('ACQUIRING PLANETARY IP SIGNATURE');
+  const relays = Monitor.firstTick.then(() => { const o = Monitor.overall(60000); Boot.ok(lR, o?.avg != null ? say('', 'Working · ') + fmtMs(o.avg) : say('NO ANSWER', 'No answer'), o?.avg != null ? 'ok' : 'bad'); });
+  const lI = Boot.line(say('ACQUIRING PLANETARY IP SIGNATURE', 'Your public address'));
   const ip = await Identity.load().catch(() => null);
-  Boot.ok(lI, ip || 'UNREACHABLE', ip ? 'ok' : 'bad');
+  Boot.ok(lI, ip || say('UNREACHABLE', "Couldn't find it"), ip ? 'ok' : 'bad');
   if (ip) Log.add(`Public IP <b>${esc(ip)}</b>${S.who ? ` · ${esc(S.who.connection?.org || S.who.connection?.isp || '')} · ${esc([S.who.city, S.who.region].filter(Boolean).join(', '))}` : ''}`, 'info');
-  Boot.ok(Boot.line('IDENTIFYING CARRIER'), (S.who?.connection?.org || S.who?.connection?.isp || 'UNKNOWN').toUpperCase(), S.who ? 'ok' : 'warn');
-  const lE = Boot.line('PROBING EXPOSURE (SHODAN)');
+  const carrier = S.who?.connection?.org || S.who?.connection?.isp || 'Unknown';
+  Boot.ok(Boot.line(say('IDENTIFYING CARRIER', 'Your internet provider')), say(carrier.toUpperCase(), carrier), S.who ? 'ok' : 'warn');
+  const lE = Boot.line(say('PROBING EXPOSURE (SHODAN)', 'Open doors into your network'));
   await Exposure.load();
-  Boot.ok(lE, S.shodan === null ? 'UNAVAILABLE' : S.shodan?.none ? 'NO OPEN DOORS' : `${(S.shodan?.ports || []).length} PORTS SEEN`, S.shodan?.none ? 'ok' : 'warn');
-  const lL = Boot.line('LEAK CHECK (WEBRTC)');
-  const leaks = Leaks.run().then(() => Boot.ok(lL, 'COMPLETE', 'ok'));
+  const seen = (S.shodan?.ports || []).length;
+  Boot.ok(lE, S.shodan === null ? say('UNAVAILABLE', "Couldn't check") : S.shodan?.none ? say('NO OPEN DOORS', 'None seen') : say(`${seen} PORTS SEEN`, `${seen} seen`), S.shodan?.none ? 'ok' : 'warn');
+  const lL = Boot.line(say('LEAK CHECK (WEBRTC)', 'VPN and leaks'));
+  const leaks = Leaks.run().then(() => S.leakLv === 'crit' ? Boot.ok(lL, say('LEAK FOUND', 'Leaking your home address'), 'bad') : Boot.ok(lL, say('COMPLETE', S.away ? `Visiting ${Visit.name}` : S.vpn === true ? 'VPN on' : S.vpn === false ? 'No VPN in use' : 'Checked'), 'ok'));
   await Promise.race([Promise.all([machine, relays, leaks]), sleep(4000)]);
-  Boot.ok(Boot.line('DEFENSE GRID ENGAGED'), 'READY', 'ok');
+  Boot.ok(Boot.line(say('DEFENSE GRID ENGAGED', 'All set')), say('READY', 'Here are your results'), 'ok');
   Sound.good();
-  await sleep(5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
+  await sleep(plain ? 3500 : 5000); Boot.end();   // leave the finished start-up list up long enough to read (any key or click skips)
   Score.update(); Banner.update();
   Watch.start(); KEV.refresh();
   setInterval(() => { KEV.refresh(); Speed.autoMaybe(); Machine.recheck(); }, 3600e3);   // left open for days: refresh CISA's list, run the daily test, recheck browser and clock (the Windows app does the same)
