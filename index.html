@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOCK IT DOWN · Xeno-Sentinel Home Defense Array</title>
 <meta name="description" content="A browser-only home network and security observatory: live link telemetry, speed and bufferbloat test, exposure scan, leak checks, PC info and a Lock It Down defense checklist.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 61 57H3Z' fill='%2302060b' stroke='%233cf2ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='40' r='7' fill='%234dff8f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 61 57H3Z' fill='%2302060b' stroke='%233cf2ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='40' r='7' fill='%232bff80'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#02060b; --p1:rgba(8,28,40,.80); --p2:rgba(2,9,16,.90);
   --ln:rgba(60,242,255,.32); --ln2:rgba(60,242,255,.12);
-  --cy:#3cf2ff; --gr:#4dff8f; --mg:#ff3cac; --am:#ffe03d; --rd:#ff4d5e; --vi:#b48cff;
+  --cy:#3cf2ff; --gr:#2bff80; --mg:#ff3cac; --am:#ff9000; --rd:#ff2e50; --vi:#b48cff;
   --tx:#d9f7ff; --mu:#7ea3b5; --dim:#45677a;
   --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
@@ -49,13 +49,13 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 /* with problems listed, the line wraps to two rows so every item stays visible */
 #banner small.list{white-space:normal;display:flex;flex-wrap:wrap;align-content:center;gap:.15rem 0;max-height:3.3rem;font-size:.78rem;line-height:1.25}
 #banner small.list .cnt{opacity:.75;margin-right:.7rem;font-weight:700;white-space:nowrap}
-#banner.ok{color:var(--gr);border-color:rgba(77,255,143,.55);background:linear-gradient(90deg,rgba(77,255,143,.17),rgba(77,255,143,.03))}
-#banner.warn{color:var(--am);border-color:rgba(255,224,61,.6);background:linear-gradient(90deg,rgba(255,224,61,.18),rgba(255,224,61,.03))}
-#banner.bad{color:var(--rd);border-color:rgba(255,77,94,.75);border-width:2px;background:linear-gradient(90deg,rgba(255,77,94,.24),rgba(255,77,94,.05))}
-#banner.crit{color:var(--rd);border-color:var(--rd);border-width:3px;background:linear-gradient(90deg,rgba(255,77,94,.3),rgba(255,77,94,.06));animation:alarm 1.1s ease-in-out infinite}
-#banner.crit b{text-shadow:0 0 .8rem rgba(255,77,94,.9)}
+#banner.ok{color:var(--gr);border-color:rgba(43,255,128,.55);background:linear-gradient(90deg,rgba(43,255,128,.17),rgba(43,255,128,.03))}
+#banner.warn{color:var(--am);border-color:rgba(255,144,0,.6);background:linear-gradient(90deg,rgba(255,144,0,.18),rgba(255,144,0,.03))}
+#banner.bad{color:var(--rd);border-color:rgba(255,46,80,.75);border-width:2px;background:linear-gradient(90deg,rgba(255,46,80,.24),rgba(255,46,80,.05))}
+#banner.crit{color:var(--rd);border-color:var(--rd);border-width:3px;background:linear-gradient(90deg,rgba(255,46,80,.3),rgba(255,46,80,.06));animation:alarm 1.1s ease-in-out infinite}
+#banner.crit b{text-shadow:0 0 .8rem rgba(255,46,80,.9)}
 #banner.cal{color:var(--cy);border-color:var(--ln);background:linear-gradient(90deg,rgba(60,242,255,.12),transparent)}
-@keyframes alarm{50%{background:linear-gradient(90deg,rgba(255,77,94,.5),rgba(255,77,94,.12))}}
+@keyframes alarm{50%{background:linear-gradient(90deg,rgba(255,46,80,.5),rgba(255,46,80,.12))}}
 /* the list of problems in the banner: each one jumps to its panel */
 #bannerSub .iss{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer;margin-right:.6rem;padding:.02rem .35rem;border:1px solid transparent;white-space:nowrap}
 #bannerSub .iss.crit{animation:none;text-shadow:none;opacity:1}
@@ -82,7 +82,7 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 .btn.hot:hover{filter:brightness(1.15);color:#000}
 .btn.big{font-size:.95rem;padding:.8rem 1.3rem}
 .btn.small{font-size:.66rem;padding:.3rem .55rem}
-.btn.on{background:rgba(77,255,143,.2);color:var(--gr);border-color:rgba(77,255,143,.6)}
+.btn.on{background:rgba(43,255,128,.2);color:var(--gr);border-color:rgba(43,255,128,.6)}
 .btn:disabled{opacity:.45;cursor:default}
 kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
 
@@ -134,14 +134,15 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .subh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
 .note{font-size:.76rem;color:var(--mu);line-height:1.45}
 /* ---------- the four-level traffic light (used everywhere) ----------
+   Colors chosen by simulating color blindness: a yellow warning looked the same as green.
    ok   = green: good, nothing to do
-   warn = yellow: worth a look
+   warn = orange: worth a look
    bad  = red, bold: fix this
    crit = red, bold, slow blink: act now (kept rare so it stands out)
    info / mu = cyan / grey: information only, never a judgment */
 .ok{color:var(--gr)!important}.warn{color:var(--am)!important}.info{color:var(--cy)!important}.mu{color:var(--mu)!important}
 .bad{color:var(--rd)!important;font-weight:700}
-.crit{color:var(--rd)!important;font-weight:800;text-shadow:0 0 .6rem rgba(255,77,94,.75);animation:critblink 1.1s ease-in-out infinite}
+.crit{color:var(--rd)!important;font-weight:800;text-shadow:0 0 .6rem rgba(255,46,80,.75);animation:critblink 1.1s ease-in-out infinite}
 @keyframes critblink{50%{opacity:.35;text-shadow:none}}
 .lv{white-space:nowrap}
 @media (prefers-reduced-motion: reduce){
@@ -186,8 +187,8 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .verdict .orb{width:.8rem;height:.8rem}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
 .chip{font:600 .74rem var(--mono);padding:.22rem .5rem;border:1px solid var(--ln);background:rgba(60,242,255,.06);color:var(--tx)}
-.chip.bad{border-color:rgba(255,77,94,.7);background:rgba(255,77,94,.12)}
-.chip.warn{border-color:rgba(255,224,61,.6);background:rgba(255,224,61,.1)}
+.chip.bad{border-color:rgba(255,46,80,.7);background:rgba(255,46,80,.12)}
+.chip.warn{border-color:rgba(255,144,0,.6);background:rgba(255,144,0,.1)}
 .shields{margin-top:.6rem;display:flex;gap:1rem;align-items:flex-start}
 .steps{font-size:.76rem;color:var(--mu);line-height:1.5;padding-left:1.1rem}
 .steps b{color:var(--tx)}
@@ -199,8 +200,8 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .tile b{display:block;font:600 .92rem var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
 .tile small{display:block;font-size:.7rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.wide{grid-column:span 2}
-.tile.attn{border-color:rgba(255,224,61,.6);background:linear-gradient(135deg,rgba(255,224,61,.2),rgba(255,224,61,.05))}
-.tile.attn b{color:var(--am)}.tile.attn small{color:#f1e6a6}
+.tile.attn{border-color:rgba(255,144,0,.6);background:linear-gradient(135deg,rgba(255,144,0,.2),rgba(255,144,0,.05))}
+.tile.attn b{color:var(--am)}.tile.attn small{color:#ffd6aa}
 .sig{font:700 1.05rem var(--mono);letter-spacing:.12em;color:var(--vi);text-shadow:0 0 .6rem rgba(180,140,255,.6)}
 
 /* ---------- telemetry ---------- */
@@ -293,7 +294,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .pi{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:.45rem .55rem;border:1px solid var(--ln2);background:rgba(60,242,255,.025);transition:background .2s}
 .pi:hover{background:rgba(60,242,255,.07)}
 .pi.done{opacity:.62}
-.pi.done .pt b{text-decoration:line-through;text-decoration-color:rgba(77,255,143,.6)}
+.pi.done .pt b{text-decoration:line-through;text-decoration-color:rgba(43,255,128,.6)}
 .pi.hl{animation:hl 1.6s}
 @keyframes hl{20%,60%{background:rgba(60,242,255,.22)}}
 .hex{width:1.55rem;height:1.6rem;margin-top:.1rem;border:none;cursor:pointer;background:rgba(60,242,255,.35);
@@ -335,7 +336,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .tk-track:hover #tk{animation-play-state:paused}
 /* Reduce motion (a common Mac setting): no scrolling, one tip at a time */
 #tk.still{display:block;animation:none!important;overflow:hidden;text-overflow:ellipsis}
-.dnsfix{margin-top:.35rem;padding:.4rem .55rem;border-left:2px solid var(--am);background:rgba(255,224,61,.07);font:400 .78rem/1.45 var(--sans,inherit);color:var(--tx)}
+.dnsfix{margin-top:.35rem;padding:.4rem .55rem;border-left:2px solid var(--am);background:rgba(255,144,0,.07);font:400 .78rem/1.45 var(--sans,inherit);color:var(--tx)}
 #tk a{margin-right:3.5rem;color:inherit;text-decoration:none;cursor:pointer}
 #tk a::before{content:"◈ ";color:var(--cy)}
 #tk a:hover,#tk a:focus-visible{color:var(--cy);text-decoration:underline;text-underline-offset:3px}
@@ -521,7 +522,7 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 #basic .bcol{display:flex;flex-direction:column;gap:1rem;min-width:0}
 #b-verdict{grid-column:1 / -1}
 #b-verdict .pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem 2rem;align-items:center;padding:1.1rem 1.5rem 1.2rem}
-#b-verdict.ok{border-color:rgba(77,255,143,.6)}#b-verdict.warn{border-color:rgba(255,224,61,.6)}#b-verdict.bad{border-color:rgba(255,77,94,.8)}
+#b-verdict.ok{border-color:rgba(43,255,128,.6)}#b-verdict.warn{border-color:rgba(255,144,0,.6)}#b-verdict.bad{border-color:rgba(255,46,80,.8)}
 .bhead{font:800 2.1rem/1.15 var(--sans);letter-spacing:.04em}
 .bhead.ok{color:var(--gr)}.bhead.warn{color:var(--am)}.bhead.bad{color:var(--rd)}.bhead.info{color:var(--cy)}
 .bline{font-size:1.05rem;color:var(--tx);line-height:1.5;margin-top:.35rem}
@@ -591,7 +592,7 @@ html.basic #p-tools .ph .code{display:none}
 .dg .addr small{font:400 .72rem var(--sans);color:var(--mu)}
 .dg .dgres{margin-top:.6rem;font-size:.95rem}
 .dg details{margin-top:.5rem}.dg summary{cursor:pointer;color:var(--cy);font-size:.88rem}
-.dg .lock{border-color:rgba(255,230,0,.35);background:rgba(255,230,0,.05)}
+.dg .lock{border-color:rgba(255,144,0,.35);background:rgba(255,144,0,.05)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
 .setsec{border:1px solid var(--ln2);background:rgba(60,242,255,.03);padding:.8rem 1rem}
 .setsec h3{font:600 .78rem var(--mono);letter-spacing:.18em;color:var(--cy);margin:0 0 .6rem}
@@ -611,7 +612,7 @@ html.basic #p-tools .ph .code{display:none}
 .safe p{margin-top:0}.safe a{color:var(--cy)}
 .safe dl{display:grid;grid-template-columns:minmax(9rem,14rem) 1fr;gap:.4rem 1.2rem;margin-top:.5rem}
 .safe dt{font-weight:700;font-size:.9rem;line-height:1.55;color:var(--tx);overflow-wrap:anywhere}.safe dd{margin:0}
-.safe .sfnote{margin-top:.9rem;padding:.7rem 1rem;border:1px solid rgba(255,230,0,.35);background:rgba(255,230,0,.05)}
+.safe .sfnote{margin-top:.9rem;padding:.7rem 1rem;border:1px solid rgba(255,144,0,.35);background:rgba(255,144,0,.05)}
 @media(max-width:640px){.safe dl{grid-template-columns:1fr;gap:0}.safe dd{margin-bottom:.55rem}}
 @media (max-width:1100px){
   html.basic #app{padding:.6rem .6rem 1.5rem}
@@ -644,7 +645,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
   <header id="top">
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf2ff"/><stop offset="1" stop-color="#4dff8f"/></linearGradient></defs>
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf2ff"/><stop offset="1" stop-color="#2bff80"/></linearGradient></defs>
         <path d="M32 3 61 57H3Z" fill="rgba(60,242,255,.06)" stroke="url(#lg1)" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M23 31v-5a9 9 0 0 1 18 0v5" fill="none" stroke="url(#lg1)" stroke-width="2.6"/>
         <rect x="18.5" y="31" width="27" height="17" rx="2.5" fill="rgba(60,242,255,.14)" stroke="url(#lg1)" stroke-width="2.4"/>
@@ -1031,7 +1032,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       </div>
       <div class="legend" aria-label="Colour key">
         <div><span class="ok">✓ GREEN</span><span>Good — nothing to do</span></div>
-        <div><span class="warn">! YELLOW</span><span>Worth a look</span></div>
+        <div><span class="warn">! ORANGE</span><span>Worth a look</span></div>
         <div><span class="bad">✕ RED</span><span>Fix this</span></div>
         <div><span class="crit">⚠ BLINKING RED</span><span>Act now</span></div>
         <div><span class="info">◈ CYAN</span><span>Information only</span></div>
@@ -1084,7 +1085,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('lockitdown.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('lockitdown.' + k, JSON.stringify(v)); } catch { } }
 };
-/* Traffic light: ok = green, warn = yellow, bad = red bold, crit = red bold blinking.
+/* Traffic light: ok = green, warn = orange, bad = red bold, crit = red bold blinking.
    Every level also gets a symbol, so the meaning never depends on colour alone. */
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
@@ -1222,7 +1223,7 @@ const Bg = {
   pulse() {
     const dirs = [0, 60, 120, 180, 240, 300].map(d => d * Math.PI / 180);
     const a = dirs[Math.floor(Math.random() * 6)];
-    this.pulses.push({ x: Math.random() * this.w, y: Math.random() * this.h, a, len: 0, max: 120 + Math.random() * 380, sp: 1.5 + Math.random() * 2.5, hue: Math.random() < .8 ? '60,242,255' : '77,255,143' });
+    this.pulses.push({ x: Math.random() * this.w, y: Math.random() * this.h, a, len: 0, max: 120 + Math.random() * 380, sp: 1.5 + Math.random() * 2.5, hue: Math.random() < .8 ? '60,242,255' : '43,255,128' });
   },
   draw(t) {
     if (t - this.last < 33) return; this.last = t;
@@ -1774,7 +1775,7 @@ const Machine = {
     this.checkBrowser(a.browser, a.ver, a.list, a.os).catch(() => { });
     this.checkNet(a.os, a.tz).catch(() => { });
   },
-  // Fill a tile; 'warn' turns it yellow (something to fix, and the small line says how)
+  // Fill a tile; 'warn' turns it orange (something to fix, and the small line says how)
   tile(k, b, small, lvl) {
     const el = $(`#tiles [data-k="${k}"]`); if (!el) return;
     el.classList.toggle('attn', lvl === 'warn');
@@ -1782,7 +1783,7 @@ const Machine = {
     if (small != null) { const e = el.querySelector('small'); e.textContent = small; e.title = small; }
   },
   // Up to date? Chromium browsers are compared with Chrome's current stable version (Edge, Brave etc. follow it
-  // within days); yellow only when 2 versions behind, or 1 behind for more than 10 days. Safari updates with macOS.
+  // within days); orange only when 2 versions behind, or 1 behind for more than 10 days. Safari updates with macOS.
   async checkBrowser(browser, ver, list, os) {
     const major = parseInt(ver); if (!major) return;
     const DAY = 864e5, name = `${browser} ${major}`;
@@ -1855,7 +1856,7 @@ const Machine = {
     const hidden = !bait.offsetHeight || getComputedStyle(bait).display === 'none'; bait.remove();
     if (!navigator.onLine) return this.tile('blk', 'offline', 'check again when online');
     if (stopped || hidden) this.tile('blk', 'working ✓', 'ads and tracking scripts are blocked');
-    else this.tile('blk', 'none found', 'optional: uBlock Origin Lite blocks scam ads');   // not yellow: nice to have, not a problem
+    else this.tile('blk', 'none found', 'optional: uBlock Origin Lite blocks scam ads');   // not orange: nice to have, not a problem
   },
   // Private (incognito) window? Each browser gives it away differently; "can't tell" when unsure.
   async checkPrivate() {
@@ -1895,11 +1896,11 @@ const CF = { alt: false, misses: 0,
   } };
 const TARGETS = [
   { id: 'cf', name: 'Cloudflare', short: '1.1.1.1', color: '#3cf2ff', url: () => CF.url() },
-  { id: 'gd', name: 'Google', short: '8.8.8.8', color: '#b48cff', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
-  { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#ff7ad9', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
-  { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#e6f3ff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
+  { id: 'gd', name: 'Google', short: '8.8.8.8', color: '#3080ff', url: () => 'https://dns.google/resolve?name=example.com&type=A&r=' + rnd() },
+  { id: 'gs', name: 'Google edge', short: 'GOOGLE', color: '#d038d8', url: () => 'https://www.gstatic.com/generate_204?r=' + rnd() },
+  { id: 'ap', name: 'Apple edge', short: 'APPLE', color: '#c0a8ff', url: () => 'https://www.apple.com/library/test/success.html?r=' + rnd() }
 ];
-// Live-link grades: green / yellow / red
+// Live-link grades: green / orange / red
 const lagLv = v => v == null ? '' : v < 80 ? 'ok' : v < 200 ? 'warn' : 'bad';
 const jitLv = v => v == null ? '' : v < 20 ? 'ok' : v < 60 ? 'warn' : 'bad';
 const lossLv = v => v == null ? '' : v < 1 ? 'ok' : v < 5 ? 'warn' : 'bad';
@@ -2067,7 +2068,7 @@ const Chart = {
     const ymax = steps.find(s => s >= p98 * 1.25) || 4000;
     const X = tt => L + (tt - start) / win * pw, Y = v => T + ph - Math.min(v, ymax) / ymax * ph;
     // outage shading
-    x.fillStyle = 'rgba(255,77,94,.16)';
+    x.fillStyle = 'rgba(255,46,80,.16)';
     [...Monitor.outages, ...(Monitor.outage ? [{ start: Monitor.outage.start, end }] : [])].forEach(o => { if (o.end < start) return; const a = X(Math.max(o.start, start)), b = X(o.end); x.fillRect(a, T, Math.max(2, b - a), ph); });
     // grid
     x.font = `600 ${fs}px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`; x.textBaseline = 'middle';
@@ -2090,7 +2091,7 @@ const Chart = {
       x.beginPath(); let pen = false;
       for (const s of arr) { if (s.v == null) { pen = false; continue; } const px = X(s.t), py = Y(s.v); if (pen) x.lineTo(px, py); else { x.moveTo(px, py); pen = true; } }
       x.stroke(); x.shadowBlur = 0;
-      x.fillStyle = '#ff4d5e';
+      x.fillStyle = '#ff2e50';
       for (const s of arr) if (s.v == null && s.t >= start) x.fillRect(X(s.t) - 1, T, 2, 7);
       const last = [...arr].reverse().find(s => s.v != null);
       if (last) { x.fillStyle = tg.color; x.shadowColor = tg.color; x.shadowBlur = 10; x.beginPath(); x.arc(X(last.t), Y(last.v), 3, 0, 7); x.fill(); x.shadowBlur = 0; }
@@ -2125,7 +2126,7 @@ const Radar = {
       const a = -Math.PI / 4 + i * Math.PI / 2, r = this.rOf(s.last, R), bx = cx + Math.cos(a) * r, by = cy + Math.sin(a) * r;
       let diff = (ang - ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2);
       const glow = .35 + .65 * Math.exp(-diff * 1.6);
-      const col = s.lastOk === false ? '#ff4d5e' : tg.color;
+      const col = s.lastOk === false ? '#ff2e50' : tg.color;
       x.globalAlpha = glow; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.beginPath(); x.arc(bx, by, 4.5, 0, 7); x.fill();
       x.shadowBlur = 0; x.font = '700 10px monospace'; x.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
       x.fillText(`${tg.short} ${s.lastOk === false ? 'LOST' : Math.round(s.last) + 'ms'}`, bx + (Math.cos(a) > 0 ? 8 : -8), by + (Math.sin(a) > 0 ? 12 : -8));
@@ -2335,7 +2336,7 @@ const Speed = {
     $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
   }
 };
-// extra lag under load: green under 60 ms, yellow under 200 ms, red above
+// extra lag under load: green under 60 ms, orange under 200 ms, red above
 const addLv = (v, idle) => v == null || idle == null ? '' : v - idle < 60 ? 'ok' : v - idle < 200 ? 'warn' : 'bad';
 const bloatGrade = inc => inc < 5 ? 'A+' : inc < 30 ? 'A' : inc < 60 ? 'B' : inc < 200 ? 'C' : inc < 400 ? 'D' : 'F';
 const gradeClass = g => /^A/.test(g) || g === 'B' ? 'ok' : g === 'C' || g === 'D' ? 'warn' : 'bad';
@@ -2830,10 +2831,10 @@ const Score = {
     const v = this.values(), total = Math.round(mean(v));
     const svg = $('#radarSvg'), cx = 160, cy = 152, R = 104, n = 6;
     const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-    let s = `<defs><radialGradient id="rfill"><stop offset="0" stop-color="rgba(77,255,143,.55)"/><stop offset="1" stop-color="rgba(60,242,255,.18)"/></radialGradient></defs>`;
+    let s = `<defs><radialGradient id="rfill"><stop offset="0" stop-color="rgba(43,255,128,.55)"/><stop offset="1" stop-color="rgba(60,242,255,.18)"/></radialGradient></defs>`;
     [.25, .5, .75, 1].forEach(f => { s += `<polygon points="${Array.from({ length: n }, (_, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="rgba(60,242,255,${f === 1 ? .4 : .14})" stroke-width="1"/>`; });
     for (let i = 0; i < n; i++) { const [x2, y2] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(60,242,255,.14)"/>`; }
-    s += `<polygon points="${v.map((val, i) => pt(i, R * Math.max(.04, val / 100)).join(',')).join(' ')}" fill="url(#rfill)" stroke="#4dff8f" stroke-width="2" style="filter:drop-shadow(0 0 6px #4dff8f)"/>`;
+    s += `<polygon points="${v.map((val, i) => pt(i, R * Math.max(.04, val / 100)).join(',')).join(' ')}" fill="url(#rfill)" stroke="#2bff80" stroke-width="2" style="filter:drop-shadow(0 0 6px #2bff80)"/>`;
     v.forEach((val, i) => { const [x, y] = pt(i, R * Math.max(.04, val / 100)); s += `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/>`; });
     this.labels.forEach((l, i) => { const [x, y] = pt(i, R + 22); s += `<text class="ax-lbl" x="${x}" y="${y}">${l}</text><text class="ax-val" x="${x}" y="${y + 11}">${v[i]}%</text>`; });
     svg.innerHTML = s;
@@ -2939,7 +2940,7 @@ const Breach = {
   meter(pw) {
     const s = this.strength(pw), m = $('#pwMeter');
     m.style.width = clamp(s.bits / 100 * 100, pw ? 4 : 0, 100) + '%';
-    m.style.background = { bad: '#ff4d5e', warn: '#ffe03d', ok: '#4dff8f' }[s.cls] || 'transparent';
+    m.style.background = { bad: '#ff2e50', warn: '#ff9000', ok: '#2bff80' }[s.cls] || 'transparent';
   },
   async check(pw) {
     const out = $('#resBreach'); if (!pw) { out.innerHTML = lv('warn', 'Type a password first.'); return; }
