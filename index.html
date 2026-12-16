@@ -2004,6 +2004,12 @@ const Monitor = {
     const wk = all.filter(o => o.start >= week0);
     return { today: wk.filter(o => o.start >= day0).length, week: wk.length, longest: Math.max(0, ...wk.map(o => o.end - o.start)) };
   },
+  // how far back "no drops" may claim: a week, or since this browser first opened the page (while visiting: since it was opened there)
+  watchedSpan() {
+    let t = Visit.on ? this.since : store.get('since', 0);
+    if (!t) { t = Math.min(this.since, store.get('outages', [])[0]?.start || Infinity); store.set('since', t); }
+    return t < new Date().setHours(0, 0, 0, 0) - 6 * 864e5 ? 'in the last 7 days' : `since you ${t === this.since ? '' : 'first '}opened this page (${Basic.when(t)})`;
+  },
   downtime() { return this.outages.reduce((a, o) => a + o.end - o.start, 0) + (this.outage ? Date.now() - this.outage.start : 0); },
   degraded() {
     const recent = this.overall(30000), base = this.overall(10 * 60000);
@@ -3565,7 +3571,7 @@ const Basic = {
     const row = (...x) => this.row(...x), when = t => this.when(t);
     const span = fmtDur(drops.longest);
     const dropLine = drops.today ? `${drops.today} drop${drops.today === 1 ? '' : 's'} today · ${drops.week} in 7 days, longest ${span}`
-      : drops.week ? `No drops today · ${drops.week} in the last 7 days, longest ${span}` : 'No drops seen in the last 7 days';
+      : drops.week ? `No drops today · ${drops.week} in the last 7 days, longest ${span}` : 'No drops seen ' + Monitor.watchedSpan();
     let net;
     if (down) net = row('Internet', 'bad', 'Not working right now');
     else if (Monitor.samples < 2) net = row('Internet', 'pend', 'Checking…');
@@ -3688,7 +3694,9 @@ async function main() {
   const ip = await Identity.load().catch(() => null);
   Boot.ok(lI, ip || say('UNREACHABLE', "Couldn't find it"), ip ? 'ok' : 'bad');
   if (ip) Log.add(`Public IP <b>${esc(ip)}</b>${S.who ? ` · ${esc(S.who.connection?.org || S.who.connection?.isp || '')} · ${esc([S.who.city, S.who.region].filter(Boolean).join(', '))}` : ''}`, 'info');
-  const carrier = S.who?.connection?.org || S.who?.connection?.isp || 'Unknown';
+  // on a VPN the address belongs to the VPN's company, which isn't your provider
+  const page = Nets.of(S.who), viaVpn = !!page && !Nets.isHome(page, S.ip) && !Nets.isAway(page) && (Nets.isVpn(page) || Nets.vpnish(page));
+  const carrier = viaVpn ? Nets.home?.name || say('CLOAKED BY VPN', 'Hidden by your VPN') : S.who?.connection?.org || S.who?.connection?.isp || 'Unknown';
   Boot.ok(Boot.line(say('IDENTIFYING CARRIER', 'Your internet provider')), say(carrier.toUpperCase(), carrier), S.who ? 'ok' : 'warn');
   const lE = Boot.line(say('PROBING EXPOSURE (SHODAN)', 'Open doors into your network'));
   await Exposure.load();
