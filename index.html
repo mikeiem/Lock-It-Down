@@ -62,29 +62,29 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 #bannerSub .iss:hover,#bannerSub .iss:focus-visible{border-color:currentColor;outline:none}
 #bannerSub .iss.ok{font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:.2rem 0 .8rem;padding:.6rem .8rem;border:1px solid var(--ln2);background:rgba(60,242,255,.03)}
-.legend div{display:flex;flex-direction:column;gap:.1rem;font-size:.78rem}
+.legend div{display:flex;flex-direction:column;gap:.1rem;font-size:.84rem}
 .legend div span:first-child{font:800 .8rem var(--mono);letter-spacing:.1em}
 .legend div span+span{color:var(--mu)}
 .orb{flex:none;width:1rem;height:1rem;border-radius:50%;background:currentColor;box-shadow:0 0 1rem currentColor,0 0 2rem currentColor;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
 .hstats{display:flex;gap:1.5rem}
 .hstats div{display:flex;flex-direction:column;gap:.2rem}
-.hstats label{font:600 .66rem var(--mono);letter-spacing:.22em;color:var(--mu)}
+.hstats label{font:600 .74rem var(--mono);letter-spacing:.14em;color:var(--mu)}
 .hstats b{font:700 1.3rem var(--mono);color:#fff;text-shadow:0 0 .6rem rgba(60,242,255,.5);white-space:nowrap}
 .hbtns{display:flex;gap:.5rem;justify-content:flex-end}
 
 /* ---------- buttons ---------- */
-.btn{font:700 .76rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--cy);background:rgba(60,242,255,.06);
+.btn{font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cy);background:rgba(60,242,255,.06);
   border:1px solid rgba(60,242,255,.45);padding:.5rem .85rem;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;
   clip-path:polygon(.5rem 0,100% 0,100% calc(100% - .5rem),calc(100% - .5rem) 100%,0 100%,0 .5rem)}
 .btn:hover,.btn:focus-visible{background:rgba(60,242,255,.18);color:#fff;box-shadow:inset 0 0 1rem rgba(60,242,255,.45);outline:none}
 .btn.hot{color:#00161b;background:linear-gradient(90deg,var(--cy),var(--gr));border-color:transparent;text-shadow:none}
 .btn.hot:hover{filter:brightness(1.15);color:#000}
 .btn.big{font-size:.95rem;padding:.8rem 1.3rem}
-.btn.small{font-size:.66rem;padding:.3rem .55rem}
+.btn.small{font-size:.73rem;padding:.3rem .55rem}
 .btn.on{background:rgba(43,255,128,.2);color:var(--gr);border-color:rgba(43,255,128,.6)}
 .btn:disabled{opacity:.45;cursor:default}
-kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
+kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
 
 /* ---------- grid ---------- */
 #grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
@@ -101,11 +101,11 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .ptabs button:hover{color:var(--cy)}
 .ptabs button[aria-selected="true"]{color:#effeff;text-shadow:0 0 .6rem rgba(60,242,255,.6);border-bottom-color:var(--cy)}
 .ptabs button:focus-visible{outline:1px solid var(--cy);outline-offset:2px}
-.ptabs kbd{font-size:.6rem;letter-spacing:0}
+.ptabs kbd{font-size:.68rem;letter-spacing:0}
 #idkv dd.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vpnchip{margin-top:.3rem;font:700 .74rem var(--mono);letter-spacing:.08em}
+.vpnchip{margin-top:.3rem;font:700 .83rem var(--mono);letter-spacing:.08em}
 .vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
-.colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.08fr 1.17fr .9fr;gap:.7rem;min-height:0}
+.colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.1fr 1.06fr .98fr;gap:.7rem;min-height:0}
 .colD{display:grid;grid-template-rows:var(--idh,1.55fr) minmax(0,1fr);gap:.7rem;min-height:0}
 #p-tele{grid-column:1 / span 2}
 
@@ -123,16 +123,16 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 @keyframes pflash{30%{box-shadow:inset 0 0 4rem rgba(60,242,255,.35)}}
 .ph{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem .5rem 1.4rem;border-bottom:1px solid var(--ln2);
   background:linear-gradient(90deg,rgba(60,242,255,.11),transparent 65%);min-width:0}
-.ph .code{font:700 .68rem var(--mono);color:var(--cy);opacity:.75;letter-spacing:.1em;white-space:nowrap}
+.ph .code{font:700 .72rem var(--mono);color:var(--cy);opacity:.75;letter-spacing:.1em;white-space:nowrap}
 .ph h2{font:800 .92rem var(--sans);letter-spacing:.22em;color:#effeff;text-shadow:0 0 .6rem rgba(60,242,255,.6);white-space:nowrap}
-.ph .sub{font-size:.76rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ph .sub{font-size:.84rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ph .gl{margin-left:auto;font-size:.78rem;color:var(--cy);opacity:.3;letter-spacing:.18em;white-space:nowrap;overflow:hidden}
 .ph .acts{margin-left:auto;display:flex;gap:.35rem;align-items:center;flex:none}
 .ph .gl + .acts{margin-left:.6rem}
 .pb{flex:1;min-height:0;overflow:auto;padding:.7rem .95rem .85rem 1.05rem}
-.subh{margin:.85rem 0 .45rem;font:700 .68rem var(--mono);letter-spacing:.24em;color:var(--cy);display:flex;align-items:center;gap:.6rem}
+.subh{margin:.85rem 0 .45rem;font:700 .77rem var(--mono);letter-spacing:.18em;color:var(--cy);display:flex;align-items:center;gap:.6rem}
 .subh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
-.note{font-size:.76rem;color:var(--mu);line-height:1.45}
+.note{font-size:.84rem;color:var(--mu);line-height:1.45}
 /* ---------- the four-level traffic light (used everywhere) ----------
    Colors chosen by simulating color blindness: a yellow warning looked the same as green.
    ok   = green: good, nothing to do
@@ -150,10 +150,10 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
   .crit{outline:2px solid var(--rd);outline-offset:2px}
 }
 
-.kv{display:grid;grid-template-columns:auto 1fr;gap:.26rem .9rem;font-size:.86rem;align-items:baseline}
-.kv dt{color:var(--mu);font:600 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.26rem .8rem;font-size:.94rem;align-items:baseline}
+.kv dt{color:var(--mu);font:600 .74rem var(--mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
 .kv dd{font-family:var(--mono);color:var(--tx);overflow-wrap:anywhere;line-height:1.35}
-.kv dd small{color:var(--mu);font-size:.74rem}
+.kv dd small{color:var(--mu);font-size:.83rem}
 /* glossary: dotted words explain themselves on hover / tap */
 .gt{text-decoration:underline dotted rgba(60,242,255,.55);text-underline-offset:3px;text-decoration-thickness:1px;cursor:help}
 .gt:focus-visible{outline:1px solid var(--cy);outline-offset:2px}
@@ -163,42 +163,42 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 #gloss p{margin:.3rem 0 0}
 #gloss i{display:block;font:600 .6rem var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
 #gloss p.do{color:var(--gr)}
-.netfix{display:block;font:.66rem var(--sans);color:var(--dim);margin-top:.1rem}
+.netfix{display:block;font:.76rem var(--sans);color:var(--dim);margin-top:.1rem}
 .netfix a{color:var(--mu)}
-.chk{display:flex;align-items:center;gap:.35rem;font:.72rem var(--sans);color:var(--mu);margin-top:.15rem;cursor:pointer}
-.kevhead{font:600 .82rem var(--mono);margin-bottom:.35rem}
-.kevhead small{color:var(--mu);font-size:.72rem;font-weight:400}
-.kevlist{list-style:none;margin:0 0 .35rem;padding:0;display:grid;gap:.16rem;font-size:.78rem}
+.chk{display:flex;align-items:center;gap:.35rem;font:.81rem var(--sans);color:var(--mu);margin-top:.15rem;cursor:pointer}
+.kevhead{font:600 .88rem var(--mono);margin-bottom:.35rem}
+.kevhead small{color:var(--mu);font-size:.8rem;font-weight:400}
+.kevlist{list-style:none;margin:0 0 .35rem;padding:0;display:grid;gap:.16rem;font-size:.86rem}
 .kevlist li{display:flex;gap:.6rem;align-items:baseline;min-width:0}
-.kevlist time{font:.7rem var(--mono);color:var(--mu);flex:none}
-.kevlist a{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.kevlist .bad{font-size:.66rem;flex:none}
+.kevlist time{font:.78rem var(--mono);color:var(--mu);flex:none}
+.kevlist a{color:var(--tx);overflow-wrap:anywhere;min-width:0}
+.kevlist .bad{font-size:.74rem;flex:none}
 
 /* ---------- identity ---------- */
 .ipwrap{display:flex;flex-direction:column;gap:.15rem;margin-bottom:.6rem}
-.ipwrap label{font:700 .64rem var(--mono);letter-spacing:.26em;color:var(--mu)}
+.ipwrap label{font:700 .74rem var(--mono);letter-spacing:.12em;color:var(--mu)}
 .ipbig{font:700 2.35rem/1.05 var(--mono);letter-spacing:.02em;color:#fff;text-shadow:0 0 .7rem var(--cy),0 0 2rem rgba(60,242,255,.45);overflow-wrap:anywhere}
-.iploc{font-size:.95rem;color:var(--tx)}
+.iploc{font-size:1.02rem;color:var(--tx)}
 .iploc .flag{font-size:1.2rem;margin-right:.35rem}
-.tag{display:inline-block;font:700 .62rem var(--mono);letter-spacing:.12em;padding:.12rem .42rem;border:1px solid currentColor;border-radius:2px;margin-left:.4rem;vertical-align:middle}
+.tag{display:inline-block;font:700 .7rem var(--mono);letter-spacing:.08em;padding:.12rem .42rem;border:1px solid currentColor;border-radius:2px;margin-left:.4rem;vertical-align:middle}
 
 /* ---------- exposure ---------- */
 .verdict{font:800 1.25rem var(--sans);letter-spacing:.14em;margin-bottom:.35rem;display:flex;align-items:center;gap:.6rem}
 .verdict .orb{width:.8rem;height:.8rem}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
-.chip{font:600 .74rem var(--mono);padding:.22rem .5rem;border:1px solid var(--ln);background:rgba(60,242,255,.06);color:var(--tx)}
+.chip{font:600 .82rem var(--mono);padding:.22rem .5rem;border:1px solid var(--ln);background:rgba(60,242,255,.06);color:var(--tx)}
 .chip.bad{border-color:rgba(255,46,80,.7);background:rgba(255,46,80,.12)}
 .chip.warn{border-color:rgba(255,144,0,.6);background:rgba(255,144,0,.1)}
 .shields{margin-top:.6rem;display:flex;gap:1rem;align-items:flex-start}
-.steps{font-size:.76rem;color:var(--mu);line-height:1.5;padding-left:1.1rem}
+.steps{font-size:.84rem;color:var(--mu);line-height:1.5;padding-left:1.1rem}
 .steps b{color:var(--tx)}
 
 /* ---------- machine ---------- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .tile{border:1px solid var(--ln2);background:linear-gradient(135deg,rgba(60,242,255,.07),rgba(60,242,255,.01));padding:.42rem .6rem;min-width:0}
-.tile label{display:block;font:700 .6rem var(--mono);letter-spacing:.2em;color:var(--mu)}
-.tile b{display:block;font:600 .92rem var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
-.tile small{display:block;font-size:.7rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile label{display:block;font:700 .72rem var(--mono);letter-spacing:.12em;color:var(--mu)}
+.tile b{display:block;font:600 1rem var(--mono);color:#fff;overflow-wrap:anywhere;line-height:1.25;margin-top:.12rem}
+.tile small{display:block;font-size:.8rem;color:var(--mu);line-height:1.3}
 .tile.wide{grid-column:span 2}
 .tile.attn{border-color:rgba(255,144,0,.6);background:linear-gradient(135deg,rgba(255,144,0,.2),rgba(255,144,0,.05))}
 .tile.attn b{color:var(--am)}.tile.attn small{color:#ffd6aa}
@@ -211,39 +211,39 @@ kbd{font:700 .66rem var(--mono);border:1px solid currentColor;padding:0 .28rem;o
 .radarside{display:flex;flex-direction:column;gap:.5rem;min-height:0;width:24rem}
 .radarbox{position:relative;flex:1;min-height:0}
 .radarbox canvas{position:absolute;inset:0;width:100%;height:100%}
-.ttab{width:100%;border-collapse:collapse;font:500 .76rem var(--mono)}
-.ttab th{font:700 .58rem var(--mono);letter-spacing:.16em;color:var(--mu);text-align:right;padding:.12rem .3rem;font-weight:700}
+.ttab{width:100%;border-collapse:collapse;font:500 .85rem var(--mono)}
+.ttab th{font:700 .7rem var(--mono);letter-spacing:.08em;color:var(--mu);text-align:right;padding:.12rem .3rem;font-weight:700}
 .ttab th:first-child,.ttab td:first-child{text-align:left}
 .ttab td{text-align:right;padding:.16rem .3rem;border-top:1px solid var(--ln2);white-space:nowrap}
 .dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.4rem;box-shadow:0 0 .5rem currentColor;background:currentColor;vertical-align:middle}
 .counters{grid-column:1 / span 2;display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem}
 .ctr{border:1px solid var(--ln2);padding:.32rem .6rem;background:rgba(60,242,255,.04)}
-.ctr label{display:block;font:700 .56rem var(--mono);letter-spacing:.2em;color:var(--mu)}
-.ctr b{font:700 1.15rem var(--mono);color:#fff}
-select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:1px solid var(--ln);padding:.28rem .35rem;cursor:pointer}
+.ctr label{display:block;font:700 .74rem var(--mono);letter-spacing:.1em;color:var(--mu)}
+.ctr b{font:700 1.4rem var(--mono);color:#fff}
+select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:1px solid var(--ln);padding:.28rem .35rem;cursor:pointer}
 
 /* ---------- speed ---------- */
 .speed{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:.5rem .8rem;padding:.6rem .9rem .75rem 1rem}
-.gauge{position:relative;aspect-ratio:1/1;height:100%;max-width:100%}
+.gauge{position:relative;container-type:inline-size;aspect-ratio:1/1;height:100%;max-width:100%}
 .gwrap{min-height:0;height:100%;display:flex;justify-content:center;align-items:center}
 .gauge svg{width:100%;height:100%;overflow:visible}
 .g-track{fill:none;stroke:rgba(60,242,255,.1);stroke-width:11}
 .g-val{fill:none;stroke-width:11;stroke-linecap:round}   /* glow: SVG filter in Gauge.make (a CSS filter here flickered in Safari) */
 .g-tick{stroke:rgba(60,242,255,.35);stroke-width:1.2}
-.g-lbl{fill:var(--mu);font:600 8.5px var(--mono);text-anchor:middle}
+.g-lbl{fill:var(--mu);font:600 10px var(--mono);text-anchor:middle}
 .g-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.g-read b{font:800 2.5rem/1 var(--mono);color:#fff;text-shadow:0 0 .8rem currentColor}
-.g-read span{font:600 .72rem var(--mono);letter-spacing:.2em;color:var(--mu)}
-.g-read small{font:800 .7rem var(--sans);letter-spacing:.3em;margin-top:.35rem}
+.g-read b{font:800 min(2.5rem,27cqw)/1 var(--mono);color:#fff;text-shadow:0 0 .8rem currentColor}
+.g-read span{font:600 .8rem var(--mono);letter-spacing:.14em;color:var(--mu)}
+.g-read small{font:800 min(.78rem,7.6cqw) var(--sans);letter-spacing:.14em;margin-top:.35rem}
 .sp-top{grid-column:1 / span 2;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-.phase{font:700 .74rem var(--mono);letter-spacing:.2em;color:var(--cy)}
-.sp-stats{grid-column:1 / span 2;display:grid;grid-template-columns:auto 1fr 1fr;gap:.6rem;align-items:stretch}
-.grade{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--ln);padding:.25rem .9rem;min-width:7.5rem;background:rgba(60,242,255,.05)}
+.phase{font:700 .82rem var(--mono);letter-spacing:.14em;color:var(--cy)}
+.sp-stats{grid-column:1 / span 2;display:grid;grid-template-columns:auto 1.35fr 1fr;gap:.6rem;align-items:stretch}
+.grade{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--ln);padding:.25rem .6rem;min-width:7.2rem;background:rgba(60,242,255,.05)}
 .grade b{font:900 2.7rem/1 var(--sans);text-shadow:0 0 1rem currentColor}
-.grade label{font:700 .55rem var(--mono);letter-spacing:.2em;color:var(--mu);text-align:center}
-.plan{display:flex;align-items:center;gap:.4rem;font-size:.76rem;color:var(--mu)}
+.grade label{font:700 .7rem var(--mono);letter-spacing:.08em;color:var(--mu);text-align:center}
+.plan{display:flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--mu)}
 .plan.auto{gap:.3rem;cursor:pointer;white-space:nowrap}.plan.auto input{width:auto;accent-color:var(--cy)}
-.plan input{width:5.5rem;font:600 .8rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
+.plan input{width:5.5rem;font:600 .88rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
 .hist{display:flex;align-items:flex-end;gap:3px;height:3.2rem;border-bottom:1px solid var(--ln2)}
 .hist div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%;min-width:0}
 .hist i{flex:1;background:var(--cy);box-shadow:0 0 .4rem var(--cy);min-height:2px}
@@ -256,40 +256,40 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .bigpct{font:900 3.6rem/1 var(--sans);background:linear-gradient(180deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .6rem rgba(60,242,255,.6))}
 .rank{font:800 .95rem var(--sans);letter-spacing:.24em}
 .wins{list-style:none;display:flex;flex-direction:column;gap:.35rem}
-.wins li{font-size:.78rem;border-left:2px solid var(--cy);padding:.25rem .5rem;background:rgba(60,242,255,.06);cursor:pointer}
+.wins li{font-size:.86rem;border-left:2px solid var(--cy);padding:.25rem .5rem;background:rgba(60,242,255,.06);cursor:pointer}
 .wins li:hover{background:rgba(60,242,255,.15)}
-.wins li small{display:block;color:var(--mu);font:600 .6rem var(--mono);letter-spacing:.16em}
-.ax-lbl{fill:var(--tx);font:700 9px var(--sans);letter-spacing:.12em;text-anchor:middle}
-.ax-val{fill:var(--cy);font:700 9px var(--mono);text-anchor:middle}
+.wins li small{display:block;color:var(--mu);font:600 .71rem var(--mono);letter-spacing:.1em}
+.ax-lbl{fill:var(--tx);font:700 10px var(--sans);letter-spacing:.06em;text-anchor:middle}
+.ax-val{fill:var(--cy);font:700 10.5px var(--mono);text-anchor:middle}
 
 /* ---------- log ---------- */
-#log{font:500 .78rem/1.4 var(--mono)}
-#log .lg{display:grid;grid-template-columns:5.4rem 1fr;gap:.5rem;padding:.16rem 0;border-bottom:1px dashed rgba(60,242,255,.07);animation:lgin .4s}
+#log{font:500 .86rem/1.4 var(--mono)}
+#log .lg{display:grid;grid-template-columns:6rem 1fr;gap:.5rem;padding:.16rem 0;border-bottom:1px dashed rgba(60,242,255,.07);animation:lgin .4s}
 @keyframes lgin{from{opacity:0;transform:translateX(-.5rem)}}
 #log time{color:var(--dim)}
 #log .ok span{color:var(--gr)}#log .warn span{color:var(--am)}#log .bad span{color:var(--rd);font-weight:700}#log .crit span{color:var(--rd);font-weight:800}#log .info span{color:var(--tx)}
 
 /* ---------- tools (threat + breach) ---------- */
-.tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto;align-content:start;gap:.7rem;overflow:auto;padding:.55rem .95rem .75rem 1.05rem}
+.tools{flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto;align-content:start;gap:.4rem;overflow:auto;padding:.4rem .95rem .5rem 1.05rem}
 .trow{display:flex;gap:.4rem}
-.trow input{flex:1;min-width:0;font:600 .85rem var(--mono);color:#fff;background:#03121a;border:1px solid var(--ln);padding:.42rem .55rem;outline:none}
+.trow input{flex:1;min-width:0;font:600 .92rem var(--mono);color:#fff;background:#03121a;border:1px solid var(--ln);padding:.42rem .55rem;outline:none}
 .trow input:focus{border-color:var(--cy);box-shadow:0 0 .8rem rgba(60,242,255,.35)}
-.result{margin-top:.4rem;font-size:.8rem;line-height:1.45;min-height:1.2rem}
+.result{margin-top:.4rem;font-size:.87rem;line-height:1.45;min-height:1.2rem}
 .meter{height:.45rem;background:rgba(60,242,255,.1);margin-top:.35rem;position:relative;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .4s,background .4s}
 
 /* ---------- protocols ---------- */
 .tabs{display:flex;gap:.3rem;padding:.55rem .9rem 0 1.05rem;flex-wrap:wrap}
-.tab{flex:1;min-width:7rem;font:800 .7rem var(--sans);letter-spacing:.16em;color:var(--mu);background:rgba(60,242,255,.04);border:1px solid var(--ln2);padding:.45rem .5rem .35rem;cursor:pointer;text-align:left}
+.tab{flex:1;min-width:7rem;font:800 .78rem var(--sans);letter-spacing:.1em;color:var(--mu);background:rgba(60,242,255,.04);border:1px solid var(--ln2);padding:.45rem .5rem .35rem;cursor:pointer;text-align:left}
 .tab .bar{display:block;height:3px;background:rgba(60,242,255,.12);margin-top:.35rem;position:relative}
 .tab .bar i{position:absolute;inset:0 auto 0 0;background:var(--gr);box-shadow:0 0 .5rem var(--gr)}
 .tab span{float:right;font-family:var(--mono);letter-spacing:0}
 .tab.act{color:#fff;border-color:var(--cy);background:rgba(60,242,255,.14);box-shadow:inset 0 -2px 0 var(--cy)}
-.consoles{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;font-size:.72rem;color:var(--mu);margin-bottom:.55rem}
-.consoles .rbrand{display:inline-flex;align-items:center;gap:.4rem;color:var(--cy);font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-right:.4rem}
+.consoles{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--mu);margin-bottom:.55rem}
+.consoles .rbrand{display:inline-flex;align-items:center;gap:.4rem;color:var(--cy);font:600 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-right:.4rem}
 .consoles .rlbl{margin:0 .15rem 0 .35rem}
 .consoles .rlbl b{color:var(--tx);font-weight:600}
-.rnote{font-size:.72rem;color:var(--mu);margin:-.2rem 0 .55rem;padding:.3rem .6rem;border-left:2px solid var(--cy);background:rgba(60,242,255,.05)}
+.rnote{font-size:.8rem;color:var(--mu);margin:-.2rem 0 .55rem;padding:.3rem .6rem;border-left:2px solid var(--cy);background:rgba(60,242,255,.05)}
 .plist{list-style:none;display:flex;flex-direction:column;gap:.38rem}
 .pi{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:.45rem .55rem;border:1px solid var(--ln2);background:rgba(60,242,255,.025);transition:background .2s}
 .pi:hover{background:rgba(60,242,255,.07)}
@@ -305,44 +305,44 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 .hex[aria-checked="true"]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#00140b;font:900 .9rem var(--sans)}
 .pt{min-width:0}
 .pt1{display:flex;gap:.5rem;align-items:baseline;cursor:pointer}
-.pt1 b{font-size:.88rem;font-weight:650;color:#f0fdff}
-.imp{font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto}
+.pt1 b{font-size:.96rem;font-weight:650;color:#f0fdff}
+.imp{font:800 .66rem var(--mono);letter-spacing:.1em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto}
 .imp.w3{color:#f0fdff}.imp.w2{color:var(--cy)}.imp.w1{color:var(--mu)}
-.pi .dn{display:none;font:800 .55rem var(--mono);letter-spacing:.16em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--gr)}
+.pi .dn{display:none;font:800 .66rem var(--mono);letter-spacing:.1em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--gr)}
 .pi.done .imp{display:none}.pi.done .dn{display:inline-block}
-.ev{font-size:.74rem;margin-top:.25rem;line-height:1.4}
-.pintro{font-size:.74rem;color:var(--mu);margin:0 0 .55rem}.visitnote{font-size:.76rem;color:var(--cy);margin:0 0 .5rem}.visitnote b{font-weight:600}.pintro b{color:var(--tx);font-weight:600}
-.why{font-size:.76rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
-.how{font-size:.78rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
+.ev{font-size:.83rem;margin-top:.25rem;line-height:1.4}
+.pintro{font-size:.83rem;color:var(--mu);margin:0 0 .55rem}.visitnote{font-size:.84rem;color:var(--cy);margin:0 0 .5rem}.visitnote b{font-weight:600}.pintro b{color:var(--tx);font-weight:600}
+.why{font-size:.84rem;color:var(--mu);margin-top:.15rem;line-height:1.4}
+.how{font-size:.86rem;color:var(--tx);margin-top:.4rem;line-height:1.5;border-left:2px solid var(--cy);padding:.25rem .6rem;background:rgba(60,242,255,.05)}
 .how a{margin-right:.8rem;white-space:nowrap}
 .how a::after{content:" ↗";font-size:.7em}
 
 /* ---------- library ---------- */
 .libchips{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.55rem}
-.lc{font:700 .62rem var(--mono);letter-spacing:.12em;color:var(--mu);border:1px solid var(--ln2);background:transparent;padding:.22rem .48rem;cursor:pointer}
+.lc{font:700 .72rem var(--mono);letter-spacing:.08em;color:var(--mu);border:1px solid var(--ln2);background:transparent;padding:.22rem .48rem;cursor:pointer}
 .lc.act{color:#00161b;background:var(--cy);border-color:var(--cy)}
 .libgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .lk{display:block;border:1px solid var(--ln2);padding:.4rem .6rem;background:linear-gradient(135deg,rgba(60,242,255,.06),transparent);transition:.15s;min-width:0}
 .lk:hover{border-color:var(--cy);background:rgba(60,242,255,.12);text-shadow:none}
-.lk b{display:block;font-size:.82rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lk span{display:block;font-size:.7rem;color:var(--mu);line-height:1.35}
-.lk em{display:block;font:normal .62rem var(--mono);color:var(--cy);opacity:.7;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk b{display:block;font-size:.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk span{display:block;font-size:.79rem;color:var(--mu);line-height:1.35}
+.lk em{display:block;font:normal .7rem var(--mono);color:var(--cy);opacity:.7;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- ticker ---------- */
 #ticker{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;height:2.1rem;border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2);background:rgba(2,10,16,.7)}
-.tk-label{font:800 .66rem var(--mono);letter-spacing:.25em;color:#00161b;background:var(--cy);padding:.25rem .7rem;height:100%;display:flex;align-items:center}
+.tk-label{font:800 .73rem var(--mono);letter-spacing:.18em;color:#00161b;background:var(--cy);padding:.25rem .7rem;height:100%;display:flex;align-items:center}
 .tk-track{overflow:hidden;white-space:nowrap;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-#tk{display:inline-block;animation:tick 260s linear infinite;font-size:.82rem;color:var(--tx);will-change:transform}
+#tk{display:inline-block;animation:tick 260s linear infinite;font-size:.88rem;color:var(--tx);will-change:transform}
 .tk-track:hover #tk{animation-play-state:paused}
 /* Reduce motion (a common Mac setting): no scrolling, one tip at a time */
 #tk.still{display:block;animation:none!important;overflow:hidden;text-overflow:ellipsis}
-.dnsfix{margin-top:.35rem;padding:.4rem .55rem;border-left:2px solid var(--am);background:rgba(255,144,0,.07);font:400 .78rem/1.45 var(--sans,inherit);color:var(--tx)}
+.dnsfix{margin-top:.35rem;padding:.4rem .55rem;border-left:2px solid var(--am);background:rgba(255,144,0,.07);font:400 .86rem/1.45 var(--sans,inherit);color:var(--tx)}
 #tk a{margin-right:3.5rem;color:inherit;text-decoration:none;cursor:pointer}
 #tk a::before{content:"◈ ";color:var(--cy)}
 #tk a:hover,#tk a:focus-visible{color:var(--cy);text-decoration:underline;text-underline-offset:3px}
 #tk a::after{content:" ↗";color:var(--cy);opacity:.6}
 @keyframes tick{to{transform:translateX(-50%)}}
-.tk-right{font:600 .7rem var(--mono);color:var(--mu);padding-right:.6rem;white-space:nowrap}
+.tk-right{font:600 .77rem var(--mono);color:var(--mu);padding-right:.6rem;white-space:nowrap}
 .tk-right b{color:var(--cy);font-weight:600}
 
 /* ---------- overlays ---------- */
@@ -386,7 +386,8 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
 /* small screens: keep the layout, scroll instead */
 @media (max-width:1500px),(max-height:820px){
   html,body{overflow:auto}
-  #app{min-width:1500px;min-height:900px;height:auto}
+  #app{min-width:1500px;height:max(100vh,1100px)}
+  .hstats div:nth-child(2){display:none}
 }
 /* =====================================================================
    PHONES & TABLETS (up to 1100 px wide): one scrolling page, panels stacked
@@ -406,7 +407,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   .brand{grid-area:brand;gap:.6rem;min-width:0}
   .brand svg{width:2.6rem;height:2.6rem}
   h1{font-size:1.3rem;letter-spacing:.18em}
-  .brand .sub{font-size:.52rem;letter-spacing:.16em;margin-top:.25rem}
+  .brand .sub{font-size:.62rem;letter-spacing:.1em;margin-top:.25rem}
   .brand .sub b{display:none}
   .hstats{grid-area:stats}
   .hstats div:nth-child(-n+2){display:none}
@@ -420,7 +421,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   #mnav{display:flex;gap:.35rem;position:sticky;top:0;z-index:30;overflow-x:auto;scrollbar-width:none;
     margin:0 -.6rem;padding:.45rem .6rem;background:rgba(2,8,14,.94);border-bottom:1px solid var(--ln)}
   #mnav::-webkit-scrollbar{display:none}
-  #mnav a{flex:none;font:700 .72rem var(--mono);letter-spacing:.1em;color:var(--cy);border:1px solid var(--ln);padding:.42rem .7rem;background:rgba(60,242,255,.06)}
+  #mnav a{flex:none;font:700 .78rem var(--mono);letter-spacing:.1em;color:var(--cy);border:1px solid var(--ln);padding:.42rem .7rem;background:rgba(60,242,255,.06)}
 
   /* the grid: columns dissolve, panels re-ordered, most important first */
   #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;min-height:0}
@@ -429,8 +430,10 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   #p-tools{order:6}#p-tele{order:7}#p-lib{order:8}#p-mach{order:9}#p-log{order:10}
   #p-id,#p-mach,#p-exp{grid-row:auto}
   .colA[data-tab] #p-id,.colA[data-tab] #p-mach{display:flex}
-  .ptabs button:not([aria-selected="true"]){display:none}
-  .ptabs button{cursor:default;border-bottom-color:transparent!important;padding-left:0}
+  #idkv dd.one{white-space:normal}
+  .brouter select{min-width:0}
+  #p-id [data-idtab="mach"],#p-mach [data-idtab="id"]{display:none}
+  .ptabs button{color:#effeff;cursor:default;border-bottom-color:transparent!important;padding-left:0}
   #p-speed,#p-prot,#p-tele,#p-lib,#p-tools,#p-score{grid-column:1 / -1}
   .pb,.tools,.sc-right{overflow:visible}
   #p-log .pb{max-height:22rem;overflow:auto}
@@ -475,7 +478,7 @@ select.sel{font:600 .7rem var(--mono);color:var(--cy);background:#041219;border:
   .radarbox{height:12rem}
   .counters{grid-template-columns:repeat(3,1fr)}
   .g-read b{font-size:1.8rem}
-  .g-read span{font-size:.62rem}
+  .g-read span{font-size:.72rem;letter-spacing:.1em}
   .sp-top .plan:first-of-type{margin-left:0!important}
   .libgrid,.keys{grid-template-columns:1fr}
   .tiles{grid-template-columns:1fr 1fr}
@@ -530,8 +533,8 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 .bmeter{width:13rem;text-align:right}
 .bmeter b{display:block;font:800 2.1rem var(--sans);color:#fff}
 .bmeter b.ok{color:var(--gr)}
-.bmnote{font-size:.8rem;color:var(--mu);line-height:1.35;margin-top:.45rem}
-.bmeter small{font-size:.82rem;color:var(--mu);letter-spacing:.06em}
+.bmnote{font-size:.87rem;color:var(--mu);line-height:1.35;margin-top:.45rem}
+.bmeter small{font-size:.89rem;color:var(--mu);letter-spacing:.06em}
 .bbar{height:.55rem;background:rgba(60,242,255,.12);margin-top:.45rem;overflow:hidden}
 .bbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr));transition:width .4s}
 .bissues{grid-column:1 / -1;list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-top:.2rem}
@@ -544,14 +547,14 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 .bissues .bfix .btn{margin-right:.6rem}
 .bissues .bfix a{font-weight:400;font-size:.9rem;display:inline-block;margin-top:.3rem}
 .bgrp+.bgrp{margin-top:1rem}
-.bgrp .subh{margin-top:0;font-size:.78rem}
+.bgrp .subh{margin-top:0;font-size:.86rem;letter-spacing:.07em}
 .bgrp .subh em{font-style:normal;color:var(--mu);letter-spacing:.1em}
 .blist{list-style:none;display:flex;flex-direction:column;gap:.55rem}
 .bi{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem .7rem;background:rgba(60,242,255,.035);border:1px solid var(--ln2)}
 .bi .hex{flex:none;width:1.9rem;height:2rem}
 .bi b{font-size:1.02rem;color:#fff;line-height:1.35}
-.bi .bplain{font-size:.92rem;color:var(--mu);line-height:1.5;margin-top:.2rem}
-.bi .bev{font-size:.88rem;margin-top:.25rem}
+.bi .bplain{font-size:.96rem;color:var(--mu);line-height:1.5;margin-top:.2rem}
+.bi .bev{font-size:.93rem;margin-top:.25rem}
 .bi .bhowbtn{margin-top:.35rem;background:none;border:0;color:var(--cy);font:600 .88rem var(--sans);cursor:pointer;padding:.1rem 0}
 .bi .bhow{font-size:.92rem;line-height:1.55;margin-top:.35rem;padding:.55rem .7rem;background:#03121a;border-left:2px solid var(--cy)}
 .bi .bhow a{display:inline-block;margin:.35rem .8rem 0 0}
@@ -559,21 +562,21 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 .how,.bi .bhow p{white-space:pre-line}
 .bi.done{opacity:.55}
 .bi.done b::after{content:"  ✓ done";color:var(--gr);font-size:.8rem;letter-spacing:.1em}
-.brouter{display:flex;white-space:nowrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--mu);margin:-.1rem 0 .55rem}
-.bmore{margin-top:1rem;font-size:.9rem;color:var(--mu)}
+.brouter{display:flex;white-space:nowrap;gap:.5rem;align-items:center;font-size:.94rem;color:var(--mu);margin:-.1rem 0 .55rem}
+.bmore{margin-top:1rem;font-size:.94rem;color:var(--mu)}
 .bnet{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:.55rem 1rem;align-items:baseline;font-size:1rem}
 .bnet .bmk{font-style:normal;font-weight:800;min-width:1rem;text-align:center;margin-right:-.4rem;cursor:default}
 .bmk.ok{color:var(--gr)}.bmk.warn{color:var(--am)}.bmk.bad{color:var(--rd)}.bmk.pend,.bmk.off{color:var(--mu)}.bmk.unk{color:var(--cy)}
-#b-checked .bkey{font-size:.85rem;margin-top:1rem;line-height:1.5}
+#b-checked .bkey{font-size:.91rem;margin-top:1rem;line-height:1.5}
 .bi.done.stale{opacity:1}
-.bnet dt{color:var(--mu);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+.bnet dt{color:var(--mu);font-size:.9rem;letter-spacing:.08em;text-transform:uppercase}
 .bnet dd{color:var(--tx);line-height:1.45}
-.bnet dd small{display:block;color:var(--mu);font-size:.88rem}
+.bnet dd small{display:block;color:var(--mu);font-size:.93rem}
 .bspeed{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
-.bspeed .note{font-size:.86rem}
+.bspeed .note{font-size:.92rem}
 #b-tools .tools{overflow:visible}
 html.basic #p-tools .ph .code{display:none}
-.startmode{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;padding:.7rem .9rem;margin-bottom:1rem;border:1px solid var(--ln);background:rgba(60,242,255,.05);font-size:.9rem}
+.startmode{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;padding:.7rem .94rem;margin-bottom:1rem;border:1px solid var(--ln);background:rgba(60,242,255,.05);font-size:.9rem}
 .startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
 .startmode .note{flex-basis:100%}
 /* Settings window */
@@ -600,7 +603,7 @@ html.basic #p-tools .ph .code{display:none}
 .setrow label{cursor:pointer;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;min-width:0;max-width:100%}
 .setrow .sel{max-width:100%;min-width:0}
 .setrow input[type=number]{width:7rem}
-.setsec .note{font-size:.82rem;color:var(--mu);line-height:1.5;margin:.2rem 0 0}
+.setsec .note{font-size:.88rem;color:var(--mu);line-height:1.5;margin:.2rem 0 0}
 #settings .ovbox{width:min(60rem,92vw)}
 .safebtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;justify-content:space-between}
 .safebtn>div{flex:1 1 16rem}.safebtn h3{margin-bottom:.3rem}
@@ -630,7 +633,7 @@ html.basic #p-tools .ph .code{display:none}
   html.basic .brand .sub{display:none}
   .modesw button{padding:.55rem .7rem}
 }
-.ttnote{font-size:11px;margin:6px 0 0;line-height:1.35}
+.ttnote{font-size:.76rem;margin:0;line-height:1.35}
 </style>
 </head>
 <body>
@@ -686,7 +689,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       <article class="panel" id="p-id">
         <div class="ph"><span class="code">ZΞ-01</span><span class="ptabs" role="tablist"><button role="tab" data-idtab="id" aria-selected="true" title="How the internet sees you (key I switches)">IDENTITY</button><button role="tab" data-idtab="mach" aria-selected="false" title="This computer and browser (key I switches)">THIS MACHINE</button></span><span class="acts"><button class="btn small" id="btnRescan" title="Rescan identity, exposure and leaks">↻<kbd>R</kbd></button></span></div>
         <div class="pb">
-          <div class="ipwrap"><label>PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div><div class="vpnchip" id="vpnChip" hidden></div></div>
+          <div class="ipwrap"><label id="ipWhose">PUBLIC IP · HOW THE INTERNET SEES YOU</label><div class="ipbig" id="ip4">···.···.···.···</div><div class="iploc" id="iploc">Locating…</div><div class="vpnchip" id="vpnChip" hidden></div></div>
           <dl class="kv" id="idkv"></dl>
           <div class="subh">LINK ENCRYPTION</div>
           <dl class="kv" id="enckv"><dt>Status</dt><dd class="mu">Probing…</dd></dl>
@@ -725,7 +728,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
     <!-- ---------- CENTER ---------- -->
     <section class="colB">
       <article class="panel" id="p-tele">
-        <div class="ph"><span class="code">ZΞ-04</span><h2>VITAL SIGNS</h2><span class="sub">Live round-trip time to four planetary relays · like the app's ping monitor</span>
+        <div class="ph"><span class="code">ZΞ-04</span><h2>VITAL SIGNS</h2><span class="sub">Live round-trip time to four planetary relays</span>
           <span class="acts">
             <select class="sel" id="selInt" title="How often to ping the four relays (keys 1 / 2 / 5)"><option value="1">ping every 1 s</option><option value="2">ping every 2 s</option><option value="5">ping every 5 s</option></select>
             <select class="sel" id="selWin" title="How much history the chart and averages cover (key W)"><option value="1">chart: last 1 min</option><option value="5">chart: last 5 min</option><option value="15">chart: last 15 min</option><option value="30">chart: last 30 min</option></select>
@@ -736,7 +739,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div class="radarside">
             <div class="radarbox"><canvas id="radar"></canvas></div>
             <table class="ttab" id="ttab"></table>
-            <p class="mu ttnote">Test servers are a yardstick for lag, not your DNS. Your own DNS is the <b>Malware filter</b> row in Identity.</p>
+            <p class="mu ttnote">These only measure lag. Your own DNS: <b>Malware filter</b> row.</p>
           </div>
           <div class="counters">
             <div class="ctr"><label>AVG PING</label><b id="cAvg">—</b></div>
@@ -751,7 +754,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       </article>
 
       <article class="panel" id="p-speed">
-        <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed test + bufferbloat (lag under load)</span><span class="acts"><button class="btn small hot" id="btnSpeed">⚡ Speed test<kbd>S</kbd></button></span></div>
+        <div class="ph"><span class="code">ZΞ-05</span><h2>WARP CORE</h2><span class="sub">Speed test + lag under load</span><span class="acts"><button class="btn small hot" id="btnSpeed">⚡ Speed test<kbd>S</kbd></button></span></div>
         <div class="speed">
           <div class="sp-top"><span class="phase" id="phase">STANDING BY</span><span class="note" id="spServer"></span>
             <label class="plan" style="margin-left:auto"><span class="planWho">I pay</span> for <input id="plan" type="number" min="0" step="1" placeholder="e.g. 500"> Mbps</label>
@@ -760,7 +763,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div class="gwrap"><div class="gauge" id="gUp"></div></div>
           <div class="sp-stats">
             <div class="grade" id="gradeBloat"><b class="mu">–</b><label>BUFFERBLOAT</label></div>
-            <dl class="kv" id="spkv" style="font-size:.8rem"></dl>
+            <dl class="kv" id="spkv" style="font-size:.88rem"></dl>
             <div><div class="note" style="margin-bottom:.25rem">PAST SPEED TESTS <span class="mu">· <span style="color:var(--cy)">■</span> down <span style="color:var(--vi)">■</span> up</span></div><div class="hist" id="hist"></div><div class="note" id="planNote" style="margin-top:.3rem"></div></div>
           </div>
         </div>
@@ -773,7 +776,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div class="sc-right">
             <div class="bigpct" id="scPct">--%</div>
             <div class="rank" id="scRank">ANALYZING…</div>
-            <div class="note">Ticks in <b>Defense Protocols</b> plus live readings (exposure, lag, link stability, browser encryption).</div>
+            <div class="note">Ticks in <b>Defense Protocols</b> plus live readings of your internet and browser.</div>
             <div class="subh" style="margin-top:.3rem">BIGGEST WINS NEXT</div>
             <ul class="wins" id="wins"></ul>
           </div>
@@ -786,7 +789,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       </article>
 
       <article class="panel" id="p-tools">
-        <div class="ph"><span class="code">ZΞ-08</span><h2>THREAT SCANNERS</h2><span class="sub">Check a website · an email · a password</span></div>
+        <div class="ph"><span class="code">ZΞ-08</span><h2>THREAT SCANNERS</h2><span class="sub">Check a website · email · password</span></div>
         <div class="tools">
           <div>
             <div class="subh" style="margin-top:0">IS THIS WEBSITE DANGEROUS? <kbd>T</kbd></div>
@@ -796,7 +799,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div>
             <div class="subh">HAS MY EMAIL BEEN IN A DATA BREACH? <kbd>M</kbd></div>
             <form class="trow" id="fEmail" autocomplete="off"><input id="inEmail" type="email" placeholder="type your email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Check</button></form>
-            <div class="result" id="resEmail"><span class="note">Checked free with <a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a>, an open breach database (your address goes to them for the lookup; nothing is saved here). For the full story and free alerts about future breaches: <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener" class="hibp">Have I Been Pwned ↗</a></span></div>
+            <div class="result" id="resEmail"><span class="note">Checked free with <a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a>: your address goes to them, nothing is saved here. Free alerts about new breaches: <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener" class="hibp">Have I Been Pwned ↗</a></span></div>
           </div>
           <div>
             <div class="subh">HAS THIS PASSWORD LEAKED? <kbd>B</kbd> <span class="mu" style="letter-spacing:0;font-weight:normal">optional</span></div>
@@ -811,7 +814,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
     <!-- ---------- RIGHT COLUMN ---------- -->
     <section class="colD">
       <article class="panel" id="p-prot">
-        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">A to-do list, not a scan · ticks saved in this browser</span><span class="acts"><button class="btn small" id="btnBackupSave" title="Save your ticks and settings to a backup file">⇩ Save</button><button class="btn small" id="btnBackupLoad" title="Load ticks and settings from a backup file">⇧ Load</button><input type="file" id="inBackup" accept=".json,application/json" hidden><kbd>[</kbd><kbd>]</kbd></span></div>
+        <div class="ph"><span class="code">ZΞ-09</span><h2>DEFENSE PROTOCOLS</h2><span class="sub">Ticks are saved in this browser</span><span class="acts"><button class="btn small" id="btnBackupSave" title="Save your ticks and settings to a backup file">⇩ Save</button><button class="btn small" id="btnBackupLoad" title="Load ticks and settings from a backup file">⇧ Load</button><input type="file" id="inBackup" accept=".json,application/json" hidden><kbd>[</kbd><kbd>]</kbd></span></div>
         <div class="tabs" id="ptabs"></div>
         <div class="pb" id="pbody"></div>
       </article>
@@ -1448,8 +1451,8 @@ const Identity = {
       ['Malware filter', DnsCheck.row(hosting)],
       ['Provider', w ? `<span title="${esc((org || isp) + (isp && org && isp !== org ? ' · via ' + isp : ''))}">${esc(shortOrg(org || isp, w))}</span>` : '<span class="mu">—</span>', 'one'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
-      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : S.vpn === true || hosting ? `${lv('ok', 'blocked by your VPN')} <small>that's safer: nothing slips around it</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
-      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home internet' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
+      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : S.vpn === true || hosting ? `${lv('ok', 'blocked by your VPN')} <small title="Nothing can slip around the VPN">safer</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
+      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
       ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
@@ -1459,7 +1462,7 @@ const Identity = {
       const enc = [
         ['TLS', t.tls === 'TLSv1.3' ? `${lv('ok', 'TLS 1.3')} <small>strongest</small>` : `${lv('warn', esc(t.tls || '?'))} <small>update your browser</small>`],
         ['Quantum-safe', pq ? `${lv('ok', 'YES')} <small>${esc(t.kex)} · future-proof</small>` : `<span class="mu">not yet</span> <small>${esc(t.kex || '?')} — newest Chrome/Edge/Safari add this</small>`],
-        ['Hidden SNI', t.sni === 'encrypted' ? lv('ok', 'encrypted (ECH)') : `<span class="mu">site names visible to your ISP</span> <small>normal today</small>`],
+        ['Hidden SNI', t.sni === 'encrypted' ? lv('ok', 'encrypted (ECH)') : `<span class="mu">no</span> <small>your ISP sees site names · normal</small>`],
         ['Protocol', esc((t.http || '').toUpperCase().replace('HTTP/', 'HTTP/'))]
       ];
       $('#enckv').innerHTML = enc.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
@@ -1506,7 +1509,7 @@ const DnsCheck = {
     if (this.state === null) return '<span class="mu">checking…</span>';
     if (this.state) return `${lv('ok', 'blocks malware sites')} <small>test site blocked${onVpn ? ' · through your VPN' : ''}</small>`;
     if (!onVpn) return `${lv('warn', 'NO MALWARE FILTER')} <a href="#" data-fixdns>how to fix ›</a>`;
-    return `${lv('warn', 'NO MALWARE FILTER')} <small>your VPN's DNS</small> <a href="#" data-fixdns>${this.showFix ? 'hide ‹' : 'how to fix ›'}</a>` +
+    return `${lv('warn', 'NONE')} <small>in your VPN's DNS</small> <a href="#" data-fixdns>${this.showFix ? 'hide ‹' : 'how to fix ›'}</a>` +
       (this.showFix ? `<div class="dnsfix">${esc(this.VPN_FIX)}</div>` : '');
   }
 };
@@ -1551,7 +1554,7 @@ const Leaks = {
           leak = ['crit', 'VPN leak: home address exposed', 'WebRTC reveals your real home address while the VPN is on'];
         } else if (Nets.home || owners.every(o => Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o))) {
           vpn = page ? !Nets.isHome(page, S.ip) : null;
-          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small>${list} is also a VPN address${Nets.home ? ` — your home network (${esc(Nets.home.name)}) stays hidden` : ''}</small>`]);
+          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small title="${list.replace(/<[^>]+>/g, '')}${Nets.home ? ` · your home network (${esc(Nets.home.name)}) stays hidden` : ''}">only VPN addresses seen</small>`]);
         } else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) {
           vpn = true;
           rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through a VPN. Fixes below.</small>`]);
@@ -1582,6 +1585,7 @@ const Leaks = {
     S.vpn = vpn; S.leakLv = leak?.[0] || null; S.away = away;
     if (away) Visit.enter(page); else if (vpn != null) Visit.leave();
     if (Exposure.at && exposureTarget().ip !== Exposure.ip) Exposure.load();   // it looked up the wrong address before the VPN (or a visit) was spotted
+    $('#ipWhose').textContent = 'PUBLIC IP · ' + (away ? "THE NETWORK YOU'RE VISITING" : vpn === true ? "YOUR VPN'S, NOT YOUR HOUSE'S" : vpn === false ? 'YOUR HOUSE ON THE INTERNET' : 'HOW THE INTERNET SEES YOU');
     const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak;
     chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
       : leak ? lv(leak[0], 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
@@ -1604,7 +1608,7 @@ const Leaks = {
     const nm = page ? Nets.name(page) : '', where = page ? esc(page.city && !nm.includes(page.city) ? nm + ', ' + page.city : nm) : '';
     let s;
     if (S.away) s = `<span class="info">◈ visiting</span> <small>${where} isn't your home internet: Lock It Down is testing this network</small>`;
-    else if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}, not your home</small>`;
+    else if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}</small>`;
     else if (vpn === false) s = Nets.guardOn ? `${lv('bad', 'OFF')} <small>sites see your home internet (${where}). Turn your VPN back on.</small>` : `<span class="info">◈ not in use</span> <small>sites see your home internet (${where})</small>`;
     else s = '<span class="mu">can\'t tell</span>';
     const guard = Nets.vpnSeen ? `<label class="chk"><input type="checkbox" id="vpnGuard"${Nets.guardOn ? ' checked' : ''}> warn me if my VPN is off</label>` : '';
@@ -1613,7 +1617,7 @@ const Leaks = {
   watchCell() {
     const n = 'Notification' in window ? Notification.permission : 'none';
     const bell = n === 'granted' ? '<small>· desktop alerts on</small>' : n === 'default' ? ' <button class="btn small" id="btnNotify" type="button">🔔 desktop alerts</button>' : '';
-    return `${lv('ok', 'on')} <small>rechecks every 2 min · <span id="wdLast">${Watch.last ? 'last ' + hhmmss(new Date(Watch.last)) : 'starting'}</span></small>${bell}`;
+    return `${lv('ok', 'on')} <small>every 2 min · <span id="wdLast">${Watch.last ? 'last ' + hhmmss(new Date(Watch.last)) : 'starting'}</span></small>${bell}`;
   },
   wired: false,
   wire() {
@@ -1751,8 +1755,8 @@ const Machine = {
       ['AD & SCAM BLOCKER', 'checking…', 'scam ads are a common trap', '', 'blk'],
       ['PRIVATE WINDOW', 'checking…', '', '', 'priv'],
       ['PROCESSOR', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} threads` : '—', arch || 'logical cores'],
-      ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? 'at least 8 GB' : 'about ' + navigator.deviceMemory + ' GB') : 'hidden', 'browsers hide the exact and free amount'],
-      ['GRAPHICS', gpu || 'hidden', gpu ? 'graphics processor' : ''],
+      ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? 'at least 8 GB' : 'about ' + navigator.deviceMemory + ' GB') : 'hidden', 'browsers hide the exact amount'],
+      ['GRAPHICS', gpu ? gpu.replace(/^NVIDIA (?=GeForce)/, '') : 'hidden', gpu ? 'graphics processor' : ''],
       ['DISPLAY', `${physW} × ${physH}`, `${hz ? hz + ' Hz · ' : ''}${dpr}× scale · ${screen.colorDepth}-bit${hdr ? ' · HDR' : ''}${p3 ? ' · wide color' : ''}`],
       ['WINDOW', `${innerWidth} × ${innerHeight}`, 'page area in CSS pixels'],
       ['TIME ZONE', tz.split('/').pop().replace(/_/g, ' '), `${tz} · UTC${fmtOffset(-new Date().getTimezoneOffset())}`, '', 'tz'],
@@ -1867,7 +1871,7 @@ const Machine = {
     else if (/Safari/.test(ua) && navigator.storage?.getDirectory) { try { await navigator.storage.getDirectory(); priv = false; } catch (e) { priv = /unknown transient/i.test(e.message); } }
     if (priv === null) this.tile('priv', "can't tell", 'this browser hides it');
     else if (priv) this.tile('priv', 'yes', 'wiped when closed — sites and your ISP still see you');
-    else this.tile('priv', 'no', 'normal window: history and cookies are kept');
+    else this.tile('priv', 'no', 'normal window: history is kept');
   },
   canvasPrint() {
     try {
@@ -2059,7 +2063,7 @@ const Chart = {
     const x = this.x, d = devicePixelRatio || 1, W = this.c.width / d, H = this.c.height / d;
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
     const fs = Math.max(10, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * .72));
-    const L = fs * 3.6, R = 12, T = 14, B = fs * 1.9, pw = W - L - R, ph = H - T - B;
+    const L = fs * 4.7, R = 12, T = 14, B = fs * 1.9, pw = W - L - R, ph = H - T - B;
     const win = Monitor.win * 60000, end = Date.now(), start = end - win;
     let vals = []; TARGETS.forEach(tg => Monitor.data[tg.id].forEach(s => { if (s.t >= start && s.v != null) vals.push(s.v); }));
     vals.sort((a, b) => a - b);
@@ -2111,8 +2115,9 @@ const Radar = {
     const x = this.x, d = Math.min(devicePixelRatio || 1, 2), W = this.c.width / d, H = this.c.height / d;
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 16; if (R < 20) return;
-    x.strokeStyle = 'rgba(60,242,255,.18)'; x.lineWidth = 1; x.fillStyle = '#6f93a6'; x.font = '600 9px monospace'; x.textAlign = 'left';
-    [3, 10, 30, 100, 400].forEach(v => { const r = this.rOf(v, R); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); x.fillText(v + 'ms', cx + 3, cy - r + 9); });
+    x.strokeStyle = 'rgba(60,242,255,.18)'; x.lineWidth = 1; x.fillStyle = '#6f93a6'; x.font = '600 11px monospace'; x.textAlign = 'left';
+    let lastR = 1e9;   // a ring only gets its number when there is room for it
+    [400, 100, 30, 10, 3].forEach(v => { const r = this.rOf(v, R); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); if (lastR - r >= 13 && r > 16) { x.fillText(v + 'ms', cx + 3, cy - r + 11); lastR = r; } });
     x.beginPath(); x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R); x.stroke();
     const ang = (t / 2600) % (Math.PI * 2);
     if (x.createConicGradient) {
@@ -2128,12 +2133,12 @@ const Radar = {
       const glow = .35 + .65 * Math.exp(-diff * 1.6);
       const col = s.lastOk === false ? '#ff2e50' : tg.color;
       x.globalAlpha = glow; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.beginPath(); x.arc(bx, by, 4.5, 0, 7); x.fill();
-      x.shadowBlur = 0; x.font = '700 10px monospace'; x.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
+      x.shadowBlur = 0; x.font = '700 12px monospace'; x.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
       x.fillText(`${tg.short} ${s.lastOk === false ? 'LOST' : Math.round(s.last) + 'ms'}`, bx + (Math.cos(a) > 0 ? 8 : -8), by + (Math.sin(a) > 0 ? 12 : -8));
       x.globalAlpha = 1;
     });
     x.fillStyle = '#fff'; x.shadowColor = '#3cf2ff'; x.shadowBlur = 12; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill(); x.shadowBlur = 0;
-    x.fillStyle = '#3cf2ff'; x.font = '700 9px monospace'; x.textAlign = 'center'; x.fillText('YOU', cx, cy + 14);
+    x.fillStyle = '#3cf2ff'; x.font = '700 11px monospace'; x.textAlign = 'center'; x.fillText('YOU', cx, cy + 16);
   }
 };
 
@@ -2312,10 +2317,10 @@ const Speed = {
     g.textContent = last.grade; g.className = gradeClass(last.grade);
     const plan = +$('#plan').value || 0;
     $('#spkv').innerHTML = [
-      ['Idle lag', `${fmtMs(last.idle)} <small>jitter ${fmtMs(last.jit)}</small>`],
+      ['Idle lag', `${fmtMs(last.idle)} <small>± ${fmtMs(last.jit)}</small>`],
       ['Lag downloading', `${fmtMs(last.dl)} <small class="${addLv(last.dl, last.idle)}">+${Math.round(Math.max(0, (last.dl ?? last.idle) - last.idle))} ms</small>`],
       ['Lag uploading', `${fmtMs(last.ul)} <small class="${addLv(last.ul, last.idle)}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
-      ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${last.colo ? ' · ' + esc(last.colo) : ''}`]
+      ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`]
     ].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: `Big lag under load. Turn on ${Router.cur.qos}.`, F: `Severe bufferbloat — video calls will freeze during downloads. Fix: ${Router.cur.qos}.` }[last.grade] || '';
     const gc = gradeClass(last.grade);
@@ -3762,7 +3767,7 @@ main();
    Any label, heading or row name whose text matches a term gets a dotted underline and a popup:
    what it is · why you care · what to do. Works on content drawn later too (watched with a MutationObserver). */
 (() => {
-  const GLOSS = [{"id":"bloat","t":"Bufferbloat · lag when the line is busy","a":["BUFFERBLOAT","BUFFERBLOAT GRADE","IDLE","LOADED","IDLE LAG","LAG DOWNLOADING","LAG UPLOADING","LAG WHEN BUSY"],"w":"How much extra delay your internet gets while it's busy: someone streaming, a backup uploading, a game updating. The router lets data pile up in a queue instead of taking turns.","y":"It's the number one reason video calls freeze, games lag and web pages stall when someone else is using the internet. A faster (more expensive) plan usually doesn't fix it.","d":"A or B is good. C or worse: turn on Smart Queue / SQM / QoS in your router's settings (names vary), then test again."},{"id":"ping","t":"Ping (latency)","a":["PING","AVG PING","PING (AVERAGE)","ROUTER PING","LATENCY","MODEM PING","PINGS SENT"],"w":"The time a tiny message takes to reach a server and come back, in milliseconds (ms). Like the delay on a long-distance phone call.","y":"Low ping makes everything feel snappy; high ping makes calls talk over each other and games lag. Speed (Mbps) is different: a fast plan can still have bad ping.","d":"Under 20 ms is great, 20-50 is fine, over 100 you'll notice. Weak Wi-Fi and VPNs add some; a cable helps."},{"id":"jitter","t":"Jitter","a":["JITTER"],"w":"How much the ping jumps around from one moment to the next.","y":"Calls and games need a steady flow. High jitter means choppy or robotic voices, even when the average ping looks fine.","d":"Under 5 ms is great, under 30 is OK. Wi-Fi interference and a busy line raise it; a network cable fixes most of it."},{"id":"loss","t":"Packet loss","a":["PACKET LOSS"],"w":"Pieces of data that never arrive and have to be sent again.","y":"Even 1-2% makes calls cut out and games jump around. It usually means a loose cable, weak Wi-Fi or a problem on the provider's line.","d":"0% is normal. If it stays above 0: restart the modem and router, try a cable, then call your provider with this app's report."},{"id":"speed","t":"Download & upload speed (Mbps)","a":["DOWNLOAD","UPLOAD","DOWNLOAD MBPS","UPLOAD MBPS","MBPS DOWNLOAD","SPEED"],"w":"How much data per second your line carries, in megabits per second. Download is into your home (streaming, web pages); upload is out (video calls, backups, sending photos).","y":"Shows whether you get what you pay for. One 4K stream needs about 25 Mbps; most homes need far less than they're sold.","d":"Over Wi-Fi, 50-70% of your plan is normal. Plug in a cable to see the real figure. Keep the history: it's proof if you ask your provider for a fix or a credit."},{"id":"router","t":"Router","a":["ROUTER"],"w":"The box that runs your home network: it makes the Wi-Fi, gives every device an address, and is the gate between your devices and the internet. Often it's in the same box as the modem.","y":"Everything you do online passes through it. A router with its default password or old software can let a stranger into every device in the house.","d":"Change its admin password, keep automatic updates on, turn off WPS and UPnP. Replace it when the maker stops sending updates."},{"id":"modem","t":"Modem (or fiber box / ONT)","a":["MODEM","MODEM LINK"],"w":"The box that connects your home to the provider's cable, phone line or fiber (a fiber one is called an ONT). It hands the internet to your router.","y":"When the internet drops but Wi-Fi still works, the modem or the line behind it is usually where it broke.","d":"If it keeps dropping: unplug it for 30 seconds, check the cables are tight, then call your provider. This app's outage log is your evidence."},{"id":"line","t":"Provider line · ISP routers","a":["PROVIDER LINE","PROVIDER ROUTERS","ISP ROUTERS","ROUTE CHECK"],"w":"The first routers outside your house, run by your internet provider. The app pings them every second.","y":"If your router answers but these don't, the problem is the provider's, not your equipment. That's exactly what to tell them when you call.","d":"Nothing to set. If this goes red while your router stays green, call your provider."},{"id":"isp","t":"Provider (ISP)","a":["PROVIDER"],"w":"Your internet service provider: the company you pay for internet.","y":"It can see which websites you visit (the names, not what you do there) unless you use a VPN, and it's who fixes the line when it's down.","d":"Run a speed test now and then. If you get much less than you pay for, the history here is your proof."},{"id":"pubip","t":"Public IP address","a":["PUBLIC IP ADDRESS","PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET","YOUR IP","IP ADDRESS"],"w":"The address the whole internet sees for your home. Every website you visit gets it, and all your devices share it.","y":"It gives away your rough location (city) and your provider. Criminals' scanners try every address looking for open doors.","d":"Having one is normal. A VPN swaps it for the VPN's address. Keep your router's doors shut (see Exposure)."},{"id":"lanip","t":"Local IP address","a":["LOCAL IP"],"w":"This device's address inside your home network, usually starting 192.168. or 10. The router hands it out.","y":"Websites can't see it. It only matters inside the house, for example to find a printer, or when two devices end up with the same address.","d":"Nothing to do."},{"id":"dns","t":"DNS · malware filter","a":["DNS","DNS IN USE","DNS SERVER","MALWARE FILTER","SCAM FILTER"],"w":"DNS is the internet's phone book: it turns names like mybank.com into addresses. Some DNS services also refuse to look up known scam and malware sites.","y":"A filtering DNS is a free safety net: if someone in the family clicks a bad link in an email, the scam site simply won't open.","d":"Use Quad9 (9.9.9.9) or Cloudflare for Families (1.1.1.2) in your router, or turn on Secure DNS in your browser."},{"id":"kev","t":"Router flaws · Hacker Watch","a":["ROUTER FLAWS","HACKER WATCH"],"w":"CISA, the US government's cyber-defense agency, keeps a list of security holes that criminals are using right now. The app checks it every day for your router's brand.","y":"When a hole in your router's brand is on the list, criminals' programs are already scanning homes for it. A firmware update closes it.","d":"Keep the router's automatic updates on. If a new one appears this month, log in to the router and install any update it offers."},{"id":"vpn","t":"VPN","a":["VPN"],"w":"A VPN sends all your traffic through an encrypted tunnel to the VPN company's server, so websites see its address instead of yours.","y":"On public Wi-Fi it stops people nearby from snooping, and it hides your browsing from your provider. It does NOT stop scams, viruses or phishing emails.","d":"Use a reputable paid VPN on public Wi-Fi and when traveling. At home it's optional."},{"id":"leak","t":"VPN leak","a":["LEAK","LEAK CHECK","WEBRTC","WEBRTC IP"],"w":"A leak is when your real home address slips out while the VPN is on, often through WebRTC, a browser feature used for video calls.","y":"If it leaks, websites can still find your home address and location, so the VPN isn't doing its job.","d":"Turn on your VPN's leak protection / kill switch, and the WebRTC protection in its browser extension."},{"id":"ipv6","t":"IPv6","a":["IPV6"],"w":"The newer kind of internet address (long, with colons). The world ran out of the older IPv4 addresses, so IPv6 runs alongside them.","y":"Most homes work fine without it: your router shares one IPv4 address with all your devices. It matters with a VPN: many VPNs only carry IPv4, so they block IPv6 to stop it slipping around them.","d":"'Blocked by your VPN' is the safest result. 'None from your provider' is fine too. To get IPv6, ask your provider, then set IPv6 to automatic (DHCPv6) in the router's Internet settings and keep the VPN's leak protection on."},{"id":"asn","t":"Network (AS number)","a":["NETWORK"],"w":"The big network your address belongs to, named by an AS number: your provider's, or your VPN's while it's on.","y":"It's how websites tell home internet from a VPN or a data center, and why some streaming sites block VPNs.","d":"Nothing to do. It should name your provider or your VPN."},{"id":"tz","t":"Time zone check","a":["TIME ZONE"],"w":"The time zone websites guess from your IP address, compared with this computer's clock.","y":"When they don't match, sites can tell you're using a VPN, and some banks treat that as suspicious.","d":"With a VPN, pick a server in your own region to keep them matching."},{"id":"relay","t":"Nearest relay","a":["NEAREST RELAY"],"w":"The Cloudflare data center that answered you, named by its airport code (SEA is Seattle).","y":"It shows where your traffic joins the wider internet. Far away (with no VPN on) means websites load slower.","d":"Nothing to do."},{"id":"testsrv","t":"Test servers","a":["TEST SERVER"],"w":"Well-known servers on the internet (Cloudflare, Google, Apple) that the app times again and again to measure your connection.","y":"They're a yardstick for lag and dropouts, not part of your setup. 8.8.8.8 and 1.1.1.1 happen to be DNS servers too, but this is NOT your DNS: your devices may use a different one.","d":"Nothing to change here. Your own DNS (and whether it blocks scam sites) is the Malware filter row in Identity."},{"id":"tls","t":"TLS · the padlock","a":["TLS"],"w":"The encryption behind the padlock in your browser. TLS 1.3 is the newest version.","y":"Nobody between you and the website (café Wi-Fi, your provider) can read what you send, like passwords and card numbers.","d":"1.3 is ideal, 1.2 is fine. Anything older means an out-of-date system: run Windows Update."},{"id":"pq","t":"Quantum-safe encryption","a":["QUANTUM-SAFE"],"w":"A newer kind of encryption (ML-KEM) built to resist the quantum computers expected in the coming years.","y":"Spies and criminals can record encrypted traffic today and unlock it years from now. Quantum-safe encryption protects today's secrets from tomorrow's computers.","d":"Keep your browser and Windows updated; they switch it on for you. Chrome, Edge, Firefox and Safari already have it."},{"id":"sni","t":"Hidden SNI (site names)","a":["HIDDEN SNI"],"w":"When you open a website, its name is normally sent unencrypted at the start of the connection. A newer feature (ECH) hides it.","y":"Your provider or the café Wi-Fi can see which sites you visit, but not what you do or type there.","d":"Nothing needed: this is normal today. A VPN hides the names from your provider."},{"id":"proto","t":"Protocol (HTTP/2, HTTP/3)","a":["PROTOCOL"],"w":"The version of the web's language your connection uses. HTTP/3 is the newest.","y":"Newer versions load pages faster, especially on Wi-Fi and busy connections.","d":"Nothing to do."},{"id":"outage","t":"Outages","a":["OUTAGES","INTERNET OUTAGES","ROUTER OUTAGES","OUTAGES IN PERIOD","LAST OUTAGE","DOWNTIME","TIME DOWN"],"w":"Times the app couldn't reach the internet (or your router) for several checks in a row.","y":"One now and then is normal. Several a day points to a failing modem, a loose cable or a provider problem.","d":"Router fine but internet down = call your provider, and use this log as proof. Router down too = restart it and check its power and cables."},{"id":"doors","t":"Open doors (ports)","a":["OPEN DOORS","EXPOSURE"],"w":"Ports are numbered doors from the internet into your home. Normally your router keeps every one of them shut.","y":"An open door leads straight to a device inside: a camera, a network drive, a PC. Criminals scan for open doors around the clock.","d":"Close the ones you don't need: turn off UPnP and delete port forwards in the router's settings."},{"id":"upnp","t":"UPnP","a":["UPNP"],"w":"A router feature that lets any device in the house open doors to the internet by itself, without asking you.","y":"A hacked smart gadget or bad program can quietly open your network to the outside.","d":"Turn it off in the router unless a game console really needs it."},{"id":"gpc","t":"Do-not-sell signal (GPC)","a":["DO-NOT-SELL"],"w":"Global Privacy Control: a signal your browser can send asking every website not to sell or share your personal data.","y":"In California, Colorado and a growing list of states, websites must legally honor it.","d":"Firefox, Brave and DuckDuckGo have it built in. For Chrome or Edge, add the DuckDuckGo or Privacy Badger extension."},{"id":"cookies","t":"Third-party cookies","a":["3RD-PARTY COOKIES"],"w":"Cookies set by companies other than the site you're on, mostly advertising trackers.","y":"They follow you from site to site and build a profile of what you read, watch and buy.","d":"Block third-party cookies in your browser's privacy settings; it rarely breaks anything."},{"id":"passkey","t":"Passkeys","a":["PASSKEYS"],"w":"A replacement for passwords: you sign in with your fingerprint, face or device PIN instead.","y":"There's nothing to steal or type into a fake site, so passkeys can't be phished or leaked.","d":"Say yes when Google, Apple, Microsoft, Amazon or your bank offers you a passkey."},{"id":"wifi","t":"Wi-Fi signal","a":["SIGNAL","WI-FI"],"w":"How strong the router's Wi-Fi is where this computer sits.","y":"A weak signal means slower speeds, higher ping and dropouts, even when the internet itself is fine.","d":"Over 60% is good. Move closer, raise the router off the floor, or add a mesh point. A cable is always best."},{"id":"mac","t":"Router MAC address","a":["ROUTER MAC"],"w":"The router's hardware ID, set at the factory.","y":"If it changes and you didn't replace the router, another device may be pretending to be your router.","d":"Normally nothing. If it changed unexpectedly, restart the router and check its list of connected devices."},{"id":"guard","t":"VPN guard · watchdog","a":["VPN GUARD","WATCHDOG"],"w":"The app keeps rechecking your VPN and leaks in the background and warns you the moment something changes.","y":"VPNs drop quietly. Without a warning you could keep browsing on your home address without knowing.","d":"Turn it on if you rely on your VPN."},{"id":"os","t":"Operating system (Windows)","a":["WINDOWS","OPERATING SYSTEM"],"w":"The main software that runs the computer: Windows 11, Windows 10, macOS and so on.","y":"Only supported versions get security fixes. Windows 10 stopped getting them in October 2025, so every new hole stays open.","d":"Stay on a supported version. On Windows 10: upgrade to Windows 11 if the PC can, or sign up for Extended Security Updates."},{"id":"uptime","t":"Started (last restart)","a":["STARTED"],"w":"When this PC last fully restarted.","y":"Many updates only finish after a restart. 'Shut down' doesn't count: Windows' Fast Startup resumes where it left off.","d":"Choose Restart (not Shut down) at least once a week, or whenever Windows asks."},{"id":"ram","t":"Memory (RAM)","a":["MEMORY"],"w":"The computer's working space for open programs and browser tabs.","y":"When it's nearly full, everything slows down and programs can freeze or crash.","d":"Close tabs and programs you aren't using. If it's always full, the computer may need more memory."},{"id":"disk","t":"Free disk space","a":["DISK C:","DISK"],"w":"How much room is left on the main drive.","y":"Below about 10% free, Windows can't install updates and slows down.","d":"Run Storage cleanup, empty the Recycle Bin, and move big photo and video folders to OneDrive or an external drive."},{"id":"upd","t":"Windows updates","a":["UPDATES"],"w":"Windows Update installs security fixes, usually once a month.","y":"Most break-ins use holes that were fixed months earlier on computers that never installed the fix.","d":"Leave automatic updates on, and restart when Windows asks."},{"id":"av","t":"Antivirus","a":["ANTIVIRUS"],"w":"Software that blocks and removes harmful programs. Microsoft Defender is built into Windows and is good.","y":"Without it, a bad download or email attachment can run unchecked.","d":"Keep Microsoft Defender on (or one other well-known antivirus). Never run two at once: they fight each other."},{"id":"fw","t":"Firewall","a":["FIREWALL"],"w":"Windows' own filter that stops other computers from connecting to programs on this PC.","y":"On public Wi-Fi, or if a gadget at home gets hacked, it keeps other devices away from your files.","d":"Keep it on for all networks (private, public and work)."},{"id":"bl","t":"Drive lock (BitLocker / Device encryption)","a":["DRIVE LOCK"],"w":"Scrambles everything on the drive so it can only be read after you sign in.","y":"Without it, anyone who steals the laptop (or gets an old drive) can read your files just by plugging the drive into another computer.","d":"Turn it on and save the recovery key in your Microsoft account when Windows asks."},{"id":"boot","t":"Secure Boot · TPM","a":["BOOT · TPM"],"w":"Secure Boot only lets trusted software start the PC. The TPM is a security chip that keeps keys safe (BitLocker and Windows 11 need it).","y":"Together they stop malware that tries to load before Windows starts, where antivirus can't see it.","d":"Both should be on. They're switched on in the PC's UEFI (BIOS) setup; the box's hover note has the steps."},{"id":"hvci","t":"Memory integrity (core isolation)","a":["MEMORY INTEGRITY"],"w":"A Windows shield that walls off the core of Windows so malware can't tamper with it.","y":"It blocks a class of advanced attacks, including ones that use old, flawed drivers.","d":"Windows Security → Device security → Core isolation → Memory integrity: on. If an old device stops working, update its driver."},{"id":"clk","t":"Clock","a":["CLOCK"],"w":"Compares this PC's time with internet time.","y":"A wrong clock breaks secure websites (certificate errors), sign-in codes and the times in your logs.","d":"Settings → Time & language → Date & time → Set time automatically: on, then Sync now."},{"id":"pin","t":"Windows Hello PIN","a":["HELLO PIN"],"w":"Signing in with a PIN, your face or a fingerprint instead of your Microsoft password.","y":"A Hello PIN only works on this one PC, so someone who learns it can't use it anywhere else. Typing your account password is riskier.","d":"Settings → Accounts → Sign-in options → PIN (Windows Hello): set one up."},{"id":"dhealth","t":"Drive health","a":["DRIVE HEALTH"],"w":"The drive's own self-check for wear and failing parts.","y":"Drives often warn before they die. Anything other than healthy means your files are at risk.","d":"If it warns: copy your files somewhere else today, then replace the drive."},{"id":"backup","t":"Backup","a":["BACKUP"],"w":"A second copy of your files: OneDrive, Windows Backup, or an external drive.","y":"Ransomware, a dead drive, a spilled drink or a stolen laptop can wipe out photos and documents for good.","d":"Back up Desktop, Documents and Pictures to OneDrive, plus an external-drive copy now and then."},{"id":"startup","t":"Startup apps","a":["STARTUP APPS"],"w":"Programs that start by themselves when you sign in.","y":"Too many slow the PC down, and ones you don't recognize can be adware or worse.","d":"Settings → Apps → Startup: switch off anything you don't need or don't recognize."},{"id":"gpu","t":"Graphics driver","a":["GRAPHICS DRIVER","GRAPHICS"],"w":"The software that runs the computer's graphics chip.","y":"Old graphics drivers cause crashes and freezes, and now and then have security holes.","d":"Windows Update → Advanced options → Optional updates, or the maker's app (NVIDIA App, AMD Software, Intel Driver & Support Assistant)."},{"id":"browser","t":"Web browser","a":["BROWSER","THIS BROWSER"],"w":"The program you use for websites: Edge, Chrome, Safari or Firefox.","y":"Most scams start in the browser, and browsers fix security holes almost every week.","d":"Keep automatic updates on and restart the browser when it shows an update button."},{"id":"private","t":"Private window","a":["PRIVATE WINDOW"],"w":"A browser window that forgets your history and cookies when you close it.","y":"It only hides your browsing from other people using this computer. Websites, your provider and your employer still see it.","d":"Use it on shared or borrowed computers. For privacy from your provider, use a VPN."},{"id":"fp","t":"What websites can see about your device","a":["PROCESSOR","DISPLAY","WINDOW","NETWORK HINT","POWER","BROWSER FINGERPRINT · XENO-SIGNATURE"],"w":"Details any website can read without asking: processor cores, memory, screen size, battery, connection type and more.","y":"Put together, they make a 'fingerprint' that can recognize your browser even after you clear cookies.","d":"Nothing needed for most people. Brave, Safari and Firefox (strict mode) blur some of these details."},{"id":"conn","t":"Connection","a":["CONNECTION"],"w":"How this device reaches the internet: Wi-Fi or a cable, and whether it goes through a VPN.","y":"A cable is faster and steadier than Wi-Fi. A VPN changes the address websites see.","d":"For video calls and games, plug in a cable when you can. Keep the VPN on when you use public Wi-Fi."},{"id":"adblock","t":"Ad & scam blocker","a":["AD & SCAM BLOCKER"],"w":"A browser add-on that blocks ads, trackers and fake download buttons.","y":"Many scams arrive as ads: fake \"your PC is infected\" pop-ups, fake support phone numbers and fake download buttons.","d":"Add uBlock Origin Lite (Chrome, Edge) or uBlock Origin (Firefox). Brave has one built in."}];
+  const GLOSS = [{"id":"bloat","t":"Bufferbloat · lag when the line is busy","a":["BUFFERBLOAT","BUFFERBLOAT GRADE","IDLE","LOADED","IDLE LAG","LAG DOWNLOADING","LAG UPLOADING","LAG WHEN BUSY"],"w":"How much extra delay your internet gets while it's busy: someone streaming, a backup uploading, a game updating. The router lets data pile up in a queue instead of taking turns.","y":"It's the number one reason video calls freeze, games lag and web pages stall when someone else is using the internet. A faster (more expensive) plan usually doesn't fix it.","d":"A or B is good. C or worse: turn on Smart Queue / SQM / QoS in your router's settings (names vary), then test again."},{"id":"ping","t":"Ping (latency)","a":["PING","AVG PING","PING (AVERAGE)","ROUTER PING","LATENCY","MODEM PING","PINGS SENT"],"w":"The time a tiny message takes to reach a server and come back, in milliseconds (ms). Like the delay on a long-distance phone call.","y":"Low ping makes everything feel snappy; high ping makes calls talk over each other and games lag. Speed (Mbps) is different: a fast plan can still have bad ping.","d":"Under 20 ms is great, 20-50 is fine, over 100 you'll notice. Weak Wi-Fi and VPNs add some; a cable helps."},{"id":"jitter","t":"Jitter","a":["JITTER"],"w":"How much the ping jumps around from one moment to the next.","y":"Calls and games need a steady flow. High jitter means choppy or robotic voices, even when the average ping looks fine.","d":"Under 5 ms is great, under 30 is OK. Wi-Fi interference and a busy line raise it; a network cable fixes most of it."},{"id":"loss","t":"Packet loss","a":["PACKET LOSS"],"w":"Pieces of data that never arrive and have to be sent again.","y":"Even 1-2% makes calls cut out and games jump around. It usually means a loose cable, weak Wi-Fi or a problem on the provider's line.","d":"0% is normal. If it stays above 0: restart the modem and router, try a cable, then call your provider with this app's report."},{"id":"speed","t":"Download & upload speed (Mbps)","a":["DOWNLOAD","UPLOAD","DOWNLOAD MBPS","UPLOAD MBPS","MBPS DOWNLOAD","SPEED"],"w":"How much data per second your line carries, in megabits per second. Download is into your home (streaming, web pages); upload is out (video calls, backups, sending photos).","y":"Shows whether you get what you pay for. One 4K stream needs about 25 Mbps; most homes need far less than they're sold.","d":"Over Wi-Fi, 50-70% of your plan is normal. Plug in a cable to see the real figure. Keep the history: it's proof if you ask your provider for a fix or a credit."},{"id":"router","t":"Router","a":["ROUTER"],"w":"The box that runs your home network: it makes the Wi-Fi, gives every device an address, and is the gate between your devices and the internet. Often it's in the same box as the modem.","y":"Everything you do online passes through it. A router with its default password or old software can let a stranger into every device in the house.","d":"Change its admin password, keep automatic updates on, turn off WPS and UPnP. Replace it when the maker stops sending updates."},{"id":"modem","t":"Modem (or fiber box / ONT)","a":["MODEM","MODEM LINK"],"w":"The box that connects your home to the provider's cable, phone line or fiber (a fiber one is called an ONT). It hands the internet to your router.","y":"When the internet drops but Wi-Fi still works, the modem or the line behind it is usually where it broke.","d":"If it keeps dropping: unplug it for 30 seconds, check the cables are tight, then call your provider. This app's outage log is your evidence."},{"id":"line","t":"Provider line · ISP routers","a":["PROVIDER LINE","PROVIDER ROUTERS","ISP ROUTERS","ROUTE CHECK"],"w":"The first routers outside your house, run by your internet provider. The app pings them every second.","y":"If your router answers but these don't, the problem is the provider's, not your equipment. That's exactly what to tell them when you call.","d":"Nothing to set. If this goes red while your router stays green, call your provider."},{"id":"isp","t":"Provider (ISP)","a":["PROVIDER"],"w":"Your internet service provider: the company you pay for internet.","y":"It can see which websites you visit (the names, not what you do there) unless you use a VPN, and it's who fixes the line when it's down.","d":"Run a speed test now and then. If you get much less than you pay for, the history here is your proof."},{"id":"pubip","t":"Public IP address","a":["PUBLIC IP ADDRESS","PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET","PUBLIC IP · YOUR HOUSE ON THE INTERNET","PUBLIC IP · YOUR VPN'S, NOT YOUR HOUSE'S","PUBLIC IP · THE NETWORK YOU'RE VISITING","PUBLIC IP · HOW THE INTERNET SEES YOU","YOUR IP","IP ADDRESS"],"w":"The address the whole internet sees for your home. Every website you visit gets it, and all your devices share it.","y":"It gives away your rough location (city) and your provider. Criminals' scanners try every address looking for open doors.","d":"Having one is normal. A VPN swaps it for the VPN's address. Keep your router's doors shut (see Exposure)."},{"id":"lanip","t":"Local IP address","a":["LOCAL IP"],"w":"This device's address inside your home network, usually starting 192.168. or 10. The router hands it out.","y":"Websites can't see it. It only matters inside the house, for example to find a printer, or when two devices end up with the same address.","d":"Nothing to do."},{"id":"dns","t":"DNS · malware filter","a":["DNS","DNS IN USE","DNS SERVER","MALWARE FILTER","SCAM FILTER"],"w":"DNS is the internet's phone book: it turns names like mybank.com into addresses. Some DNS services also refuse to look up known scam and malware sites.","y":"A filtering DNS is a free safety net: if someone in the family clicks a bad link in an email, the scam site simply won't open.","d":"Use Quad9 (9.9.9.9) or Cloudflare for Families (1.1.1.2) in your router, or turn on Secure DNS in your browser."},{"id":"kev","t":"Router flaws · Hacker Watch","a":["ROUTER FLAWS","HACKER WATCH"],"w":"CISA, the US government's cyber-defense agency, keeps a list of security holes that criminals are using right now. The app checks it every day for your router's brand.","y":"When a hole in your router's brand is on the list, criminals' programs are already scanning homes for it. A firmware update closes it.","d":"Keep the router's automatic updates on. If a new one appears this month, log in to the router and install any update it offers."},{"id":"vpn","t":"VPN","a":["VPN"],"w":"A VPN sends all your traffic through an encrypted tunnel to the VPN company's server, so websites see its address instead of yours.","y":"On public Wi-Fi it stops people nearby from snooping, and it hides your browsing from your provider. It does NOT stop scams, viruses or phishing emails.","d":"Use a reputable paid VPN on public Wi-Fi and when traveling. At home it's optional."},{"id":"leak","t":"VPN leak","a":["LEAK","LEAK CHECK","WEBRTC","WEBRTC IP"],"w":"A leak is when your real home address slips out while the VPN is on, often through WebRTC, a browser feature used for video calls.","y":"If it leaks, websites can still find your home address and location, so the VPN isn't doing its job.","d":"Turn on your VPN's leak protection / kill switch, and the WebRTC protection in its browser extension."},{"id":"ipv6","t":"IPv6","a":["IPV6"],"w":"The newer kind of internet address (long, with colons). The world ran out of the older IPv4 addresses, so IPv6 runs alongside them.","y":"Most homes work fine without it: your router shares one IPv4 address with all your devices. It matters with a VPN: many VPNs only carry IPv4, so they block IPv6 to stop it slipping around them.","d":"'Blocked by your VPN' is the safest result. 'None from your provider' is fine too. To get IPv6, ask your provider, then set IPv6 to automatic (DHCPv6) in the router's Internet settings and keep the VPN's leak protection on."},{"id":"asn","t":"Network (AS number)","a":["NETWORK"],"w":"The big network your address belongs to, named by an AS number: your provider's, or your VPN's while it's on.","y":"It's how websites tell home internet from a VPN or a data center, and why some streaming sites block VPNs.","d":"Nothing to do. It should name your provider or your VPN."},{"id":"tz","t":"Time zone check","a":["TIME ZONE"],"w":"The time zone websites guess from your IP address, compared with this computer's clock.","y":"When they don't match, sites can tell you're using a VPN, and some banks treat that as suspicious.","d":"With a VPN, pick a server in your own region to keep them matching."},{"id":"relay","t":"Nearest relay","a":["NEAREST RELAY"],"w":"The Cloudflare data center that answered you, named by its airport code (SEA is Seattle).","y":"It shows where your traffic joins the wider internet. Far away (with no VPN on) means websites load slower.","d":"Nothing to do."},{"id":"testsrv","t":"Test servers","a":["TEST SERVER"],"w":"Well-known servers on the internet (Cloudflare, Google, Apple) that the app times again and again to measure your connection.","y":"They're a yardstick for lag and dropouts, not part of your setup. 8.8.8.8 and 1.1.1.1 happen to be DNS servers too, but this is NOT your DNS: your devices may use a different one.","d":"Nothing to change here. Your own DNS (and whether it blocks scam sites) is the Malware filter row in Identity."},{"id":"tls","t":"TLS · the padlock","a":["TLS"],"w":"The encryption behind the padlock in your browser. TLS 1.3 is the newest version.","y":"Nobody between you and the website (café Wi-Fi, your provider) can read what you send, like passwords and card numbers.","d":"1.3 is ideal, 1.2 is fine. Anything older means an out-of-date system: run Windows Update."},{"id":"pq","t":"Quantum-safe encryption","a":["QUANTUM-SAFE"],"w":"A newer kind of encryption (ML-KEM) built to resist the quantum computers expected in the coming years.","y":"Spies and criminals can record encrypted traffic today and unlock it years from now. Quantum-safe encryption protects today's secrets from tomorrow's computers.","d":"Keep your browser and Windows updated; they switch it on for you. Chrome, Edge, Firefox and Safari already have it."},{"id":"sni","t":"Hidden SNI (site names)","a":["HIDDEN SNI"],"w":"When you open a website, its name is normally sent unencrypted at the start of the connection. A newer feature (ECH) hides it.","y":"Your provider or the café Wi-Fi can see which sites you visit, but not what you do or type there.","d":"Nothing needed: this is normal today. A VPN hides the names from your provider."},{"id":"proto","t":"Protocol (HTTP/2, HTTP/3)","a":["PROTOCOL"],"w":"The version of the web's language your connection uses. HTTP/3 is the newest.","y":"Newer versions load pages faster, especially on Wi-Fi and busy connections.","d":"Nothing to do."},{"id":"outage","t":"Outages","a":["OUTAGES","INTERNET OUTAGES","ROUTER OUTAGES","OUTAGES IN PERIOD","LAST OUTAGE","DOWNTIME","TIME DOWN"],"w":"Times the app couldn't reach the internet (or your router) for several checks in a row.","y":"One now and then is normal. Several a day points to a failing modem, a loose cable or a provider problem.","d":"Router fine but internet down = call your provider, and use this log as proof. Router down too = restart it and check its power and cables."},{"id":"doors","t":"Open doors (ports)","a":["OPEN DOORS","EXPOSURE"],"w":"Ports are numbered doors from the internet into your home. Normally your router keeps every one of them shut.","y":"An open door leads straight to a device inside: a camera, a network drive, a PC. Criminals scan for open doors around the clock.","d":"Close the ones you don't need: turn off UPnP and delete port forwards in the router's settings."},{"id":"upnp","t":"UPnP","a":["UPNP"],"w":"A router feature that lets any device in the house open doors to the internet by itself, without asking you.","y":"A hacked smart gadget or bad program can quietly open your network to the outside.","d":"Turn it off in the router unless a game console really needs it."},{"id":"gpc","t":"Do-not-sell signal (GPC)","a":["DO-NOT-SELL"],"w":"Global Privacy Control: a signal your browser can send asking every website not to sell or share your personal data.","y":"In California, Colorado and a growing list of states, websites must legally honor it.","d":"Firefox, Brave and DuckDuckGo have it built in. For Chrome or Edge, add the DuckDuckGo or Privacy Badger extension."},{"id":"cookies","t":"Third-party cookies","a":["3RD-PARTY COOKIES"],"w":"Cookies set by companies other than the site you're on, mostly advertising trackers.","y":"They follow you from site to site and build a profile of what you read, watch and buy.","d":"Block third-party cookies in your browser's privacy settings; it rarely breaks anything."},{"id":"passkey","t":"Passkeys","a":["PASSKEYS"],"w":"A replacement for passwords: you sign in with your fingerprint, face or device PIN instead.","y":"There's nothing to steal or type into a fake site, so passkeys can't be phished or leaked.","d":"Say yes when Google, Apple, Microsoft, Amazon or your bank offers you a passkey."},{"id":"wifi","t":"Wi-Fi signal","a":["SIGNAL","WI-FI"],"w":"How strong the router's Wi-Fi is where this computer sits.","y":"A weak signal means slower speeds, higher ping and dropouts, even when the internet itself is fine.","d":"Over 60% is good. Move closer, raise the router off the floor, or add a mesh point. A cable is always best."},{"id":"mac","t":"Router MAC address","a":["ROUTER MAC"],"w":"The router's hardware ID, set at the factory.","y":"If it changes and you didn't replace the router, another device may be pretending to be your router.","d":"Normally nothing. If it changed unexpectedly, restart the router and check its list of connected devices."},{"id":"guard","t":"VPN guard · watchdog","a":["VPN GUARD","WATCHDOG"],"w":"The app keeps rechecking your VPN and leaks in the background and warns you the moment something changes.","y":"VPNs drop quietly. Without a warning you could keep browsing on your home address without knowing.","d":"Turn it on if you rely on your VPN."},{"id":"os","t":"Operating system (Windows)","a":["WINDOWS","OPERATING SYSTEM"],"w":"The main software that runs the computer: Windows 11, Windows 10, macOS and so on.","y":"Only supported versions get security fixes. Windows 10 stopped getting them in October 2025, so every new hole stays open.","d":"Stay on a supported version. On Windows 10: upgrade to Windows 11 if the PC can, or sign up for Extended Security Updates."},{"id":"uptime","t":"Started (last restart)","a":["STARTED"],"w":"When this PC last fully restarted.","y":"Many updates only finish after a restart. 'Shut down' doesn't count: Windows' Fast Startup resumes where it left off.","d":"Choose Restart (not Shut down) at least once a week, or whenever Windows asks."},{"id":"ram","t":"Memory (RAM)","a":["MEMORY"],"w":"The computer's working space for open programs and browser tabs.","y":"When it's nearly full, everything slows down and programs can freeze or crash.","d":"Close tabs and programs you aren't using. If it's always full, the computer may need more memory."},{"id":"disk","t":"Free disk space","a":["DISK C:","DISK"],"w":"How much room is left on the main drive.","y":"Below about 10% free, Windows can't install updates and slows down.","d":"Run Storage cleanup, empty the Recycle Bin, and move big photo and video folders to OneDrive or an external drive."},{"id":"upd","t":"Windows updates","a":["UPDATES"],"w":"Windows Update installs security fixes, usually once a month.","y":"Most break-ins use holes that were fixed months earlier on computers that never installed the fix.","d":"Leave automatic updates on, and restart when Windows asks."},{"id":"av","t":"Antivirus","a":["ANTIVIRUS"],"w":"Software that blocks and removes harmful programs. Microsoft Defender is built into Windows and is good.","y":"Without it, a bad download or email attachment can run unchecked.","d":"Keep Microsoft Defender on (or one other well-known antivirus). Never run two at once: they fight each other."},{"id":"fw","t":"Firewall","a":["FIREWALL"],"w":"Windows' own filter that stops other computers from connecting to programs on this PC.","y":"On public Wi-Fi, or if a gadget at home gets hacked, it keeps other devices away from your files.","d":"Keep it on for all networks (private, public and work)."},{"id":"bl","t":"Drive lock (BitLocker / Device encryption)","a":["DRIVE LOCK"],"w":"Scrambles everything on the drive so it can only be read after you sign in.","y":"Without it, anyone who steals the laptop (or gets an old drive) can read your files just by plugging the drive into another computer.","d":"Turn it on and save the recovery key in your Microsoft account when Windows asks."},{"id":"boot","t":"Secure Boot · TPM","a":["BOOT · TPM"],"w":"Secure Boot only lets trusted software start the PC. The TPM is a security chip that keeps keys safe (BitLocker and Windows 11 need it).","y":"Together they stop malware that tries to load before Windows starts, where antivirus can't see it.","d":"Both should be on. They're switched on in the PC's UEFI (BIOS) setup; the box's hover note has the steps."},{"id":"hvci","t":"Memory integrity (core isolation)","a":["MEMORY INTEGRITY"],"w":"A Windows shield that walls off the core of Windows so malware can't tamper with it.","y":"It blocks a class of advanced attacks, including ones that use old, flawed drivers.","d":"Windows Security → Device security → Core isolation → Memory integrity: on. If an old device stops working, update its driver."},{"id":"clk","t":"Clock","a":["CLOCK"],"w":"Compares this PC's time with internet time.","y":"A wrong clock breaks secure websites (certificate errors), sign-in codes and the times in your logs.","d":"Settings → Time & language → Date & time → Set time automatically: on, then Sync now."},{"id":"pin","t":"Windows Hello PIN","a":["HELLO PIN"],"w":"Signing in with a PIN, your face or a fingerprint instead of your Microsoft password.","y":"A Hello PIN only works on this one PC, so someone who learns it can't use it anywhere else. Typing your account password is riskier.","d":"Settings → Accounts → Sign-in options → PIN (Windows Hello): set one up."},{"id":"dhealth","t":"Drive health","a":["DRIVE HEALTH"],"w":"The drive's own self-check for wear and failing parts.","y":"Drives often warn before they die. Anything other than healthy means your files are at risk.","d":"If it warns: copy your files somewhere else today, then replace the drive."},{"id":"backup","t":"Backup","a":["BACKUP"],"w":"A second copy of your files: OneDrive, Windows Backup, or an external drive.","y":"Ransomware, a dead drive, a spilled drink or a stolen laptop can wipe out photos and documents for good.","d":"Back up Desktop, Documents and Pictures to OneDrive, plus an external-drive copy now and then."},{"id":"startup","t":"Startup apps","a":["STARTUP APPS"],"w":"Programs that start by themselves when you sign in.","y":"Too many slow the PC down, and ones you don't recognize can be adware or worse.","d":"Settings → Apps → Startup: switch off anything you don't need or don't recognize."},{"id":"gpu","t":"Graphics driver","a":["GRAPHICS DRIVER","GRAPHICS"],"w":"The software that runs the computer's graphics chip.","y":"Old graphics drivers cause crashes and freezes, and now and then have security holes.","d":"Windows Update → Advanced options → Optional updates, or the maker's app (NVIDIA App, AMD Software, Intel Driver & Support Assistant)."},{"id":"browser","t":"Web browser","a":["BROWSER","THIS BROWSER"],"w":"The program you use for websites: Edge, Chrome, Safari or Firefox.","y":"Most scams start in the browser, and browsers fix security holes almost every week.","d":"Keep automatic updates on and restart the browser when it shows an update button."},{"id":"private","t":"Private window","a":["PRIVATE WINDOW"],"w":"A browser window that forgets your history and cookies when you close it.","y":"It only hides your browsing from other people using this computer. Websites, your provider and your employer still see it.","d":"Use it on shared or borrowed computers. For privacy from your provider, use a VPN."},{"id":"fp","t":"What websites can see about your device","a":["PROCESSOR","DISPLAY","WINDOW","NETWORK HINT","POWER","BROWSER FINGERPRINT · XENO-SIGNATURE"],"w":"Details any website can read without asking: processor cores, memory, screen size, battery, connection type and more.","y":"Put together, they make a 'fingerprint' that can recognize your browser even after you clear cookies.","d":"Nothing needed for most people. Brave, Safari and Firefox (strict mode) blur some of these details."},{"id":"conn","t":"Connection","a":["CONNECTION"],"w":"How this device reaches the internet: Wi-Fi or a cable, and whether it goes through a VPN.","y":"A cable is faster and steadier than Wi-Fi. A VPN changes the address websites see.","d":"For video calls and games, plug in a cable when you can. Keep the VPN on when you use public Wi-Fi."},{"id":"adblock","t":"Ad & scam blocker","a":["AD & SCAM BLOCKER"],"w":"A browser add-on that blocks ads, trackers and fake download buttons.","y":"Many scams arrive as ads: fake \"your PC is infected\" pop-ups, fake support phone numbers and fake download buttons.","d":"Add uBlock Origin Lite (Chrome, Edge) or uBlock Origin (Firefox). Brave has one built in."}];
   const map = new Map(); GLOSS.forEach(g => g.a.forEach(a => map.set(a, g)));
   const byId = new Map(GLOSS.map(g => [g.id, g]));
   const SEL = 'dt, label, h2, h3, th, .g-read small, .grade label';
