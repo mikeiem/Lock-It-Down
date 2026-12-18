@@ -1009,6 +1009,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
     <div class="pb">
       <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right<span class="keyhint"> (or the <kbd>V</kbd> key)</span>. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
+      <p class="startmode"><b>One tab at a time:</b> opening Lock It Down in a second tab or window stops the first one, so two copies can't undo each other's ticks or both run a speed test. The stopped one has a <b>Use it here</b> button.</p>
       <div class="keys">
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd class="gt" style="cursor:default">abc</kbd><span>Dotted-underlined words: point at them (or tap) to see what they are, why they matter and what to do</span></div>
@@ -3758,7 +3759,42 @@ $('#btnBackupSave').addEventListener('click', () => Backup.save());
 $('#btnBackupLoad').addEventListener('click', () => $('#inBackup').click());
 $('#inBackup').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) Backup.load(f); });
 
-main();
+/* One tab at a time. Each tab keeps its own copy of your ticks, speed results and settings and saves
+   that whole copy, so two tabs undo each other's changes, ping twice and both run the daily speed test
+   (each then measures about half your speed). The newest tab wins: an older one stops (it reloads into
+   a paused screen, so nothing of it keeps running) and offers "Use it here", which pauses the other. */
+const OneTab = {
+  KEY: 'lockitdown.paused', id: Math.random().toString(36).slice(2), t: Date.now(),
+  paused() { try { return sessionStorage.getItem(this.KEY) === '1'; } catch { return false; } },
+  start() {
+    if (!('BroadcastChannel' in window)) return;
+    const ch = new BroadcastChannel('lockitdown');
+    ch.onmessage = e => {
+      const m = e.data;
+      if (m?.type === 'hello' && m.id !== this.id && (m.t > this.t || (m.t === this.t && m.id > this.id))) {
+        try { sessionStorage.setItem(this.KEY, '1'); } catch { }
+        location.reload();
+      }
+    };
+    ch.postMessage({ type: 'hello', id: this.id, t: this.t });
+  },
+  showPaused() {
+    document.title = 'Paused · LOCK IT DOWN';
+    document.getElementById('boot')?.remove();   // the start-up screen would cover this
+    const ov = document.createElement('div');
+    ov.className = 'overlay'; ov.id = 'onetab'; ov.style.display = 'flex';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Open in another tab');
+    ov.innerHTML = '<article class="panel ovbox" style="max-width:520px;overflow:visible"><div class="ph"><h2>OPEN IN ANOTHER TAB</h2></div><div class="pb">' +
+      '<p>Lock It Down is open in another tab or window, so this one has stopped. Two copies would undo each other\'s ticks and both run speed tests.</p>' +
+      '<p>Your ticks and results are safe: they\'re saved in this browser and shown in the other tab.</p>' +
+      '<p><button class="btn hot" id="btnUseHere">Use it here</button> <span class="mu">(the other tab then stops)</span></p></div></article>';
+    document.body.append(ov);
+    const b = ov.querySelector('#btnUseHere');
+    b.addEventListener('click', () => { try { sessionStorage.removeItem(this.KEY); } catch { } location.reload(); });
+    b.focus();
+  }
+};
+if (OneTab.paused()) OneTab.showPaused(); else { OneTab.start(); main(); }
 })();
 </script>
 <div id="gloss" role="tooltip" hidden></div>
