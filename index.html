@@ -473,6 +473,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
 /* phones: one column */
 @media (max-width:700px){
   html{font-size:14.5px}
+  .ph .acts{flex:1 1 100%;flex-wrap:wrap;margin-left:0}   /* phones: header buttons wrap instead of running off the screen */
   #grid{grid-template-columns:minmax(0,1fr)}
   .radarside{grid-template-columns:minmax(0,1fr)}
   .radarbox{height:12rem}
@@ -495,6 +496,9 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   .lc{padding:.4rem .6rem}
   select.sel{padding:.45rem .4rem}
   .pt1{padding:.15rem 0}
+  li.bi .hex{width:2.5rem;height:2.6rem}
+  .bhowbtn{min-height:44px}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -579,6 +583,7 @@ html.basic #p-tools .ph .code{display:none}
 .startmode{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;padding:.7rem .94rem;margin-bottom:1rem;border:1px solid var(--ln);background:rgba(60,242,255,.05);font-size:.9rem}
 .startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
 .startmode .note{flex-basis:100%}
+p.startmode{display:block}
 /* Settings window */
 /* DNS guide */
 .dg{max-width:52rem}
@@ -863,7 +868,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         </div>
       </article>
       <div id="b-tools"></div>
-      <p class="note" id="bStartNote" style="font-size:.85rem;padding:0 .2rem">Want every gauge and chart? Press <b>Advanced</b> at the top right. To choose which view opens first, press <b>?</b>.</p>
+      <p class="note" id="bStartNote" style="font-size:.85rem;padding:0 .2rem">Want every gauge and chart? Press <b>Advanced</b> at the top right. To choose which view opens first, open <b>⚙ Settings</b>.</p>
     </div>
   </main>
 
@@ -871,7 +876,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
   <footer id="ticker">
     <div class="tk-label">INTEL FEED</div>
     <div class="tk-track"><div id="tk"></div></div>
-    <div class="tk-right">No install · no server · runs in your browser · press <b>?</b> for controls</div>
+    <div class="tk-right">No install · no server · runs in your browser<span class="keyhint"> · press <b>?</b> for controls</span></div>
   </footer>
 </div>
 
@@ -910,7 +915,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
             <div class="setrow"><label><input type="radio" name="startMode" value="basic"> Basic: just what you need to be safe</label></div>
             <div class="setrow"><label><input type="radio" name="startMode" value="advanced"> Advanced: every gauge and chart</label></div>
           </div>
-          <p class="note">Switch any time with <b>Basic | Advanced</b> at the top right, or the <kbd>V</kbd> key.</p>
+          <p class="note">Switch any time with <b>Basic | Advanced</b> at the top right<span class="keyhint">, or the <kbd>V</kbd> key</span>.</p>
           <div class="setrow"><label><input type="checkbox" id="setBoot"> Show the startup screen</label></div>
           <p class="note">The list of checks when the page opens. Any key or tap skips it.</p>
           <div class="setrow"><label><input type="checkbox" id="setClock24"> 24-hour clock (military time, e.g. 17:25)</label></div>
@@ -934,7 +939,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         <section class="setsec">
           <h3>SOUND</h3>
           <div class="setrow"><label><input type="checkbox" id="setSound"> Sound effects, and an alarm if the internet drops</label></div>
-          <p class="note">Same as the <b>♪ Sound</b> button (key <kbd>A</kbd>) in Advanced.</p>
+          <p class="note">Same as the <b>♪ Sound</b> button<span class="keyhint"> (key <kbd>A</kbd>)</span> in Advanced.</p>
         </section>
         <section class="setsec">
           <h3>YOUR SAVED DATA</h3>
@@ -1005,7 +1010,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
 <!-- ================= HELP ================= -->
 <div class="overlay" id="help" role="dialog" aria-modal="true" aria-label="Help and controls">
   <article class="panel ovbox">
-    <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub">Press Esc or ? to close</span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub"><span class="keyhint">Press Esc or ? to close</span></span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right<span class="keyhint"> (or the <kbd>V</kbd> key)</span>. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
@@ -1092,6 +1097,7 @@ const store = {
 /* Traffic light: ok = green, warn = orange, bad = red bold, crit = red bold blinking.
    Every level also gets a symbol, so the meaning never depends on colour alone. */
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+const ORR = TOUCH ? '' : ' (or press R)', PRESS_R = TOUCH ? 'reload the page' : 'press <b>R</b>';   // no keyboard on phones and tablets
 const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
 const LV_RANK = { warn: 1, bad: 2, crit: 3 };
 const lv = (level, html) => `<span class="${level}">${LV[level] ? LV[level] + ' ' : ''}${html}</span>`;
@@ -1376,7 +1382,7 @@ const Nets = {
     } else {
       if (this.isHome(page, S.ip)) { this.home = null; store.set('homeNet', null); }
       this.setAway(page, false); this.sawVpn(page);
-      Log.add(`Noted: <b>${esc(this.name(page))}</b> is a VPN. Turn the VPN off for a moment and press <b>R</b> so Lock It Down learns your real home address.`, 'info');
+      Log.add(`Noted: <b>${esc(this.name(page))}</b> is a VPN. Turn the VPN off for a moment and ${PRESS_R} so Lock It Down learns your real home address.`, 'info');
     }
     Leaks.run();
   }
@@ -1504,7 +1510,7 @@ const DnsCheck = {
     } finally { this.busy = false; }
   },
   vpn: false, showFix: false,
-  VPN_FIX: "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's own malware blocking — ExpressVPN: Add-ons → Advanced Protection → Block malicious sites · NordVPN: shield icon → Threat Protection · Surfshark: Settings → VPN settings → CleanWeb · Proton VPN: NetShield → Block malware · Mullvad: Settings → VPN settings → DNS content blockers → Malware · PIA: MACE · CyberGhost: Block content · Windscribe: R.O.B.E.R.T. → Malware. Or set its custom DNS to 1.1.1.2 and 1.0.0.2. Then reload this page (or press R) to test again.",
+  VPN_FIX: "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's own malware blocking — ExpressVPN: Add-ons → Advanced Protection → Block malicious sites · NordVPN: shield icon → Threat Protection · Surfshark: Settings → VPN settings → CleanWeb · Proton VPN: NetShield → Block malware · Mullvad: Settings → VPN settings → DNS content blockers → Malware · PIA: MACE · CyberGhost: Block content · Windscribe: R.O.B.E.R.T. → Malware. Or set its custom DNS to 1.1.1.2 and 1.0.0.2. Then reload this page" + ORR + " to test again.",
   row(onVpn) {
     this.vpn = !!onVpn;
     if (this.state === null) return '<span class="mu">checking…</span>';
@@ -1561,7 +1567,7 @@ const Leaks = {
           rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through a VPN. Fixes below.</small>`]);
           leak = ['bad', 'Likely VPN leak (WebRTC)', 'WebRTC shows what looks like a home internet address while this page uses a VPN'];
         } else {
-          rows.push(['WebRTC IP', `${lv('warn', 'not sure yet: ' + list)} <small>differs from this page's address. Turn your VPN off for a moment and reload the page (or press R) so Lock It Down learns your home address; then it can tell.</small>`]);
+          rows.push(['WebRTC IP', `${lv('warn', 'not sure yet: ' + list)} <small>differs from this page's address. Turn your VPN off for a moment and reload the page${ORR} so Lock It Down learns your home address; then it can tell.</small>`]);
           leak = ['warn', 'Possible VPN leak', 'WebRTC shows a different address than this page; Lock It Down needs to learn your home address to be sure'];
         }
       }
@@ -1595,7 +1601,7 @@ const Leaks = {
       : Nets.guardOn ? lv('bad', 'VPN OFF') + ' <small>websites see your home address</small>'
       : '<span class="info">◈ NO VPN</span> <small>home internet</small>';
     rows.unshift(['VPN', this.vpnCell(vpn, page)]);
-    if (leak && leak[0] !== 'warn') rows.push(['How to fix', `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then press R.</small>`]);
+    if (leak && leak[0] !== 'warn') rows.push(['How to fix', `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then ${PRESS_R}.</small>`]);
     Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
     Alerts.set('vpn', vpn === false && !away && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
@@ -1657,8 +1663,8 @@ const Exposure = {
       const old = Nets.home?.ip;   // known, but not seen for 3+ days: it may belong to someone else now
       v.innerHTML = `<span class="orb mu"></span><span class="mu">VPN ON — HOME NOT CHECKED ${old ? 'RECENTLY' : 'YET'}</span>`;
       note.innerHTML = old
-        ? "Your VPN hides your home address, and the one the app last saw is more than 3 days old (providers change it now and then), so it isn't checked. Turn the VPN off once and press <b>R</b> to refresh it."
-        : "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and press <b>R</b>: the app learns your home address and checks it from then on, even with the VPN on.";
+        ? "Your VPN hides your home address, and the one the app last saw is more than 3 days old (providers change it now and then), so it isn't checked. Turn the VPN off once and " + PRESS_R + " to refresh it."
+        : "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and " + PRESS_R + ": the app learns your home address and checks it from then on, even with the VPN on.";
       ports.innerHTML = ''; vul.innerHTML = ''; Score.update(); return;
     }
     try {
@@ -1725,7 +1731,11 @@ const Machine = {
     if ((uad?.platform || '').startsWith('Win') || /Windows NT/.test(ua)) {
       if (he.platformVersion) { const maj = parseInt(he.platformVersion); os = maj >= 13 ? 'Windows 11' : 'Windows 10'; osNote = maj >= 13 ? 'supported' : 'Windows 10 support ended Oct 2025 — upgrade or enroll in ESU'; }
       else os = 'Windows 10 / 11';
-    } else if (/iPhone|iPad/.test(ua)) os = 'iOS / iPadOS';
+    } else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+      // the iOS number: Safari's own version matches it (Safari 26+ freezes the OS number it reports); other iOS browsers report the real one
+      this.ios = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua) ? +((ua.match(/OS (\d+)_\d/) || [])[1] || 0) : +((ua.match(/Version\/(\d+)/) || [])[1] || 0);
+      os = 'iOS / iPadOS' + (this.ios ? ' ' + this.ios : '');
+    }
     else if (/Macintosh|Mac OS X/.test(ua)) { os = 'macOS' + (he.platformVersion ? ' ' + he.platformVersion.split('.').slice(0, 2).join('.') : ''); }
     else if (/CrOS/.test(ua)) os = 'ChromeOS'; else if (/Android/.test(ua)) os = 'Android'; else if (/Linux/.test(ua)) os = 'Linux';
     const arch = he.architecture ? (he.architecture === 'arm' ? 'ARM' : 'x86') + (he.bitness ? '-' + he.bitness : '') : '';
@@ -1733,6 +1743,9 @@ const Machine = {
     const list = he.fullVersionList || uad?.brands || [];
     const pick = list.find(b => /Edge|Opera|Brave|Vivaldi/i.test(b.brand)) || list.find(b => /Google Chrome/i.test(b.brand)) || list.find(b => /Chromium/i.test(b.brand));
     if (pick) { browser = pick.brand.replace('Google ', '').replace('Microsoft ', ''); ver = pick.version; }
+    else if (/CriOS\/([\d.]+)/.test(ua)) { browser = 'Chrome'; ver = RegExp.$1; }
+    else if (/FxiOS\/([\d.]+)/.test(ua)) { browser = 'Firefox'; ver = RegExp.$1; }
+    else if (/EdgiOS\/([\d.]+)/.test(ua)) { browser = 'Edge'; ver = RegExp.$1; }
     else if (/Edg\/([\d.]+)/.test(ua)) { browser = 'Edge'; ver = RegExp.$1; }
     else if (/Firefox\/([\d.]+)/.test(ua)) { browser = 'Firefox'; ver = RegExp.$1; }
     else if (/Chrome\/([\d.]+)/.test(ua)) { browser = 'Chrome'; ver = RegExp.$1; }
@@ -1790,6 +1803,8 @@ const Machine = {
   // Up to date? Chromium browsers are compared with Chrome's current stable version (Edge, Brave etc. follow it
   // within days); orange only when 2 versions behind, or 1 behind for more than 10 days. Safari updates with macOS.
   async checkBrowser(browser, ver, list, os) {
+    if (/^iOS/.test(os)) return this.checkIos(this.ios);   // every iPhone/iPad browser uses Safari's engine, which updates with iOS
+    if (browser === 'Safari') return this.checkIos(parseInt(ver), true);   // Mac: Safari has the same numbers and gets fixes the same way
     const major = parseInt(ver); if (!major) return;
     const DAY = 864e5, name = `${browser} ${major}`;
     let mine = major, latest, since, how, esr = false;
@@ -1816,6 +1831,20 @@ const Machine = {
       Alerts.set('browser', 'warn', 'Browser out of date', '#p-mach', 'Update your browser: ' + how);
     } else { this.tile('br', name, `version ${ver} · ${esr ? 'ESR, supported' : 'up to date'} ✓`); Alerts.set('browser', null); }
   },
+  // iPhone / iPad: Apple fixes security holes in the newest iOS and the one before it (iOS 27.3 and 26.7.4 both
+  // came out Dec 14 2026). Since 2025 the number is the year after release: iOS 26 in Sept 2025, 27 in Sept 2026.
+  // Before that it was 7 lower (iOS 18 in 2024), so 18 counts as 25. Two or more behind: no more fixes.
+  checkIos(n, mac) {
+    if (!n) return;
+    const d = new Date(), newest = d.getFullYear() % 100 + (d.getMonth() >= 9 ? 1 : 0), mine = n >= 26 ? n : n + 7;
+    const how = mac ? 'Apple menu → System Settings → General → Software Update' : 'Settings → General → Software Update', name = (mac ? 'Safari ' : 'iOS / iPadOS ') + n;
+    if (newest - mine >= 2) {
+      this.tile('br', name, 'out of date — update: ' + how, 'warn');
+      Log.add(mac ? `<b>${esc(name)}</b> no longer gets security fixes (the newest is Safari ${newest}). A bad website can break into an old browser. Update: ${esc(how)}. If the Mac can't update any more, use Chrome or Firefox on it instead.`
+        : `This iPhone or iPad runs <b>${esc(name)}</b>, which no longer gets security fixes (the newest is iOS ${newest}). Its web browsers can be broken into by a bad website. Update: ${esc(how)}. If it can't update any more, it's too old to trust for banking or email.`, 'warn');
+      Alerts.set('browser', 'warn', mac ? 'Safari out of date' : 'iPhone / iPad out of date', '#p-mach', 'Update: ' + how);
+    } else { this.tile('br', null, `${mac ? 'Safari' : 'iOS'} ${n} · ${newest - mine >= 1 ? 'still gets security fixes' : 'up to date'} ✓`); Alerts.set('browser', null); }
+  },
   // Clock (compared with Cloudflare's) and the encryption this browser uses
   async checkNet(os, tz) {
     const p0 = performance.now();
@@ -1826,7 +1855,7 @@ const Machine = {
     if (t.ts) {
       const off = (now - parseFloat(t.ts) * 1000) / 1000, a = Math.abs(off);   // + means this PC is ahead
       const amt = a < 90 ? Math.round(a) + ' s' : a < 5400 ? Math.round(a / 60) + ' min' : Math.round(a / 3600) + ' h';
-      const fix = /Windows/.test(os) ? 'Settings → Time & language → Date & time → Sync now' : /mac/i.test(os) ? 'System Settings → General → Date & Time → set automatically' : 'set the time automatically';
+      const fix = /Windows/.test(os) ? 'Settings → Time & language → Date & time → Sync now' : /mac/i.test(os) ? 'System Settings → General → Date & Time → set automatically' : /iOS/.test(os) ? 'Settings → General → Date & Time → Set Automatically' : 'set the time automatically';
       if (a < 2.5) this.tile('tz', null, `${tz} · ${utc} · clock right ✓`);
       else if (a < 30) this.tile('tz', null, `${utc} · clock ${amt} ${off > 0 ? 'fast' : 'slow'}`);
       else {
@@ -2213,7 +2242,7 @@ const Speed = {
     // never on someone else's internet without asking: a test can use 1–2 GB of their data
     if (!store.get('autoSpeed', !TOUCH) || this.running || this.counting || Monitor.outage || Visit.on) return;
     if (last && Date.now() - last.t < 20 * 3600e3) return;
-    if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. Press <b>S</b> to run it anyway.', 'info'); return; }
+    if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. ' + (TOUCH ? 'Tap <b>Test my speed</b>' : 'Press <b>S</b>') + ' to run it anyway.', 'info'); return; }
     this.counting = true; this.autoCancel = false;
     try {
       for (let s = 15; s > 0; s--) {
@@ -3607,10 +3636,10 @@ const Basic = {
     let pc;
     if (!S.machine) pc = row('This browser', 'pend', 'Checking…');
     else {
-      const found = ['os', 'browser', 'tls'].filter(k => Alerts.items.has(k)), names = { os: 'Windows version', browser: 'browser update', tls: 'old encryption' };
+      const found = ['os', 'browser', 'tls'].filter(k => Alerts.items.has(k)), names = { os: 'Windows version', browser: /^iOS/.test(S.machine.os) ? 'iPhone / iPad update' : 'browser update', tls: 'old encryption' };
       const pcWhen = Machine.again?.at ? `Checked ${when(Machine.again.at)} · again daily` : '';
       pc = found.length ? row('This browser', found.some(k => LV_RANK[Alerts.items.get(k).level] >= 2) ? 'bad' : 'warn', 'Worth a look: ' + found.map(k => names[k]).join(', '), pcWhen)
-                        : row('This browser', 'ok', `${esc(S.machine.browser)} up to date · ${esc(S.machine.os)}`, pcWhen);
+                        : row('This browser', 'ok', `${esc(S.machine.browser || 'Browser')} up to date · ${esc(S.machine.os)}`, pcWhen);
     }
     const dnsWhen = DnsCheck.at ? `Tested ${when(DnsCheck.at)} · again every 10 minutes` : '';
     const dns = DnsCheck.state === null ? row('Scam filter', 'pend', 'Testing…')
@@ -3618,7 +3647,7 @@ const Basic = {
       : row('Scam filter', 'warn', `Scam and malware sites aren't blocked${DnsCheck.vpn ? ' through your VPN' : ''} · see the top of the page`, dnsWhen);
     let doors; const sh = S.shodan;
     if (sh === undefined) doors = row('Open doors', 'pend', 'Checking…');
-    else if (Exposure.vpnNoHome) doors = row('Open doors', 'unk', "Can't be checked while the VPN is on", 'Turn the VPN off for a minute and reload this page (or press R): the page learns your home address and checks it from then on');
+    else if (Exposure.vpnNoHome) doors = row('Open doors', 'unk', "Can't be checked while the VPN is on", 'Turn the VPN off for a minute and reload this page' + ORR + ': the page learns your home address and checks it from then on');
     else if (sh === null) doors = row('Open doors', 'unk', "The internet scanner database didn't answer", 'The page tries again by itself');
     else { const al = Alerts.items.get('exposure');
       doors = al ? row('Open doors', al.level === 'crit' || al.level === 'bad' ? 'bad' : 'warn', esc(al.text), 'Seen by internet scanners · Advanced → Exposure shows how to close them')
@@ -3690,7 +3719,7 @@ async function main() {
   Boot.start();
   if (!Boot.on) Boot.end();   // switched off in Settings
   const plain = Mode.cur === 'basic', say = (hud, basic) => plain ? basic : hud;   // Basic gets everyday words
-  Log.add('XENO-SENTINEL online. Press <b>?</b> for controls, <b>S</b> for a speed test, <b>G</b> for ShieldsUP!.', 'info');
+  Log.add(TOUCH ? 'XENO-SENTINEL online. Tap <b>Help</b> for what everything means.' : 'XENO-SENTINEL online. Press <b>?</b> for controls, <b>S</b> for a speed test, <b>G</b> for ShieldsUP!.', 'info');
   Boot.ok(Boot.line(say('INITIALIZING XENO-SENTINEL CORE', 'Starting up')), say('ONLINE', 'Ready'), 'ok');
   const lM = Boot.line(say('SCANNING HOST SPECIMEN', 'Your device and browser'));
   const machine = Machine.load().then(m => { const t = `${m.os} · ${m.browser}`; Boot.ok(lM, say(t.toUpperCase(), t), 'ok'); }).catch(() => Boot.ok(lM, say('PARTIAL', 'Partly checked'), 'warn'));
@@ -3818,10 +3847,10 @@ if (OneTab.paused()) OneTab.showPaused(); else { OneTab.start(); main(); }
       else if (e.dataset.g) { delete e.dataset.g; e.classList.remove('gt'); e.removeAttribute('tabindex'); e.removeAttribute('aria-describedby'); }
     });
   }
-  let cur = null, showT = 0, hideT = 0;
+  let cur = null, showT = 0, hideT = 0, shownAt = 0;
   function show(el) {
     const g = byId.get(el.dataset.g); if (!g) return;
-    cur = el;
+    cur = el; shownAt = Date.now();
     box.innerHTML = '<b>' + esc(g.t) + '</b><p><i>What it is</i>' + esc(g.w) + '</p><p><i>Why you care</i>' + esc(g.y) + '</p><p class="do"><i>What to do</i>' + esc(g.d) + '</p>';
     box.hidden = false;
     const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, vw = innerWidth, vh = innerHeight;
@@ -3839,7 +3868,7 @@ if (OneTab.paused()) OneTab.showPaused(); else { OneTab.start(); main(); }
   document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-g]'); if (el) show(el); else if (cur) hide(); });
   document.addEventListener('click', e => {           // phones and tablets: tap a dotted word
     const el = e.target.closest && e.target.closest('[data-g]');
-    if (el && matchMedia('(hover: none)').matches) { e.preventDefault(); if (cur === el) hide(); else show(el); }
+    if (el && matchMedia('(hover: none)').matches) { e.preventDefault(); if (cur === el && Date.now() - shownAt > 500) hide(); else show(el); }   // just opened by the tap's own focus: keep it open
     else if (!el && cur) hide();
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) hide(); });
