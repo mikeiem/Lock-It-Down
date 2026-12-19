@@ -102,6 +102,7 @@ kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;op
 .ptabs button[aria-selected="true"]{color:#effeff;text-shadow:0 0 .6rem rgba(60,242,255,.6);border-bottom-color:var(--cy)}
 .ptabs button:focus-visible{outline:1px solid var(--cy);outline-offset:2px}
 .ptabs kbd{font-size:.68rem;letter-spacing:0}
+#p-id .kv dt{min-width:calc(17ch + 1.6em)}   /* fits the longest label, so the values line up across all the lists */
 #idkv dd.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vpnchip{margin-top:.3rem;font:700 .83rem var(--mono);letter-spacing:.08em}
 .vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
@@ -1628,7 +1629,7 @@ const Leaks = {
   },
   watchCell() {
     const n = 'Notification' in window ? Notification.permission : 'none';
-    const bell = n === 'granted' ? '<small>· desktop alerts on</small>' : n === 'default' ? ' <button class="btn small" id="btnNotify" type="button">🔔 desktop alerts</button>' : '';
+    const bell = n === 'granted' ? ' <small>· desktop alerts on</small>' : n === 'default' ? ' <button class="btn small" id="btnNotify" type="button">🔔 desktop alerts</button>' : '';
     return `${lv('ok', 'on')} <small>every 2 min · <span id="wdLast">${Watch.last ? 'last ' + hhmmss(new Date(Watch.last)) : 'starting'}</span></small>${bell}`;
   },
   wired: false,
@@ -3236,7 +3237,7 @@ const Watch = {
   async askNotify() {
     if (!('Notification' in window)) return;
     const p = await Notification.requestPermission();
-    const b = $('#btnNotify'); if (b && p !== 'default') b.outerHTML = p === 'granted' ? '<small>· desktop alerts on</small>' : '';
+    const b = $('#btnNotify'); if (b && p !== 'default') b.outerHTML = p === 'granted' ? ' <small>· desktop alerts on</small>' : '';
     if (p === 'granted') { try { new Notification('Lock It Down', { body: 'Desktop alerts are on. You will get one when something turns red, even with this tab in the background.' }); } catch { } }
     Log.add(p === 'granted' ? 'Desktop alerts <b>ON</b>: a pop-up appears when something turns red, even with this tab in the background (keep the tab open).' : 'Desktop alerts were not allowed. You can allow them later in the browser\'s site settings.', p === 'granted' ? 'ok' : 'warn');
   }
