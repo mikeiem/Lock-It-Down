@@ -166,6 +166,15 @@ kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;op
 #gloss p.do{color:var(--gr)}
 .netfix{display:block;font:.76rem var(--sans);color:var(--dim);margin-top:.1rem}
 .netfix a{color:var(--mu)}
+.netask{display:flex;flex-wrap:wrap;gap:.35rem .4rem;align-items:center;margin:.35rem 0 .2rem;font:.8rem var(--sans);color:var(--tx)}
+.fixlist{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+.fixlist li{border:1px solid var(--ln2);border-left:3px solid var(--am);padding:.7rem .9rem .8rem;background:rgba(60,242,255,.03)}
+.fixlist li.bad,.fixlist li.crit{border-left-color:var(--rd)}
+.fixlist h4{font:650 1rem/1.4 var(--sans);color:#f0fdff}
+.fixlist .fxb{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+#banner.can{cursor:pointer}
+#banner.can b::after{content:" ›"}
+#bannerText:focus-visible{outline:1px solid currentColor;outline-offset:4px}
 .chk{display:flex;align-items:center;gap:.35rem;font:.81rem var(--sans);color:var(--mu);margin-top:.15rem;cursor:pointer}
 .kevhead{font:600 .88rem var(--mono);margin-bottom:.35rem}
 .kevhead small{color:var(--mu);font-size:.8rem;font-weight:400}
@@ -509,6 +518,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
 @media (hover:none) and (pointer:coarse){
   kbd,.keyhint{display:none}
   .keys kbd{display:inline-block}
+  .btn:not(.hot):not(.on):hover{background:rgba(60,242,255,.06);color:var(--cy);box-shadow:none}   /* a tap isn't a hover: don't stay lit */
   .ovbox,#safety .pb{overscroll-behavior:contain}   /* don't scroll the page behind an open window */
   .touchonly{display:block}
   .btn.small{padding:.5rem .7rem}
@@ -918,6 +928,12 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
     <div class="pb"><div class="dg" id="dgBody"></div></div>
   </article>
 </div>
+<div class="overlay" id="fixes" role="dialog" aria-modal="true" aria-label="What to fix">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-FIX</span><h2>WHAT TO FIX</h2><span class="sub">What was found, and what to do about it</span><span class="acts"><button class="btn small" id="btnFixClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb"><ul class="fixlist" id="fixBody"></ul></div>
+  </article>
+</div>
 <div class="overlay" id="settings" role="dialog" aria-modal="true" aria-label="Settings">
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-⚙</span><h2>SETTINGS</h2><span class="sub">Saved in this browser only</span><span class="acts"><button class="btn small" id="btnSetClose">Close<kbd>Esc</kbd></button></span></div>
@@ -1067,7 +1083,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         <div><span class="crit">⚠ BLINKING RED</span><span>Act now</span></div>
         <div><span class="info">◈ CYAN</span><span>Information only</span></div>
       </div>
-      <p>The banner at the top always shows the worst colour on the page and lists what caused it — click an item to jump to it.
+      <p>The banner at the top always shows the worst colour on the page and lists what caused it — click it for what to do about each one.
         MUST · SHOULD · NICE on the checklist mean how much an item matters, not that something is wrong.</p>
       <p><b>Watchdog.</b> While this page is open it rechecks your internet address every 2 minutes. If your VPN switches off, a VPN starts leaking your home address, or anything else turns red, the banner changes, the browser tab's title shows ✕ or ⚠, and if you turn on <b>🔔 desktop alerts</b> (Identity → Leak Check) a pop-up appears even when the tab is in the background.
         Lock It Down learns which network is your home by itself; if it guesses wrong, use the <b>this is my home internet / this is a VPN</b> links. <b>Hacker Watch</b> (in Exposure) shows CISA's newest attacks on home routers, cameras and NAS drives, with your router's brand first.</p>
@@ -1423,6 +1439,13 @@ const Nets = {
   },
   get guardOn() { return this.guard ?? !!this.vpnSeen; },
   setGuard(v) { this.guard = v; store.set('vpnGuard', v); },
+  // whose is the second address WebRTC showed? (the buttons and links in Leak Check and in "What to fix")
+  tellLeak(kind) {
+    const w = S.leakWho; if (!w) return;
+    if (kind === 'home') { this.vpnAsns = this.vpnAsns.filter(a => a !== w.o.asn); store.set('vpnAsns', this.vpnAsns); if (!this.vpnAsns.length) { this.vpnSeen = 0; store.set('vpnSeen', 0); } this.setHome(w.o, w.ip, 'set by you'); }
+    else { if (this.isHome(w.o, w.ip)) { this.home = null; store.set('homeNet', null); } this.sawVpn(w.o); Log.add(`Noted: <b>${esc(this.name(w.o))}</b> is your VPN.`, 'info'); }
+    return Leaks.run();
+  },
   // the "this is my home internet / this is a VPN" links
   correct(kind) {
     const page = this.of(S.who); if (!page || !S.ip) return;
@@ -1604,7 +1627,8 @@ const Leaks = {
     S.rtc = await this.webrtc();
     const r = S.rtc, rows = [], page = Nets.of(S.who), warp = S.trace?.warp === 'on' || S.trace?.warp === 'plus', was = S.vpn, relay = S.relay = Relay.on();
     const via = relay ? 'Private Relay' : 'the VPN';
-    let vpn = null, leak = null;   // leak = [level, banner text, tip]
+    let vpn = null, leak = null, vpnToo = false;   // leak = [level, banner text, tip]; vpnToo = a VPN app is on as well as Private Relay
+    S.leakWho = null; delete PLAIN_ALERT.rtc; delete PLAIN_FIX.rtc;
     if (!r.supported) rows.push(['WebRTC', `${lv('ok', 'disabled')} <small>nothing can leak</small>`]);
     else {
       const lan = r.host.filter(h => !h.endsWith('.local'));
@@ -1617,17 +1641,29 @@ const Leaks = {
         const owners = await Promise.all(other.map(ip => Nets.owner(ip)));
         const list = other.map((ip, i) => `${esc(ip)} <small>(${esc(Nets.name(owners[i]))})</small>`).join(', ');
         if (page && !relay && !Nets.isHome(page, S.ip)) Nets.sawVpn(page);
+        const fine = (o, i) => (relay && Relay.has(other[i])) || Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o);
+        // an address nobody has vouched for yet: one tap on "my VPN" or "my home internet" settles it
+        const ask = () => !S.leakWho ? '' : `<span class="netask">Whose address is it? <button class="btn small" type="button" data-leak="vpn">My VPN's</button> <button class="btn small" type="button" data-leak="home">My home internet's</button></span>`;
+        let wi = owners.findIndex((o, i) => Nets.isHome(o, other[i])); if (wi < 0) wi = owners.findIndex((o, i) => !fine(o, i)); if (wi < 0) wi = owners.findIndex((o, i) => !Relay.has(other[i]));
+        if (wi >= 0 && owners[wi]) S.leakWho = { o: owners[wi], ip: other[wi] };
+        if (relay) { const v = owners.find((o, i) => !Relay.has(other[i]) && !Nets.isHome(o, other[i]) && (Nets.vpnish(o) || Nets.isVpn(o))); if (v) { vpnToo = true; Nets.sawVpn(v); } }
         if (other.some((ip, i) => Nets.isHome(owners[i], ip))) {
           vpn = true;
-          rows.push(['WebRTC IP', `${lv('crit', 'REAL LEAK: ' + list)} <small>that's your home internet: sites can find you even with ${via} on. Fixes below.</small>`]);
+          rows.push(['WebRTC IP', `${lv('crit', 'REAL LEAK: ' + list)} <small>that's your home internet: sites can find you even with ${via} on. Fixes below.</small><span class="netfix">wrong? <a href="#" data-leak="vpn">that's my VPN's address</a></span>`]);
           leak = ['crit', `${relay ? 'Relay' : 'VPN'} leak: home address exposed`, `WebRTC reveals your real home address while ${via} is on`];
-        } else if (Nets.home || owners.every((o, i) => (relay && Relay.has(other[i])) || Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o))) {
+        } else if (Nets.home || owners.every(fine)) {
           vpn = page ? !Nets.isHome(page, S.ip) : null;
-          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small title="${list.replace(/<[^>]+>/g, '')}${Nets.home ? ` · your home network (${esc(Nets.home.name)}) stays hidden` : ''}">only ${relay ? 'relay' : 'VPN'} addresses seen</small>`]);
-        } else if (relay || Nets.vpnish(page) || warp || Nets.isVpn(page)) {
+          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small title="${list.replace(/<[^>]+>/g, '')}${Nets.home ? ` · your home network (${esc(Nets.home.name)}) stays hidden` : ''}">${!relay ? 'only VPN addresses seen' : vpnToo ? "only your VPN's and the relay's addresses seen" : owners.every((o, i) => Relay.has(other[i])) ? 'only relay addresses seen' : 'your home address stays hidden'}</small>`]);
+        } else if (relay) {
+          // the page goes through Private Relay, video calls don't: that other address is a VPN app's (fine) or your home's (a leak)
+          rows.push(['WebRTC IP', `${lv('warn', 'is this your VPN? ' + list)} <small>video calls leave from this address, not from Private Relay. If your VPN app is on, it's the VPN's and all is well. If not, it's your home's and sites can see it.</small>${ask()}`]);
+          leak = ['warn', 'One address to check', 'Tell the page whether an address it saw is your VPN or your home internet'];
+          PLAIN_ALERT.rtc = `Websites can also see a second address: ${other[wi] || other[0]} (${Nets.name(owners[wi] || owners[0])}). Is it your VPN's or your home internet's?`;
+          PLAIN_FIX.rtc = "Look for the VPN badge at the top of your screen. If it's there, it's your VPN's address and nothing is wrong: press My VPN's. If you don't use a VPN, or the name above is your internet provider, press My home internet's.";
+        } else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) {
           vpn = true;
-          rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through ${relay ? 'Private Relay' : 'a VPN'}. Fixes below.</small>`]);
-          leak = ['bad', `Likely ${relay ? 'relay' : 'VPN'} leak (WebRTC)`, `WebRTC shows what looks like a home internet address while this page uses ${relay ? 'Private Relay' : 'a VPN'}`];
+          rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through a VPN. Fixes below.</small>${ask()}`]);
+          leak = ['bad', 'Likely VPN leak (WebRTC)', 'WebRTC shows what looks like a home internet address while this page uses a VPN'];
         } else {
           rows.push(['WebRTC IP', `${lv('warn', 'not sure yet: ' + list)} <small>differs from this page's address. Turn your VPN off for a moment and reload the page${ORR} so Lock It Down learns your home address; then it can tell.</small>`]);
           leak = ['warn', 'Possible VPN leak', 'WebRTC shows a different address than this page; Lock It Down needs to learn your home address to be sure'];
@@ -1652,23 +1688,29 @@ const Leaks = {
     if (away && !Visit.on) Log.add(`<b>Visiting ${esc(Nets.name(page))}</b>: this isn't your home internet, so Lock It Down now tests this network (its address, open doors and speed). Your plan speed, checklist ticks, router and speed tests are kept apart until you're home. Is it a VPN? Use “this is a VPN” in Leak Check.`, 'info');
     else if (!away && Visit.on && vpn != null) Log.add(vpn ? 'Left the network you were visiting: now on a VPN.' : "Back on your home internet: your own checklist, plan speed and speed tests are back.", 'info');
     else if (was != null && vpn != null && was !== vpn && !S.away) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
-    S.vpn = vpn; S.leakLv = leak?.[0] || null; S.away = away;
+    S.vpnToo = vpnToo; S.vpn = vpn; S.leakLv = leak?.[0] || null; S.away = away;
     if (away) Visit.enter(page); else if (vpn != null || relay) Visit.leave();
     if (Exposure.at && exposureTarget().ip !== Exposure.ip) Exposure.load();   // it looked up the wrong address before the VPN (or a visit) was spotted
     $('#ipWhose').textContent = 'PUBLIC IP · ' + (away ? "THE NETWORK YOU'RE VISITING" : relay ? "APPLE'S RELAY, NOT YOUR HOUSE'S" : vpn === true ? "YOUR VPN'S, NOT YOUR HOUSE'S" : vpn === false ? 'YOUR HOUSE ON THE INTERNET' : 'HOW THE INTERNET SEES YOU');
     const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak && !relay;
     chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', relay ? 'RELAY LEAKING' : 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
-      : leak ? lv(leak[0], relay ? 'RELAY MAY BE LEAKING' : 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
+      : leak ? lv(leak[0], relay ? 'ONE ADDRESS TO CHECK' : 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
       : away ? `<span class="info">◈ VISITING</span> <small>testing ${esc(Visit.name)}, not your home</small>`
+      : vpnToo ? lv('ok', 'VPN + PRIVATE RELAY ON') + ' <small>your home address is hidden</small>'
       : relay ? '<span class="info">◈ iCLOUD PRIVATE RELAY</span> <small>hides your address in Safari, not in your other apps</small>'
       : vpn ? lv('ok', 'VPN ON') + ' <small>your home address is hidden</small>'
       : Nets.guardOn ? lv('bad', 'VPN OFF') + ' <small>websites see your home address</small>'
       : '<span class="info">◈ NO VPN</span> <small>home internet</small>';
     rows.unshift(['VPN', this.vpnCell(vpn, page)]);
     if (leak && leak[0] !== 'warn') rows.push(['How to fix', relay ? `<small>Update your iPhone, iPad or Mac (Settings → General → Software Update): Apple fixes relay leaks in updates. To hide your address in every app, use a VPN app. Then ${PRESS_R}.</small>` : `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then ${PRESS_R}.</small>`]);
-    Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
-    PLAIN_ALERT.vpn = relay ? 'Your VPN is off. iCloud Private Relay still hides your address in Safari, but not in your other apps.' : 'Your VPN is off, so websites can see your home address. Turn it back on.';
-    Alerts.set('vpn', !Nets.guardOn || away ? null : relay ? 'warn' : vpn === false ? 'bad' : null, 'VPN is off', '#p-id', relay ? 'iCloud Private Relay hides your address in Safari, but not in your other apps. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity' : 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
+    if (leak && !PLAIN_FIX.rtc) {
+      PLAIN_ALERT.rtc = leak[0] === 'crit' ? `Websites can see your home address even though ${via} is on.` : leak[0] === 'bad' ? 'Websites may be able to see your home address even though your VPN is on.' : 'Websites can see a second address that may be your home.';
+      PLAIN_FIX.rtc = relay ? 'Update this iPhone, iPad or Mac (Settings → General → Software Update). To hide your address in every app, turn on a VPN app.'
+        : leak[0] === 'warn' ? 'Turn your VPN off for a moment and reload this page, so it learns your home address. Then turn the VPN back on and reload again: the page can then tell.'
+        : `Turn on your VPN app's leak protection and kill switch, and use the full app, not only a browser extension. Then reload this page. Steps for each browser are in Leak Check.`;
+    }
+    Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#leakkv', leak?.[2]);
+    Alerts.set('vpn', vpn === false && !away && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
     rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off</span> <small>use Brave, DuckDuckGo or Firefox</small>']);
     // a page can't see this setting, so go by what each browser does unless you changed it
@@ -1685,7 +1727,8 @@ const Leaks = {
     const nm = page ? Nets.name(page) : '', where = page ? esc(page.city && !nm.includes(page.city) ? nm + ', ' + page.city : nm) : '';
     let s;
     if (S.away) s = `<span class="info">◈ visiting</span> <small>${where} isn't your home internet: Lock It Down is testing this network</small>`;
-    else if (S.relay) s = `<span class="info">◈ iCloud Private Relay</span> <small>not a full VPN: it hides your home address in Safari, but not in your other apps</small>`;
+    else if (S.relay && S.vpnToo) s = `${lv('ok', 'ON')} <small>your VPN app is on (${esc(Nets.name(S.leakWho?.o))}), and Safari also uses iCloud Private Relay</small><span class="netfix">wrong? <a href="#" data-leak="home">that's my home internet</a></span>`;
+    else if (S.relay) s = `<span class="info">◈ iCloud Private Relay</span> <small>not a full VPN: it hides your home address in Safari, but not in your other apps (a VPN app does that)</small>`;
     else if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}</small>`;
     else if (vpn === false) s = Nets.guardOn ? `${lv('bad', 'OFF')} <small>sites see your home internet (${where}). Turn your VPN back on.</small>` : `<span class="info">◈ not in use</span> <small>sites see your home internet (${where})</small>`;
     else s = '<span class="mu">can\'t tell</span>';
@@ -1703,6 +1746,7 @@ const Leaks = {
     if (this.wired) return; this.wired = true;
     const kv = $('#leakkv');
     kv.addEventListener('click', e => {
+      const q = e.target.closest('[data-leak]'); if (q) { e.preventDefault(); Nets.tellLeak(q.dataset.leak); return; }
       const a = e.target.closest('[data-net]');
       if (a) { e.preventDefault(); Nets.correct(a.dataset.net); return; }
       if (e.target.closest('#btnNotify')) Watch.askNotify();
@@ -1735,7 +1779,7 @@ const Exposure = {
       const old = Nets.home?.ip;   // known, but not seen for 3+ days: it may belong to someone else now
       v.innerHTML = `<span class="orb mu"></span><span class="mu">${S.relay ? 'PRIVATE RELAY' : 'VPN'} ON — HOME NOT CHECKED ${old ? 'RECENTLY' : 'YET'}</span>`;
       note.innerHTML = S.relay
-        ? "iCloud Private Relay hides your home address, so this would only check Apple's relay. The easy way: open this page on a computer at home. Or, on this one, turn the relay off for a minute (iPhone / iPad: Settings → Wi-Fi → ⓘ next to your network → Limit IP Address Tracking off) and " + PRESS_R + ", then turn it back on."
+        ? "iCloud Private Relay hides your home address, so this would only check Apple's relay. The easy way: open this page on a computer at home. Or, on this one, turn off your VPN app, and the relay, for a minute (iPhone / iPad: Settings → Wi-Fi → ⓘ next to your network → Limit IP Address Tracking off) and " + PRESS_R + ", then turn both back on."
         : old
         ? "Your VPN hides your home address, and the one the app last saw is more than 3 days old (providers change it now and then), so it isn't checked. Turn the VPN off once and " + PRESS_R + " to refresh it."
         : "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and " + PRESS_R + ": the app learns your home address and checks it from then on, even with the VPN on.";
@@ -3000,21 +3044,23 @@ const Banner = {
     $('#bannerSub').classList.toggle('list', /class="iss/.test(subHtml || ''));
     $('#bannerText').textContent = text;
     const sub = $('#bannerSub'); if (this.lastSub !== subHtml) { this.lastSub = subHtml; sub.innerHTML = subHtml || ''; }
-    if (!this.wired) {   // clicking a listed problem jumps to the panel that found it
+    const can = / can$/.test(cls), tx = $('#bannerText');
+    if (can) { tx.tabIndex = 0; tx.setAttribute('role', 'button'); } else { tx.removeAttribute('tabindex'); tx.removeAttribute('role'); }
+    if (!this.wired) {   // anywhere on the banner opens the list of fixes
       this.wired = true;
-      const go = e => { const i = e.target.closest('.iss'); if (i?.dataset.go) jumpTo(i.dataset.go); };
-      sub.addEventListener('click', go);
-      sub.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+      b.addEventListener('click', () => { if (b.classList.contains('can')) Fixes.open(); });
+      tx.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && b.classList.contains('can')) { e.preventDefault(); e.stopPropagation(); Fixes.open(); } });
     }
   },
   update() {
-    const list = [...Alerts.items.values()];   // live link problems are added in front, so an outage heads the list
+    const list = [...Alerts.items].map(([id, a]) => ({ ...a, id }));   // live link problems are added in front, so an outage heads the list
     // live link problems: computed fresh every time
     if (Monitor.outage) list.unshift({ level: 'crit', text: `Internet down ${fmtDur(Date.now() - Monitor.outage.start)}`, tip: 'No relay is answering — check the router and modem lights', go: '#p-tele', title: 'UPLINK LOST' });
     else if (Monitor.offline()) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
     else if (Monitor.samples >= 2) { const deg = Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
     list.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
     Watch.onBanner(list);
+    this.list = list; Fixes.render();
     if (!list.length) {
       if (Monitor.paused) return this.set('cal', 'MONITOR PAUSED', 'Press P to resume');
       if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
@@ -3025,7 +3071,7 @@ const Banner = {
     }
     const worst = list[0].level;
     const title = list[0].title || { crit: 'ACT NOW', bad: 'FIX THIS', warn: 'WORTH A LOOK' }[worst];
-    this.set(worst, title, `<span class="cnt">${list.length} ITEM${list.length > 1 ? 'S' : ''}:</span>` + list.map(i => `<span class="iss ${i.level}" role="button" tabindex="0" data-go="${esc(i.go || '')}" title="${esc((i.tip || i.text) + ' — click to show')}">${LV[i.level]} ${esc(i.text)}</span>`).join(''));
+    this.set(worst + ' can', title, `<span class="cnt">${list.length} ITEM${list.length > 1 ? 'S' : ''}:</span>` + list.map(i => `<span class="iss ${i.level}" title="${esc((i.tip || i.text) + ' — click for what to do')}">${LV[i.level]} ${esc(i.text)}</span>`).join(''));
   }
 };
 
@@ -3399,12 +3445,38 @@ const IdTabs = {
   },
   toggle() { this.show(this.cur === 'id' ? 'mach' : 'id', true); flash(this.cur === 'id' ? '#p-id' : '#p-mach'); }
 };
+/* What to fix: every problem in the banner, in plain words, with what to do and buttons that do it. */
+const Fixes = {
+  html: '',
+  open() { this.html = ''; $('#fixes').classList.add('show'); this.render(); $('#fixes .ovbox').scrollTop = 0; $('#btnFixClose').focus(); },
+  close() { $('#fixes').classList.remove('show'); },
+  render() {
+    if (!$('#fixes').classList.contains('show')) return;
+    const html = (Banner.list || []).map(p => {
+      const say = PLAIN_ALERT[p.id] || p.text, fix = PLAIN_FIX[p.id] || p.tip || '';
+      const b = (p.id === 'rtc' && S.leakWho && p.level !== 'crit' ? `<button class="btn small hot" data-fx="leakvpn">My VPN's</button><button class="btn small hot" data-fx="leakhome">My home internet's</button>` : '')
+        + (p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-fx="dns">Show me step by step</button>' : '')
+        + (p.id === 'vpn' ? '<button class="btn small" data-fx="vpnoff">Stop warning me</button>' : '')
+        + (p.go ? `<button class="btn small" data-fx="go" data-go="${esc(p.go)}">Show me where ›</button>` : '');
+      return `<li class="${p.level}"><h4>${lv(p.level, '')}${esc(say)}</h4>${fix && fix !== say ? `<p>${esc(fix)}</p>` : ''}${b ? `<div class="fxb">${b}</div>` : ''}</li>`;
+    }).join('') || `<li style="border-left-color:var(--gr)"><h4>${lv('ok', 'Nothing left to fix.')}</h4></li>`;
+    if (html !== this.html) { this.html = html; $('#fixBody').innerHTML = html; }   // only when something changed, so a button isn't replaced under your finger
+  },
+  act(e) {
+    const b = e.target.closest('[data-fx]'); if (!b) return;
+    const k = b.dataset.fx;
+    if (k === 'go') { this.close(); jumpTo(b.dataset.go); }
+    else if (k === 'dns') { this.close(); DnsGuide.open(); }
+    else if (k === 'vpnoff') { Nets.setGuard(false); Alerts.set('vpn', null); Leaks.run(); }
+    else { b.disabled = true; b.textContent = 'Checking…'; Nets.tellLeak(k === 'leakhome' ? 'home' : 'vpn'); }
+  }
+};
 function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
 // Jump to where a problem was found: a panel (#p-…) or a checklist item (pi:id).
 function jumpTo(go) {
   if (go.startsWith("pi:")) return Protocols.focus(go.slice(3));
-  if (go === '#p-id' || go === '#p-mach') IdTabs.show(go === '#p-id' ? 'id' : 'mach');
-  const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia(STACKED).matches ? "start" : "nearest", behavior: "smooth" }); flash(go);
+  if (go === '#p-id' || go === '#leakkv' || go === '#p-mach') IdTabs.show(go === '#p-mach' ? 'mach' : 'id');
+  const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia(STACKED).matches ? "start" : "nearest", behavior: "smooth" }); flash(p.closest('.panel') ? '#' + p.closest('.panel').id : go);
 }
 function clockTick() {
   $('#clock').textContent = hhmmss();
@@ -3420,7 +3492,7 @@ function buildReport() {
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
-      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.relay ? 'no; iCloud Private Relay is on (hides the address in Safari only)' : S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
+      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpnToo ? 'on, together with iCloud Private Relay' : S.relay ? 'iCloud Private Relay is on (hides the address in Safari only)' : S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
       ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? [t.tls, t.kex, t.http].filter(Boolean).join(' · ') : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
     <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString([], T24())}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
@@ -3503,7 +3575,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if ($('#fixes').classList.contains('show')) Fixes.close(); else if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // holding a key down acts once
   const k = e.key;
   if ($('.overlay.show') && !($('#help').classList.contains('show') && /^[?h]$/i.test(k))) return;   // a window is open: keys don't act on the page behind it
@@ -3529,6 +3601,8 @@ function wire() {
   $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
   Settings.init();
+  $('#btnFixClose').onclick = () => Fixes.close(); $('#fixBody').onclick = e => Fixes.act(e);
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || navigator.standalone) $('#btnFull').hidden = true;   // already full screen from the Home Screen
   $('#btnDgClose').onclick = () => DnsGuide.close();
   $('#dnsguide').addEventListener('click', e => { if (e.target.id === 'dnsguide') DnsGuide.close(); });
   $('#btnHelp').onclick = () => toggleHelp(); $('#btnHelpClose').onclick = () => toggleHelp(false);
@@ -3635,6 +3709,7 @@ const Basic = {
       const li = e.target.closest('li[data-go]'); if (!li) return; const go = li.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'adv') { Mode.set('advanced'); setTimeout(() => jumpTo(go), 50); return; }
       if (act === 'still') { Protocols.stillDone(); this.openIssue = null; this.renderMust(); return; }
+      if (act === 'leakvpn' || act === 'leakhome') { this.openIssue = null; Nets.tellLeak(act.slice(4)); return; }
       if (act === 'vpnoff') { Nets.setGuard(false); Alerts.set('vpn', null); this.openIssue = null; Leaks.run(); this.tick(); return; }
       if (li.dataset.more) { this.allIssues = li.dataset.more === 'show'; this.tick(); return; }
       if (e.target.closest('.bfix')) return;
@@ -3726,7 +3801,7 @@ const Basic = {
     if (extra <= 0) this.allIssues = false;
     this.set('#bIssues', shown.map(p => {
       const open = this.openIssue === p.id, fix = PLAIN_FIX[p.id] || p.tip || '';
-      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}${p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-dnsguide>Show me step by step</button> ' : ''}${p.id === 'stale' ? '<button class="btn small hot" data-act="still">Still done</button> ' : ''}${p.go ? '<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a>' : ''}</div>` : '';
+      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}${p.id === 'rtc' && S.leakWho && p.level !== 'crit' ? '<button class="btn small hot" data-act="leakvpn">My VPN\'s</button> <button class="btn small hot" data-act="leakhome">My home internet\'s</button> ' : ''}${p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-dnsguide>Show me step by step</button> ' : ''}${p.id === 'stale' ? '<button class="btn small hot" data-act="still">Still done</button> ' : ''}${p.go ? '<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a>' : ''}</div>` : '';
       return `<li class="${p.level}" data-id="${esc(p.id)}" data-go="${esc(p.go || '')}" title="${open ? 'Click to close' : 'Click for what to do'}">${lv(p.level, '')}<span>${esc(p.text)}</span>${box}</li>`;
     }).join('') + (extra > 0 ? `<li class="bmore-i" data-go="" data-more="${this.allIssues ? 'hide' : 'show'}">${this.allIssues ? '− Show fewer' : `+ ${extra} more thing${extra === 1 ? '' : 's'} worth a look ▸`}</li>` : ''));
     // — is my internet OK? — every row gets a mark; AUTOMATIC CHECKS counts them (the Windows app's rows, where a web page can see them)
@@ -3755,7 +3830,8 @@ const Basic = {
     else lag = row('Lag when busy', 'unk', 'Not tested yet', 'The speed test measures it too.');
     const vpnRow = S.leakLv === 'crit' || S.leakLv === 'bad' ? row(S.relay ? 'Private Relay' : 'VPN', 'bad', 'On, but it may be leaking your home address', 'See Advanced → Leak Check')
       : S.away ? row('VPN', 'off', `Visiting ${esc(Visit.name)}`, "Testing this network, not yours. Your checklist, plan speed and speed tests are kept apart.")
-      : S.relay ? row('VPN', Nets.guardOn ? 'warn' : 'off', Nets.guardOn ? 'Off · only iCloud Private Relay is on' : 'iCloud Private Relay is on', 'Hides your home address in Safari, but not in your other apps')
+      : S.vpnToo ? row('VPN', 'ok', 'On · websites see the VPN or Private Relay, not your home address')
+      : S.relay ? row('VPN', 'off', 'iCloud Private Relay is on', 'Hides your home address in Safari, but not in your other apps')
       : S.vpn === true ? row('VPN', 'ok', 'On · websites see the VPN, not your home address')
       : S.vpn === false ? (Nets.guardOn ? row('VPN', 'warn', 'Off · websites can see your home address') : row('VPN', 'off', 'Not in use'))
       : row('VPN', 'pend', 'Checking…');
@@ -3872,7 +3948,7 @@ async function main() {
   const seen = (S.shodan?.ports || []).length;
   Boot.ok(lE, S.shodan === null ? say('UNAVAILABLE', "Couldn't check") : S.shodan?.none ? say('NO OPEN DOORS', 'None seen') : say(`${seen} PORTS SEEN`, `${seen} seen`), S.shodan?.none ? 'ok' : 'warn');
   const lL = Boot.line(say('LEAK CHECK (WEBRTC)', 'VPN and leaks'));
-  const leaks = Leaks.run().then(() => S.leakLv === 'crit' ? Boot.ok(lL, say('LEAK FOUND', 'Leaking your home address'), 'bad') : Boot.ok(lL, say('COMPLETE', S.away ? `Visiting ${Visit.name}` : S.relay ? 'iCloud Private Relay on' : S.vpn === true ? 'VPN on' : S.vpn === false ? 'No VPN in use' : 'Checked'), 'ok'));
+  const leaks = Leaks.run().then(() => S.leakLv === 'crit' ? Boot.ok(lL, say('LEAK FOUND', 'Leaking your home address'), 'bad') : Boot.ok(lL, say('COMPLETE', S.away ? `Visiting ${Visit.name}` : S.vpnToo ? 'VPN and Private Relay on' : S.relay ? 'iCloud Private Relay on' : S.vpn === true ? 'VPN on' : S.vpn === false ? 'No VPN in use' : 'Checked'), 'ok'));
   await Promise.race([Promise.all([machine, relays, leaks]), sleep(4000)]);
   Boot.ok(Boot.line(say('DEFENSE GRID ENGAGED', 'All set')), say('READY', 'Here are your results'), 'ok');
   Sound.good();
