@@ -17,7 +17,7 @@
   --cut:.9rem;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{font-size:clamp(11px,calc(.42vw + .38vh),22px);background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html{font-size:clamp(11.5px,calc(.42vw + .38vh),22px);background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 html,body{height:100%;overflow:hidden}
 a{color:var(--cy);text-decoration:none}
 a:hover{color:#fff;text-shadow:0 0 .5rem var(--cy)}
@@ -349,7 +349,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
 /* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,4,8,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .overlay.show{display:flex}
-.ovbox{width:min(70rem,90vw);max-height:86vh;overflow:auto}
+.ovbox{width:min(70rem,90vw);max-height:86vh;overflow:hidden auto}
 .ovbox .pb{padding:1.2rem 1.6rem 1.4rem}
 .keys{display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem 2.2rem;margin-top:.4rem}
 .keys div{display:flex;gap:.9rem;align-items:baseline;font-size:.92rem;border-bottom:1px dashed var(--ln2);padding:.3rem 0}
@@ -384,19 +384,19 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   #report li{font-size:10pt;margin:2pt 0}
 }
 
-/* small screens: keep the layout, scroll instead */
-@media (max-width:1500px),(max-height:820px){
+/* short but wide windows: keep the dashboard, scroll down */
+@media (max-height:820px){
   html,body{overflow:auto}
-  #app{min-width:1500px;height:max(100vh,1100px)}
+  #app{height:max(100vh,1100px)}
   .hstats div:nth-child(2){display:none}
 }
 /* =====================================================================
-   PHONES & TABLETS (up to 1100 px wide): one scrolling page, panels stacked
-   with the most useful first. Tablets get two columns, phones one.
+   PHONES, TABLETS & SMALL LAPTOPS (under 1600 px wide, where the dashboard doesn't fit):
+   one scrolling page, panels stacked with the most useful first. Phones get one column.
    ===================================================================== */
 #mnav{display:none}
 .touchonly{display:none}
-@media (max-width:1100px){
+@media (max-width:1599px){
   html{font-size:15px}
   html,body{height:auto;overflow:visible}
   #app{display:flex;flex-direction:column;height:auto;min-width:0;min-height:0;padding:.6rem .6rem 0;gap:.6rem;overflow-x:clip}
@@ -446,7 +446,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   /* vital signs */
   .tele{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
   .chartbox{grid-column:1 / -1;height:14rem}
-  .radarside{grid-column:1 / -1;width:auto;display:grid;grid-template-columns:13rem minmax(0,1fr);align-items:center}
+  .radarside{grid-column:1 / -1;width:auto;display:grid;grid-template-columns:22rem minmax(0,1fr);align-items:center}   /* wide enough for the names beside the radar */
   .speed{grid-template-columns:repeat(2,minmax(0,1fr))}
   .radarbox{flex:none;height:13rem}
   .counters{grid-template-columns:repeat(4,1fr)}
@@ -463,13 +463,16 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   .score svg{height:auto;aspect-ratio:320/300;max-height:19rem}
 
   /* overlays */
-  .ovbox{width:94vw;max-height:88vh}
+  .ovbox{width:min(70rem,94vw);max-height:88vh}
   .ovbox .pb{padding:1rem 1.1rem}
   .bootbox{width:88vw}
   .bootbox h3{font-size:1.7rem;letter-spacing:.3em}
   #bootlines{font-size:.78rem}
   .tk-right{display:none}
   #ticker{grid-template-columns:auto 1fr}
+}
+@media (min-width:900px) and (max-width:1599px){
+  .score{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}
 }
 /* phones: one column */
 @media (max-width:700px){
@@ -487,10 +490,26 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   .tab{min-width:calc(50% - .3rem)}
   #btnFull{display:none}
 }
+@media (max-width:1599px){
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tools>*{min-width:0}
+  .consoles .rbrand{max-width:100%;margin-right:0}
+  .consoles .rbrand select,#dnsguide .sel{min-width:0;max-width:100%}
+  .dg ol.dgsteps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .ph h2{white-space:normal}
+}
+.ovbox a.btn{display:inline-block}   /* a link button in a sentence gets its own height, so it can't cover the text */
+@media (max-width:1599px){.ovbox p .btn.small{margin:.15rem 0}}
+@media (max-width:360px){
+  #ttab{font-size:.8em}#ttab th{letter-spacing:0}#ttab th,#ttab td{padding-left:.12rem;padding-right:.12rem}#ttab td .mu{display:none}
+}
 /* touch screens: no keyboard, so hide key hints and make targets bigger */
 @media (hover:none) and (pointer:coarse){
   kbd,.keyhint{display:none}
   .keys kbd{display:inline-block}
+  .ovbox,#safety .pb{overscroll-behavior:contain}   /* don't scroll the page behind an open window */
   .touchonly{display:block}
   .btn.small{padding:.5rem .7rem}
   .hex{width:2rem;height:2.1rem}
@@ -588,7 +607,7 @@ p.startmode{display:block}
 /* Settings window */
 /* DNS guide */
 .dg{max-width:52rem}
-.dg ol.dgsteps{list-style:none;counter-reset:dg;display:grid;gap:1rem;margin-top:.8rem}
+.dg ol.dgsteps{list-style:none;counter-reset:dg;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin-top:.8rem}
 .dg ol.dgsteps>li{counter-increment:dg;position:relative;padding:.75rem 1rem .8rem 3.1rem;border:1px solid var(--ln2);background:rgba(60,242,255,.03)}
 .dg ol.dgsteps>li::before{content:counter(dg);position:absolute;left:.9rem;top:.7rem;width:1.6rem;height:1.6rem;display:grid;place-items:center;border:1px solid var(--cy);color:var(--cy);font:700 .85rem var(--mono)}
 .dg h4{font:700 .95rem var(--sans);color:var(--tx);letter-spacing:.02em}
@@ -799,17 +818,17 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         <div class="tools">
           <div>
             <div class="subh" style="margin-top:0">IS THIS WEBSITE DANGEROUS? <kbd>T</kbd></div>
-            <form class="trow" id="fThreat" autocomplete="off"><input id="inThreat" placeholder="paste a link or name, e.g. paypa1-login.com" spellcheck="false"><button class="btn" type="submit">Scan</button></form>
+            <form class="trow" id="fThreat" autocomplete="off"><input id="inThreat" autocapitalize="none" autocorrect="off" inputmode="url" placeholder="paste a link or name, e.g. paypa1-login.com" spellcheck="false"><button class="btn" type="submit">Scan</button></form>
             <div class="result" id="resThreat"><span class="note">Checked against Cloudflare's malware &amp; phishing intelligence. <a href="#" id="tryThreat">Try a test threat</a></span></div>
           </div>
           <div>
             <div class="subh">HAS MY EMAIL BEEN IN A DATA BREACH? <kbd>M</kbd></div>
-            <form class="trow" id="fEmail" autocomplete="off"><input id="inEmail" type="email" placeholder="type your email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Check</button></form>
+            <form class="trow" id="fEmail" autocomplete="off"><input id="inEmail" type="email" autocapitalize="none" autocorrect="off" placeholder="type your email address" autocomplete="email" spellcheck="false"><button class="btn" type="submit">Check</button></form>
             <div class="result" id="resEmail"><span class="note">Checked free with <a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a>: your address goes to them, nothing is saved here. Free alerts about new breaches: <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener" class="hibp">Have I Been Pwned ↗</a></span></div>
           </div>
           <div>
             <div class="subh">HAS THIS PASSWORD LEAKED? <kbd>B</kbd> <span class="mu" style="letter-spacing:0;font-weight:normal">optional</span></div>
-            <form class="trow" id="fBreach" autocomplete="off"><input id="inBreach" type="password" placeholder="type a password to test" autocomplete="new-password" spellcheck="false"><button class="btn small" type="button" id="btnShowPw" title="Show / hide">👁</button><button class="btn" type="submit">Check</button></form>
+            <form class="trow" id="fBreach" autocomplete="off"><input id="inBreach" type="password" autocapitalize="none" autocorrect="off" placeholder="type a password to test" autocomplete="new-password" spellcheck="false"><button class="btn small" type="button" id="btnShowPw" title="Show / hide">👁</button><button class="btn" type="submit">Check</button></form>
             <div class="meter"><i id="pwMeter"></i></div>
             <div class="result" id="resBreach"><span class="note">The password never leaves this page: only the first 5 characters of its SHA-1 fingerprint go to Have I Been Pwned (k-anonymity). Nothing is saved.</span></div>
           </div>
@@ -945,6 +964,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         <section class="setsec">
           <h3>YOUR SAVED DATA</h3>
           <p class="note">Your ticks, settings and speed history are kept only in this browser. Save a backup file to keep them safe, or to move them to another browser or computer.</p>
+          <p class="note" id="setSafari" hidden><b class="warn">! Safari can erase them</b> if you don't open this page for 7 days. To stop that, <span id="setSafariHow"></span> and open Lock It Down from there. It starts with its own empty copy, so save a backup here first and load it there.</p>
           <div class="setrow"><button class="btn small" id="setSave">⇩ Save a backup</button><button class="btn small" id="setLoad">⇧ Load a backup</button></div>
         </section>
         <section class="setsec">
@@ -1090,6 +1110,7 @@ const Clock24 = {
   get on() { const v = store.get('clock24', null); return v == null ? /h2[34]/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || '') : v; },
   set(v) { store.set('clock24', !!v); $('#clock').textContent = hhmmss(); const c = $('#setClock24'); if (c) c.checked = !!v; }
 };
+const T24 = () => Clock24.on ? { hourCycle: 'h23' } : {};   // for every other time shown
 const hhmmss = (d = new Date()) => d.toLocaleTimeString([], Clock24.on ? { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const store = {
   get(k, d) {   // damaged data (a list where a table belongs, or nothing) counts as not saved, so it can't stop the page
@@ -1099,6 +1120,7 @@ const store = {
 };
 /* Traffic light: ok = green, warn = orange, bad = red bold, crit = red bold blinking.
    Every level also gets a symbol, so the meaning never depends on colour alone. */
+const STACKED = '(max-width:1599px)';   // same width as the stacked layout in the CSS
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const ORR = TOUCH ? '' : ' (or press R)', PRESS_R = TOUCH ? 'reload the page' : 'press <b>R</b>';   // no keyboard on phones and tablets
 const LV = { ok: '✓', warn: '!', bad: '✕', crit: '⚠' };
@@ -1491,7 +1513,7 @@ const Identity = {
       ['Malware filter', DnsCheck.row(hosting)],
       ['Provider', w ? `<span title="${esc((org || isp) + (isp && org && isp !== org ? ' · via ' + isp : ''))}">${esc(shortOrg(org || isp, w))}</span>` : '<span class="mu">—</span>', 'one'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
-      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : !S.relay && (S.vpn === true || hosting) ? `${lv('ok', 'blocked by your VPN')} <small title="Nothing can slip around the VPN">safer</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
+      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : !S.relay && (S.vpn === true || hosting) ? `${lv('ok', 'blocked by your VPN')} <small title="Nothing can slip around the VPN">safer</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · ' + (TOUCH ? 'tap' : 'hover') + ' IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
       ['Connection', S.relay ? `<span class="info">iCloud Private Relay</span> <small>Apple's relay, not your home</small>` : hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
       ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a ${S.relay ? 'relay' : 'VPN'}</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
@@ -1672,7 +1694,7 @@ const Leaks = {
     return `${s}<span class="netfix">wrong? <a href="#" data-net="home">this is my home internet</a> · <a href="#" data-net="vpn">this is a VPN</a>${S.away ? '' : ` · <a href="#" data-net="away">I'm visiting</a>`}</span>${guard}`;
   },
   watchCell() {
-    const n = 'Notification' in window ? Notification.permission : 'none';
+    const n = 'Notification' in window && !TOUCH ? Notification.permission : 'none';   // phones and tablets refuse pop-ups made by a page, so don't promise them
     const bell = n === 'granted' ? ' <small>· desktop alerts on</small>' : n === 'default' ? ' <button class="btn small" id="btnNotify" type="button">🔔 desktop alerts</button>' : '';
     return `${lv('ok', 'on')} <small>every 2 min · <span id="wdLast">${Watch.last ? 'last ' + hhmmss(new Date(Watch.last)) : 'starting'}</span></small>${bell}`;
   },
@@ -2013,7 +2035,7 @@ const Monitor = {
     addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'crit'); if (!this.paused) this.tick(); });
     addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); if (!this.paused) this.tick(); });
     const prev = store.get('outages', []).filter(o => !o.away);
-    if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString()}).`, 'info');
+    if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString([], T24())}).`, 'info');
     this.loop();
   },
   async loop() {
@@ -2036,11 +2058,11 @@ const Monitor = {
       const before = this.lastRound, start = Date.now(); this.lastRound = start;
       if (before && start - before > 150000) {
         this.wokeAt = start;
-        Log.add(`The computer was asleep (or this tab was paused) from ${hhmmss(new Date(before))} to ${hhmmss(new Date(start))}: that time isn't counted as an outage.`, 'info');
+        Log.add(`This device was asleep (or this tab was paused) from ${hhmmss(new Date(before))} to ${hhmmss(new Date(start))}: that time isn't counted as an outage.`, 'info');
         if (this.outage) {
           const o = { start: this.outage.start, end: Math.max(this.outage.start, before) }; this.outages.push(o); if (this.outages.length > 500) this.outages.shift();
           this.keep(o);
-          Log.add(`The internet outage that started at ${hhmmss(new Date(o.start))} was still going when the computer went to sleep; it lasted at least ${fmtDur(o.end - o.start)}.`, 'warn');
+          Log.add(`The internet outage that started at ${hhmmss(new Date(o.start))} was still going when this device went to sleep; it lasted at least ${fmtDur(o.end - o.start)}.`, 'warn');
           this.outage = null;
         }
         this.failStreak = 0;
@@ -2221,7 +2243,7 @@ const Radar = {
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 16; if (R < 20) return;
     x.strokeStyle = 'rgba(60,242,255,.18)'; x.lineWidth = 1; x.fillStyle = '#6f93a6'; x.font = '600 11px monospace'; x.textAlign = 'left';
     let lastR = 1e9;   // a ring only gets its number when there is room for it
-    [400, 100, 30, 10, 3].forEach(v => { const r = this.rOf(v, R); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); if (lastR - r >= 13 && r > 16) { x.fillText(v + 'ms', cx + 3, cy - r + 11); lastR = r; } });
+    [400, 100, 30, 10, 3].forEach(v => { const r = this.rOf(v, R); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); if (R >= 60 && lastR - r >= 13 && r > 16) { x.fillText(v + 'ms', cx + 3, cy - r + 11); lastR = r; } });
     x.beginPath(); x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R); x.stroke();
     const ang = (t / 2600) % (Math.PI * 2);
     if (x.createConicGradient) {
@@ -2409,7 +2431,7 @@ const Speed = {
       const worst = Math.max(dl ?? idleMs, ul ?? idleMs);
       const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', vpn: S.vpn === true, relay: !!S.relay, gb: (d.bytes + u.bytes) / 1e9 };
       this.history.push(res); this.history = this.history.slice(-40); this.save();
-      this.phase(`COMPLETE · ${new Date(res.t).toLocaleTimeString()}`);
+      this.phase(`COMPLETE · ${hhmmss(new Date(res.t))}`);
       Log.add(`Speed test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
       Sound.good();
       this.renderSummary(); this.renderHistory(); Score.update();
@@ -2433,7 +2455,7 @@ const Speed = {
       ['Idle lag', `${fmtMs(last.idle)} <small>± ${fmtMs(last.jit)}</small>`],
       ['Lag downloading', `${fmtMs(last.dl)} <small class="${addLv(last.dl, last.idle)}">+${Math.round(Math.max(0, (last.dl ?? last.idle) - last.idle))} ms</small>`],
       ['Lag uploading', `${fmtMs(last.ul)} <small class="${addLv(last.ul, last.idle)}">+${Math.round(Math.max(0, (last.ul ?? last.idle) - last.idle))} ms</small>`],
-      ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`]
+      ['Tested', `${new Date(last.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', ...T24() })}`]
     ].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     const bloatTip = { 'A+': 'Excellent — gaming and video calls stay smooth while someone downloads.', A: 'Very good — little lag added under load.', B: 'Good — a busy network adds some lag.', C: 'Calls and games stutter when someone downloads. Turn on Smart Queue / QoS in the router.', D: `Big lag under load. Turn on ${Router.cur.qos}.`, F: `Severe bufferbloat — video calls will freeze during downloads. Fix: ${Router.cur.qos}.` }[last.grade] || '';
     const gc = gradeClass(last.grade);
@@ -2451,7 +2473,7 @@ const Speed = {
   },
   renderHistory() {
     const h = this.history.slice(-14); const max = Math.max(1, ...h.map(r => Math.max(r.down, r.up)));
-    $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bufferbloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
+    $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString([], T24())} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bufferbloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
   }
 };
 // extra lag under load: green under 60 ms, orange under 200 ms, red above
@@ -3017,7 +3039,7 @@ const Threat = {
     return r.json();
   },
   async scan(raw) {
-    const out = $('#resThreat');
+    const out = $('#resThreat'), n0 = this.n = (this.n || 0) + 1;   // if two run at once, only the newest may answer
     let host = String(raw || '').trim().toLowerCase().replace(/^\*\./, '');
     // the browser reads it like a real link: port, "user@" tricks and foreign letters all end up as the true name
     try { host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(host) ? host : 'http://' + host).hostname; } catch { }
@@ -3034,6 +3056,7 @@ const Threat = {
         this.doh('https://security.cloudflare-dns.com/dns-query', host),
         this.doh('https://family.cloudflare-dns.com/dns-query', host),
         this.doh('https://cloudflare-dns.com/dns-query', host)]);
+      if (n0 !== this.n) return;
       const blocked = j => (j.Answer || []).some(a => a.data === '0.0.0.0' || a.data === '::');
       const vt = `<a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}" target="_blank" rel="noopener">VirusTotal ↗</a> · <a href="https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(host)}" target="_blank" rel="noopener">Google Safe Browsing ↗</a>`;
       let msg;
@@ -3047,7 +3070,7 @@ const Threat = {
       else { const ip = (plain.Answer || []).filter(a => a.type === 1).map(a => a.data)[0]; msg = `<b class="ok">✓ ${esc(host)} is not on Cloudflare's threat list</b>${ip ? ` <span class="mu">(${esc(ip)})</span>` : ''}. That's good, not a guarantee — brand-new scam sites appear daily. Double-check: ${vt}`; }
       if (/(^|\.)xn--/.test(host)) msg += ' <b class="warn">! This name uses special letters.</b> Scammers use look-alike letters to copy a known site: if you expected a normal English name, don\'t open it.';
       out.innerHTML = msg;
-    } catch (e) { out.innerHTML = lv('warn', `Scan failed: ${esc(e.message || e)} — try again in a moment.`); }
+    } catch (e) { if (n0 === this.n) out.innerHTML = lv('warn', `Scan failed: ${esc(e.message || e)} — try again in a moment.`); }
   }
 };
 const COMMON = ['password', '123456', 'qwerty', 'letmein', 'welcome', 'admin', 'iloveyou', 'monkey', 'dragon', 'football', 'baseball', 'sunshine', 'princess', 'abc123', 'master', 'shadow', 'superman', 'trustno1', 'login', 'starwars', 'hello', 'freedom', 'whatever', 'qazwsx', 'password1'];
@@ -3075,20 +3098,21 @@ const Breach = {
     m.style.background = { bad: '#ff2e50', warn: '#ff9000', ok: '#2bff80' }[s.cls] || 'transparent';
   },
   async check(pw) {
-    const out = $('#resBreach'); if (!pw) { out.innerHTML = lv('warn', 'Type a password first.'); return; }
+    const out = $('#resBreach'), n0 = this.n = (this.n || 0) + 1; if (!pw) { out.innerHTML = lv('warn', 'Type a password first.'); return; }
     out.innerHTML = '<span class="info">Checking 900+ million leaked passwords…</span>';
     try {
       const h = (await sha1Hex(pw)).toUpperCase(), pre = h.slice(0, 5), suf = h.slice(5);
       const r = await fetchT('https://api.pwnedpasswords.com/range/' + pre, {}, 8000), txt = await r.text();
       if (!r.ok || !/^[0-9A-F]{35}:\d+/m.test(txt)) throw new Error('the leaked-password list ' + (r.status === 429 ? 'is busy' : "didn't answer properly"));   // no answer is never "not found"
+      if (n0 !== this.n) return;   // a newer check is running: its answer is the one to show
       const line = txt.split('\n').find(l => l.startsWith(suf));
       const n = line ? parseInt(line.split(':')[1]) : 0;
       const s = this.strength(pw);
       out.innerHTML = (n
         ? `<b class="crit">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first, however strong it looks. Stop using it everywhere.`
         : `<b class="ok">✓ Not found in any known breach.</b> ${lv(s.cls, 'Strength: ' + s.label)} <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`);
-    } catch (e) { out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)} — try again in a moment.`); }
-    $('#inBreach').value = ''; this.meter('');
+    } catch (e) { if (n0 !== this.n) return; out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)} — try again in a moment.`); }
+    if ($('#inBreach').value === pw) { $('#inBreach').value = ''; $('#inBreach').type = 'password'; this.meter(''); }   // not if the next one is already being typed
   }
 };
 
@@ -3355,7 +3379,7 @@ const IdTabs = {
   // Height Identity needs to show everything, capped so Exposure keeps at least a third of the column
   fit() {
     const grid = $('#grid'), col = $('.colA'), p = $('#p-id'), pb = $('#p-id .pb');
-    if (matchMedia('(max-width:1100px)').matches) { grid.style.removeProperty('--idh'); return; }
+    if (matchMedia(STACKED).matches) { grid.style.removeProperty('--idh'); return; }
     if (getComputedStyle(p).display !== 'none') {
       const kids = [...pb.children].filter(k => k.offsetParent);
       if (!kids.length) return;
@@ -3380,7 +3404,7 @@ function flash(sel) { const p = $(sel); if (!p) return; p.classList.remove('flas
 function jumpTo(go) {
   if (go.startsWith("pi:")) return Protocols.focus(go.slice(3));
   if (go === '#p-id' || go === '#p-mach') IdTabs.show(go === '#p-id' ? 'id' : 'mach');
-  const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia("(max-width:1100px)").matches ? "start" : "nearest", behavior: "smooth" }); flash(go);
+  const p = $(go); if (!p) return; p.scrollIntoView({ block: matchMedia(STACKED).matches ? "start" : "nearest", behavior: "smooth" }); flash(go);
 }
 function clockTick() {
   $('#clock').textContent = hhmmss();
@@ -3392,14 +3416,14 @@ function buildReport() {
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
   const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · MUST' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
   $('#report').innerHTML = `
-    <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString()}${Visit.on ? ` · for the home you're visiting: ${esc(Visit.name)}` : ''}</div>
+    <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString([], T24())}${Visit.on ? ` · for the home you're visiting: ${esc(Visit.name)}` : ''}</div>
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
       ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.relay ? 'no; iCloud Private Relay is on (hides the address in Safari only)' : S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
       ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? [t.tls, t.kex, t.http].filter(Boolean).join(' · ') : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
-    <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
+    <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString([], T24())}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
       ${row('Live monitor', o ? `avg ${fmtMs(o.avg)}, jitter ${fmtMs(o.jit)}, loss ${o.loss.toFixed(1)}% · ${Monitor.outages.length} outage(s), ${fmtDur(Monitor.downtime())} down` : '—')}</table>
     <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW ? m.physW + '×' + m.physH : 'screen size unknown'}`))}</table>
     <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>`;
@@ -3418,6 +3442,8 @@ const Settings = {
     $('#setVpnGuard').checked = Nets.guardOn;
     $('#setVpnNote').textContent = Nets.vpnSeen ? 'If your VPN switches off, the banner turns red so you know websites can see your home address.'
       : 'No VPN has been seen in this browser yet. This turns on by itself the first time one is.';
+    $('#setSafariHow').innerHTML = TOUCH ? 'tap Share → <b>Add to Home Screen</b>' : 'choose File → <b>Add to Dock</b>';
+    $('#setSafari').hidden = !APPLE_WEB || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
     $('#setSound').checked = Sound.on;
     $('#setClock24').checked = Clock24.on;
     $('#setBoot').checked = Boot.on;
@@ -3656,7 +3682,7 @@ const Basic = {
   },
   // "3:21 PM" today, "yesterday 9:05 AM", else "Dec 9"
   when(t) {
-    const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...T24() });
     if (d.toDateString() === now.toDateString()) return hm;
     if (d.toDateString() === new Date(now - 864e5).toDateString()) return 'yesterday ' + hm;
     return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
@@ -3870,9 +3896,10 @@ const Backup = {
     const json = JSON.stringify({ app: 'Lock It Down', version: 1, saved: new Date().toISOString(), data }, null, 1);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    a.download = `lock-it-down-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const d = new Date(), pad2 = n => String(n).padStart(2, '0'), name = `lock-it-down-backup-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;   // today's date here, not in London
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 600e3);   // iPhones ask "Download?" first: keep the file until that's answered
     const ticks = Object.keys(Protocols.homeDone).length;
     Log.add(`Backup saved: ${ticks} ticked item${ticks === 1 ? '' : 's'} plus your settings. Use <b>⇧ Load</b> to put them back in any browser.`, 'info');
   },
@@ -3888,7 +3915,7 @@ const Backup = {
         if (k in KIND && (x === null || typeof x !== 'object' || Array.isArray(x) !== !!KIND[k])) throw new Error(`This backup file is damaged ("${k}").`);
       }
       const n = Object.keys(JSON.parse(j.data.protocols || '{}')).length;
-      if (!confirm(`Load this backup from ${new Date(j.saved).toLocaleString()}?\n\n${n} ticked item${n === 1 ? '' : 's'} plus settings will replace what this browser has now.`)) return;
+      if (!confirm(`Load this backup from ${new Date(j.saved).toLocaleString([], T24())}?\n\n${n} ticked item${n === 1 ? '' : 's'} plus settings will replace what this browser has now.`)) return;
       for (const [k, v] of Object.entries(j.data)) {
         if (typeof v === 'string') { localStorage.setItem(this.PREFIX + k, v); }
       }
