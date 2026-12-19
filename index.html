@@ -1091,7 +1091,9 @@ const Clock24 = {
 };
 const hhmmss = (d = new Date()) => d.toLocaleTimeString([], Clock24.on ? { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('lockitdown.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  get(k, d) {   // damaged data (a list where a table belongs, or nothing) counts as not saved, so it can't stop the page
+    try { const v = JSON.parse(localStorage.getItem('lockitdown.' + k)); return v == null || (d && typeof d === 'object' && (typeof v !== 'object' || Array.isArray(d) !== Array.isArray(v))) ? d : v; } catch { return d; }
+  },
   set(k, v) { try { localStorage.setItem('lockitdown.' + k, JSON.stringify(v)); } catch { } }
 };
 /* Traffic light: ok = green, warn = orange, bad = red bold, crit = red bold blinking.
@@ -1491,7 +1493,10 @@ const DnsCheck = {
     try {
       const loads = u => fetchT(u, { mode: 'no-cors', cache: 'no-store' }, 7000).then(() => true, () => false);
       if (!await loads('https://www.cloudflare.com/cdn-cgi/trace?r=' + rnd())) return;   // offline: can't tell
-      const filtered = !await loads('https://malware.testcategory.com/?r=' + rnd());
+      const bad = () => loads('https://malware.testcategory.com/?r=' + rnd());
+      let filtered = !await bad();
+      // one lost request isn't proof of a filter: it must fail twice, with the internet still working after
+      if (filtered) { await sleep(1200); filtered = !await bad(); if (filtered && !await loads('https://www.cloudflare.com/cdn-cgi/trace?r=' + rnd())) return; }
       const prev = this.state, prevVpn = this.vpn; this.state = filtered; this.at = Date.now();
       Identity.render();   // also notes whether a VPN is on (this.vpn)
       const vpn = this.vpn;
@@ -1653,7 +1658,7 @@ const PORTS = {
 const Exposure = {
   async load() {
     const v = $('#expVerdict'), note = $('#expNote'), ports = $('#expPorts'), vul = $('#expVulns');
-    if (!S.ip) { v.innerHTML = '<span class="orb mu"></span><span class="mu">NO IP — CANNOT SCAN</span>'; S.shodan = null; return; }
+    if (!S.ip) { v.innerHTML = '<span class="orb mu"></span><span class="mu">NO IP — CANNOT SCAN</span>'; note.textContent = ports.innerHTML = vul.innerHTML = ''; S.shodan = null; this.goodIp = null; Alerts.set('exposure', null); return; }
     // On a VPN the page's address is the VPN company's server, so look up the home's own address
     // instead (same as the Windows app). Not learned yet: say so rather than praise the VPN's server.
     const { onVpn, ip } = exposureTarget(), visiting = S.away === true;
@@ -1673,11 +1678,14 @@ const Exposure = {
       else if (r.ok) S.shodan = await r.json();
       else throw new Error('HTTP ' + r.status);
     } catch (e) {
-      S.shodan = null; this.at = Date.now() - 3.5 * 3600e3;   // try again in half an hour
+      this.at = Date.now() - 3.5 * 3600e3;   // try again in half an hour
+      if (S.shodan && this.goodIp === ip) return;   // same address: the last answer still stands
+      S.shodan = null; Alerts.set('exposure', null); ports.innerHTML = vul.innerHTML = '';
       v.innerHTML = '<span class="orb mu"></span><span class="mu">SCAN SERVICE UNREACHABLE</span>';
       note.textContent = 'Shodan did not answer (' + e.message + '). Use the ShieldsUP! probe below.';
       Score.update(); return;
     }
+    this.goodIp = ip; this.goodAt = Date.now();
     const d = S.shodan;
     const risky = (d.ports || []).filter(p => (PORTS[p]?.[1] || 2) >= 3);
     const vulns = d.vulns || [];
@@ -1771,7 +1779,7 @@ const Machine = {
       ['PROCESSOR', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} threads` : '—', arch || 'logical cores'],
       ['MEMORY', navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? 'at least 8 GB' : 'about ' + navigator.deviceMemory + ' GB') : 'hidden', 'browsers hide the exact amount'],
       ['GRAPHICS', gpu ? gpu.replace(/^NVIDIA (?=GeForce)/, '') : 'hidden', gpu ? 'graphics processor' : ''],
-      ['DISPLAY', `${physW} × ${physH}`, `${hz ? hz + ' Hz · ' : ''}${dpr}× scale · ${screen.colorDepth}-bit${hdr ? ' · HDR' : ''}${p3 ? ' · wide color' : ''}`],
+      ['DISPLAY', `${physW} × ${physH}`, `${hz ? hz + ' Hz · ' : ''}${Math.round(dpr * 100) / 100}× scale · ${screen.colorDepth}-bit${hdr ? ' · HDR' : ''}${p3 ? ' · wide color' : ''}`],
       ['WINDOW', `${innerWidth} × ${innerHeight}`, 'page area in CSS pixels'],
       ['TIME ZONE', tz.split('/').pop().replace(/_/g, ' '), `${tz} · UTC${fmtOffset(-new Date().getTimezoneOffset())}`, '', 'tz'],
       ['NETWORK HINT', conn ? (conn.type ? conn.type : conn.effectiveType?.toUpperCase() || '—') : 'hidden', conn ? `browser estimate ${conn.downlink ?? '?'} Mbps · ${conn.rtt ?? '?'} ms${conn.saveData ? ' · data saver' : ''}` : 'Safari keeps this private'],
@@ -1780,7 +1788,7 @@ const Machine = {
     $('#tiles').innerHTML = tiles.map(t => `<div class="tile"${t[4] ? ` data-k="${t[4]}"` : ''}><label>${t[0]}</label><b class="${t[3] || ''}" title="${esc(t[1])}">${t[3] ? LV[t[3]] + ' ' : ''}${esc(t[1])}</b><small title="${esc(t[2])}">${esc(t[2] || ' ')}</small></div>`).join('') +
       `<div class="tile wide"><label>BROWSER FINGERPRINT · XENO-SIGNATURE</label><b class="sig">${S.machine.sig.match(/.{4}/g).join(' · ')}</b><small>Websites can combine details like these to recognize your browser without cookies. <a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">How unique are you? ↗</a></small></div>`;
     Protocols.refreshEvidence();
-    for (const job of [() => this.checkBrowser(browser, ver, list, os), () => this.checkNet(os, tz), () => this.checkPasskey(os), () => this.checkBlocker(), () => this.checkPrivate()])
+    for (const job of [() => this.browserJob(browser, ver, list, os), () => this.netJob(os, tz), () => this.checkPasskey(os), () => this.checkBlocker(), () => this.checkPrivate()])
       job().catch(() => { });   // each fills its own tile when done; none holds up the start
     this.again = { browser, ver, list, os, tz, at: Date.now() };
     if (osNote && /ended/.test(osNote)) { Log.add('This PC runs <b>Windows 10</b>, which no longer gets free security updates. Upgrade to Windows 11 if the PC supports it.', 'bad'); Alerts.set('os', 'bad', 'Windows 10 unsupported', '#p-mach', 'Windows 10 no longer gets free security updates'); }
@@ -1788,10 +1796,19 @@ const Machine = {
   },
   // Left open for days: once a day, check again whether the browser fell behind and the clock drifted.
   recheck() {
-    const a = this.again; if (!a || Date.now() - a.at < 20 * 3600e3) return;
-    a.at = Date.now();
-    this.checkBrowser(a.browser, a.ver, a.list, a.os).catch(() => { });
-    this.checkNet(a.os, a.tz).catch(() => { });
+    const a = this.again; if (!a || Date.now() - a.at < (this.retry ? 600000 : 20 * 3600e3)) return;   // a check that got no answer: again in 10 minutes
+    a.at = Date.now(); this.retry = false;
+    this.browserJob(a.browser, a.ver, a.list, a.os);
+    this.netJob(a.os, a.tz);
+  },
+  // br: 'ok' / 'old' once the newest version is known, 'unk' when that couldn't be looked up (never shown as up to date)
+  br: 'pend', brAt: 0, retry: false,
+  async browserJob(browser, ver, list, os) {
+    try { await this.checkBrowser(browser, ver, list, os); } catch { this.retry = true; }
+    if (this.br === 'pend' || this.br === 'unk') { this.br = 'unk'; if (ver) this.tile('br', null, `version ${ver} · couldn't check if it's the newest`); }
+  },
+  async netJob(os, tz) {
+    try { await this.checkNet(os, tz); this.netOk = true; } catch { this.retry = true; if (!this.netOk) this.tile('conn', "couldn't check", 'tries again by itself'); }
   },
   // Fill a tile; 'warn' turns it orange (something to fix, and the small line says how)
   tile(k, b, small, lvl) {
@@ -1825,8 +1842,9 @@ const Machine = {
     } else return;
     if (!latest) return;
     const behind = latest - mine;
+    this.brAt = Date.now(); this.br = 'ok';
     if (!esr && (behind >= 2 || (behind === 1 && Date.now() - since > 10 * DAY))) {
-      this.tile('br', name, `out of date — update: ${how}`, 'warn');
+      this.br = 'old'; this.tile('br', name, `out of date — update: ${how}`, 'warn');
       Log.add(`<b>${esc(name)}</b> is out of date (the current version is ${latest}). Updates fix security holes that attackers use. Update: ${esc(how)}.`, 'warn');
       Alerts.set('browser', 'warn', 'Browser out of date', '#p-mach', 'Update your browser: ' + how);
     } else { this.tile('br', name, `version ${ver} · ${esr ? 'ESR, supported' : 'up to date'} ✓`); Alerts.set('browser', null); }
@@ -1838,6 +1856,7 @@ const Machine = {
     if (!n) return;
     const d = new Date(), newest = d.getFullYear() % 100 + (d.getMonth() >= 9 ? 1 : 0), mine = n >= 26 ? n : n + 7;
     const how = mac ? 'Apple menu → System Settings → General → Software Update' : 'Settings → General → Software Update', name = (mac ? 'Safari ' : 'iOS / iPadOS ') + n;
+    this.brAt = Date.now(); this.br = newest - mine >= 2 ? 'old' : 'ok';
     if (newest - mine >= 2) {
       this.tile('br', name, 'out of date — update: ' + how, 'warn');
       Log.add(mac ? `<b>${esc(name)}</b> no longer gets security fixes (the newest is Safari ${newest}). A bad website can break into an old browser. Update: ${esc(how)}. If the Mac can't update any more, use Chrome or Firefox on it instead.`
@@ -1939,13 +1958,13 @@ const lagLv = v => v == null ? '' : v < 80 ? 'ok' : v < 200 ? 'warn' : 'bad';
 const jitLv = v => v == null ? '' : v < 20 ? 'ok' : v < 60 ? 'warn' : 'bad';
 const lossLv = v => v == null ? '' : v < 1 ? 'ok' : v < 5 ? 'warn' : 'bad';
 const Monitor = {
-  interval: store.get('interval', 2), win: store.get('window', 5), paused: false, held: false, busy: false,
+  interval: [1, 2, 5].includes(store.get('interval', 2)) ? store.get('interval', 2) : 2, win: [1, 5, 15, 30].includes(store.get('window', 5)) ? store.get('window', 5) : 5, paused: false, held: false, busy: false,
   data: Object.fromEntries(TARGETS.map(t => [t.id, []])), radar: [], warm: {}, failStreak: 0, firstFail: 0, outage: null, outages: [], samples: 0, since: Date.now(), firstTick: null,
   init() {
     $('#selInt').value = String(this.interval); $('#selWin').value = String(this.win);
     let resolveFirst; this.firstTick = new Promise(r => resolveFirst = r); this._first = resolveFirst;
-    addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'crit'); this.tick(); });
-    addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); this.tick(); });
+    addEventListener('offline', () => { Log.add('Your computer reports its network connection is <b>OFF</b>.', 'crit'); if (!this.paused) this.tick(); });
+    addEventListener('online', () => { Log.add('Your computer reports its network connection is back ON.', 'ok'); if (!this.paused) this.tick(); });
     const prev = store.get('outages', []).filter(o => !o.away);
     if (prev.length) Log.add(`Archive: ${prev.length} internet outage${prev.length > 1 ? 's' : ''} recorded in earlier sessions on this browser (last ${new Date(prev[prev.length - 1].start).toLocaleString()}).`, 'info');
     this.loop();
@@ -1996,7 +2015,7 @@ const Monitor = {
         while (arr.length && arr[0].t < cut) arr.shift();   // keep 31 minutes, even for a server that never answers
       });
       this.samples++;
-      const down = !anyOk || navigator.onLine === false;
+      const down = !anyOk; this.answering = anyOk;   // not navigator.onLine: some browsers say "offline" while everything works
       if (down && !this.outage && now - (this.wokeAt || 0) < 60000) { /* just woke up: still reconnecting */ }
       else if (down) {
         if (this.failStreak === 0) this.firstFail = now;
@@ -2011,6 +2030,7 @@ const Monitor = {
           this.keep(o);
           Log.add(`<b>UPLINK RESTORED</b> after ${fmtDur(o.end - o.start)} of downtime.`, 'ok'); Sound.good();
           this.since = now;
+          if (!S.ip) setTimeout(() => Watch.check(), 3000);   // opened during the outage: fill in what couldn't be looked up
         } else if (this.failStreak === 1) Log.add('Blip: every relay missed one measurement, then answered again.', 'warn');
         this.outage = null; this.failStreak = 0;
       }
@@ -2025,9 +2045,13 @@ const Monitor = {
     const vals = arr.filter(s => s.v != null).map(s => s.v);
     return { last: [...arr].reverse().find(s => s.v != null)?.v ?? null, lastOk: arr.length ? arr[arr.length - 1].v != null : null, avg: mean(vals), min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, jit: jitterOf(vals), loss: arr.length ? (arr.length - vals.length) / arr.length * 100 : null, n: arr.length };
   },
+  answering: false,
+  offline() { return navigator.onLine === false && !this.answering; },
   overall(ms) {
-    const st = TARGETS.map(t => this.stats(t.id, ms)).filter(s => s.n);
+    let st = TARGETS.map(t => this.stats(t.id, ms)).filter(s => s.n);
     if (!st.length) return null;
+    // a site that never answered while others did is blocked or down itself: not your line losing data
+    if (st.some(s => s.avg != null)) st = st.filter(s => s.avg != null);
     return { avg: mean(st.map(s => s.avg).filter(v => v != null)), jit: mean(st.map(s => s.jit).filter(v => v != null)), loss: mean(st.map(s => s.loss)), best: Math.min(...st.map(s => s.avg ?? 1e9)) };
   },
   // saved for the history; while visiting, tagged with that network so it isn't counted as yours
@@ -2078,6 +2102,9 @@ const Monitor = {
   setWindow(v) { this.win = v; store.set('window', v); $('#selWin').value = String(v); this.render(); },
   togglePause() {
     this.paused = !this.paused; const b = $('#btnPause');
+    // nothing is measured while paused: an open outage ends here, and the gap isn't "asleep"
+    if (this.paused && this.outage) { const o = { start: this.outage.start, end: Date.now() }; this.outages.push(o); this.keep(o); this.outage = null; }
+    this.lastRound = 0; this.failStreak = 0; this.answering = false;
     b.innerHTML = this.paused ? '▶ Resume<kbd>P</kbd>' : '❚❚ Pause<kbd>P</kbd>'; b.classList.toggle('on', this.paused);
     Log.add(this.paused ? 'Live monitor paused.' : 'Live monitor resumed.', 'info'); Banner.update();
   }
@@ -2212,7 +2239,7 @@ const Gauge = {
 const SCALES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
 const fmtScale = v => v >= 1000 ? (v / 1000) + 'G' : String(Math.round(v));
 const Speed = {
-  running: false, homeHist: store.get('speedHistory', []), upBlob: null,
+  running: false, homeHist: store.get('speedHistory', []).filter(r => r && [r.t, r.down, r.up, r.idle].every(Number.isFinite) && /^(A\+|[A-F])$/.test(r.grade)), upBlob: null,
   // visiting: that home's own tests, so they don't mix with yours
   get history() { return Visit.on ? Visit.d.speed : this.homeHist; },
   set history(v) { if (Visit.on) Visit.d.speed = v; else this.homeHist = v; },
@@ -2242,6 +2269,11 @@ const Speed = {
     // never on someone else's internet without asking: a test can use 1–2 GB of their data
     if (!store.get('autoSpeed', !TOUCH) || this.running || this.counting || Monitor.outage || Visit.on) return;
     if (last && Date.now() - last.t < 20 * 3600e3) return;
+    // browsers slow a background tab's timers so much that the result would be wrong: wait until you look at it
+    if (document.hidden) {
+      if (!this.waiting) { this.waiting = true; const go = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', go); this.waiting = false; this.autoMaybe(); }; document.addEventListener('visibilitychange', go); }
+      return;
+    }
     if (c?.saveData || c?.type === 'cellular') { Log.add('Daily speed test skipped: this looks like a phone or data-saver connection. ' + (TOUCH ? 'Tap <b>Test my speed</b>' : 'Press <b>S</b>') + ' to run it anyway.', 'info'); return; }
     this.counting = true; this.autoCancel = false;
     try {
@@ -2264,18 +2296,20 @@ const Speed = {
   async transfer(dir, dur) {
     let bytes = 0, stop = false; const ctrls = new Set(), marks = [], loaded = [], t0 = performance.now();
     const el = dir === 'down' ? $('#gDown') : $('#gUp');
-    const pingLoop = (async () => { await sleep(700); while (!stop) { const v = await this.ping(2000); if (v != null && !stop) loaded.push(v); await sleep(250); } })();
+    const pingLoop = (async () => { await sleep(700); while (!stop) { const v = await this.ping(2000); if (!stop) loaded.push(v ?? 2000); await sleep(250); } })();
+    // no answer within 2 seconds while the line is busy is the worst lag there is, so it counts as 2 seconds (above)
+    const late = () => { if (performance.now() - t0 > dur + 3000) stop = true; return stop; };   // a frozen timer must not keep using data
     const down = async () => {
-      while (!stop) {
+      while (!late()) {
         const c = new AbortController(); ctrls.add(c);
-        try { const r = await fetch(DOWN_URL + '&r=' + rnd(), { cache: 'no-store', signal: c.signal }); const rd = r.body.getReader(); for (; ;) { const { done, value } = await rd.read(); if (done || stop) break; bytes += value.byteLength; } }
+        try { const r = await fetch(DOWN_URL + '&r=' + rnd(), { cache: 'no-store', signal: c.signal }); const rd = r.body.getReader(); for (; ;) { const { done, value } = await rd.read(); if (done || late()) break; bytes += value.byteLength; } }
         catch { if (!stop) await sleep(150); } finally { ctrls.delete(c); }
       }
     };
     const blob = dir === 'up' ? this.makeBlob() : null;
     const up = async () => {
-      let size = 256 * 1024;
-      while (!stop) {
+      let size = 32 * 1024;   // small first: a slow line must finish some pieces in 8 seconds
+      while (!late()) {
         const c = new AbortController(); ctrls.add(c); const s = performance.now();
         try {
           await fetch(UP_URL + '?r=' + rnd(), { method: 'POST', body: blob.slice(0, size, 'text/plain'), cache: 'no-store', signal: c.signal });
@@ -2292,9 +2326,11 @@ const Speed = {
     }, 150);
     await sleep(dur); stop = true; ctrls.forEach(c => c.abort()); clearInterval(timer);
     const t = performance.now() - t0; marks.push([t, bytes]);
+    if (t > dur + 4000) throw new Error('the computer slept, or the browser paused this tab, during the test');
     await Promise.race([Promise.allSettled([...workers, pingLoop]), sleep(2500)]);
     const from = marks.find(m => m[0] >= dur * .3) || marks[0];
     const mbps = t - from[0] > 0 ? (bytes - from[1]) * 8 / ((t - from[0]) / 1000) / 1e6 : 0;
+    if (bytes && await this.ping(4000) == null && await this.ping(4000) == null) throw new Error('the internet connection dropped during the test');   // don't save a half result as your speed
     Gauge.set(el, mbps);
     return { mbps, loaded, bytes };
   },
@@ -2368,7 +2404,7 @@ const Speed = {
   },
   renderHistory() {
     const h = this.history.slice(-14); const max = Math.max(1, ...h.map(r => Math.max(r.down, r.up)));
-    $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
+    $('#hist').innerHTML = h.length ? h.map(r => `<div title="${new Date(r.t).toLocaleString()} — ${fmtMbps(r.down)} down / ${fmtMbps(r.up)} up · bufferbloat ${r.grade}"><i style="height:${Math.max(3, r.down / max * 100)}%"></i><i style="height:${Math.max(3, r.up / max * 100)}%"></i></div>`).join('') : '<span class="note">none yet</span>';
   }
 };
 // extra lag under load: green under 60 ms, orange under 200 ms, red above
@@ -2687,7 +2723,7 @@ const DnsGuide = {
         <li><h4>Test it</h4><p>${vpn ? '<b>Turn your VPN off first</b> — a VPN uses its own DNS and skips the router. ' : ''}Press <b>Test now</b>. It tries to open a harmless test address that the filter should block.</p>
           <p><button class="btn hot" id="dgTest">Test now</button></p><div class="dgres" id="dgRes">${this.result || ''}</div></li>
       </ol>`;
-    $('#dgRouter').onchange = e => { Router.set(e.target.value); Protocols.show(Protocols.tab); Basic.renderMust?.(); this.render(); };
+    $('#dgRouter').onchange = e => { Router.set(e.target.value); Protocols.show(Protocols.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render(); Basic.renderMust?.(); this.render(); };
     $('#dgTest').onclick = () => this.test();
     $$('#dgBody [data-copy]').forEach(b => b.onclick = async () => {
       try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Select it'; }
@@ -2906,7 +2942,7 @@ const Banner = {
     const list = [...Alerts.items.values()];   // live link problems are added in front, so an outage heads the list
     // live link problems: computed fresh every time
     if (Monitor.outage) list.unshift({ level: 'crit', text: `Internet down ${fmtDur(Date.now() - Monitor.outage.start)}`, tip: 'No relay is answering — check the router and modem lights', go: '#p-tele', title: 'UPLINK LOST' });
-    else if (navigator.onLine === false) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
+    else if (Monitor.offline()) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
     else if (Monitor.samples >= 2) { const deg = Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
     list.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
     Watch.onBanner(list);
@@ -2930,14 +2966,21 @@ const Banner = {
 const Threat = {
   async doh(base, name) {
     const r = await fetchT(`${base}?name=${encodeURIComponent(name)}&type=A`, { headers: { accept: 'application/dns-json' } }, 6000);
+    if (!r.ok) throw new Error('the threat list answered ' + r.status);
     return r.json();
   },
   async scan(raw) {
     const out = $('#resThreat');
-    let host = String(raw || '').trim().toLowerCase();
-    try { if (/^[a-z]+:\/\//.test(host)) host = new URL(host).hostname; else host = host.split(/[\/?#]/)[0]; } catch { }
-    host = host.replace(/^\*\./, '').replace(/\.$/, '');
-    if (!/^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/.test(host)) { out.innerHTML = lv('warn', 'That doesn’t look like a website name. Example: <b>example.com</b>'); return; }
+    let host = String(raw || '').trim().toLowerCase().replace(/^\*\./, '');
+    // the browser reads it like a real link: port, "user@" tricks and foreign letters all end up as the true name
+    try { host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(host) ? host : 'http://' + host).hostname; } catch { }
+    host = host.replace(/\.$/, '');
+    if (/^\[|^\d+(\.\d+){3}$/.test(host)) {
+      out.innerHTML = /^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host) ? `<span class="info">${esc(host)} is an address inside your own home (often the router), not a website.</span>`
+        : `<b class="warn">! ${esc(host)} is a bare number address, not a name.</b> Real shops, banks and delivery companies never send links like that. Don't open it. The scam list only knows names, so it can't be looked up.`;
+      return;
+    }
+    if (!/^(?=.{1,253}$)([a-z0-9_-]{1,63}\.)+([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(host)) { out.innerHTML = lv('warn', 'That doesn’t look like a website name. Example: <b>example.com</b>'); return; }
     out.innerHTML = `<span class="info">Scanning ${esc(host)} against threat intelligence…</span>`;
     try {
       const [sec, fam, plain] = await Promise.all([
@@ -2947,10 +2990,15 @@ const Threat = {
       const blocked = j => (j.Answer || []).some(a => a.data === '0.0.0.0' || a.data === '::');
       const vt = `<a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}" target="_blank" rel="noopener">VirusTotal ↗</a> · <a href="https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(host)}" target="_blank" rel="noopener">Google Safe Browsing ↗</a>`;
       let msg;
-      if (plain.Status === 3) msg = `<b class="warn">! ${esc(host)} does not exist.</b> A link to a non-existent site is often a typo — or a scam domain that was already taken down.`;
-      else if (blocked(sec)) { msg = `<b class="crit">⚠ DANGER — ${esc(host)} is flagged as MALWARE or PHISHING.</b> Do not visit it or enter anything there. ${vt}`; Log.add(`Threat scan: <b>${esc(host)}</b> is on Cloudflare's malware/phishing list.`, 'crit'); Sound.alarm(); }
+      const bad = j => j.Status !== 0 && j.Status !== 3;   // the lookup itself failed: that's no answer, not "safe"
+      const danger = blocked(sec) && !blocked(plain);
+      if (!danger && bad(sec) && !bad(plain)) throw new Error("the threat list didn't answer");
+      if (!danger && bad(plain)) msg = `<b class="warn">! ${esc(host)} has no working address right now</b>, so it couldn't be checked. ${vt}`;
+      else if (!danger && plain.Status === 3) msg = `<b class="warn">! ${esc(host)} does not exist.</b> A link to a non-existent site is often a typo — or a scam domain that was already taken down.`;
+      else if (danger) { msg = `<b class="crit">⚠ DANGER — ${esc(host)} is flagged as MALWARE or PHISHING.</b> Do not visit it or enter anything there. ${vt}`; Log.add(`Threat scan: <b>${esc(host)}</b> is on Cloudflare's malware/phishing list.`, 'crit'); Sound.alarm(); }
       else if (blocked(fam)) msg = `<b class="warn">! ${esc(host)} is not malware, but is adult content</b> (blocked by family filters). ${vt}`;
       else { const ip = (plain.Answer || []).filter(a => a.type === 1).map(a => a.data)[0]; msg = `<b class="ok">✓ ${esc(host)} is not on Cloudflare's threat list</b>${ip ? ` <span class="mu">(${esc(ip)})</span>` : ''}. That's good, not a guarantee — brand-new scam sites appear daily. Double-check: ${vt}`; }
+      if (/(^|\.)xn--/.test(host)) msg += ' <b class="warn">! This name uses special letters.</b> Scammers use look-alike letters to copy a known site: if you expected a normal English name, don\'t open it.';
       out.innerHTML = msg;
     } catch (e) { out.innerHTML = lv('warn', `Scan failed: ${esc(e.message || e)} — try again in a moment.`); }
   }
@@ -2960,10 +3008,12 @@ const Breach = {
   strength(pw) {
     if (!pw) return { bits: 0, label: '', cls: '' };
     let pool = 0; if (/[a-z]/.test(pw)) pool += 26; if (/[A-Z]/.test(pw)) pool += 26; if (/\d/.test(pw)) pool += 10; if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
-    let bits = pw.length * Math.log2(Math.max(pool, 2));
-    const low = pw.toLowerCase();
-    if (COMMON.some(c => low.includes(c))) bits = Math.min(bits, 18);
-    if (/(.)\1{2,}/.test(pw)) bits -= 8;
+    // a common word (also written like passw0rd) adds next to nothing; whatever is around it still counts
+    let rest = pw.toLowerCase(), words = 0;
+    for (const c of [...COMMON].sort((a, b) => b.length - a.length)) for (const t of [rest, rest.replace(/[013457@$]/g, x => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' }[x]))]) { const at = t.indexOf(c); if (at >= 0) { words++; rest = rest.slice(0, at) + rest.slice(at + c.length); break; } }
+    if (words) { pool = 0; if (/[a-z]/.test(rest)) pool += 26; if (/\d/.test(rest)) pool += 10; if (/[^a-z0-9]/.test(rest)) pool += 33; }
+    rest = rest.replace(/(.)\1{2,}/g, '$1$1');   // aaaaaa is no better than aa
+    let bits = words * 10 + rest.length * Math.log2(Math.max(pool, 2));
     if (/(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(pw)) bits -= 10;
     if (/(19|20)\d{2}/.test(pw)) bits -= 5;
     bits = Math.max(0, bits);
@@ -2982,14 +3032,14 @@ const Breach = {
     out.innerHTML = '<span class="info">Checking 900+ million leaked passwords…</span>';
     try {
       const h = (await sha1Hex(pw)).toUpperCase(), pre = h.slice(0, 5), suf = h.slice(5);
-      const txt = await (await fetchT('https://api.pwnedpasswords.com/range/' + pre, {}, 8000)).text();
+      const r = await fetchT('https://api.pwnedpasswords.com/range/' + pre, {}, 8000), txt = await r.text();
+      if (!r.ok || !/^[0-9A-F]{35}:\d+/m.test(txt)) throw new Error('the leaked-password list ' + (r.status === 429 ? 'is busy' : "didn't answer properly"));   // no answer is never "not found"
       const line = txt.split('\n').find(l => l.startsWith(suf));
       const n = line ? parseInt(line.split(':')[1]) : 0;
       const s = this.strength(pw);
       out.innerHTML = (n
-        ? `<b class="crit">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first. Stop using it everywhere.`
-        : `<b class="ok">✓ Not found in any known breach.</b>`) +
-        ` ${lv(s.cls, 'Strength: ' + s.label)} <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`;
+        ? `<b class="crit">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first, however strong it looks. Stop using it everywhere.`
+        : `<b class="ok">✓ Not found in any known breach.</b> ${lv(s.cls, 'Strength: ' + s.label)} <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`);
     } catch (e) { out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)} — try again in a moment.`); }
     $('#inBreach').value = ''; this.meter('');
   }
@@ -3146,6 +3196,8 @@ const Watch = {
       // exit address to each website (ipify sees one, Cloudflare another), which isn't a change.
       const v6 = ip.includes(':'), prev = v6 ? S.ip6 : (this.seen ?? S.trace?.ip ?? S.ip);
       const changed = !!prev && ip !== prev;
+      // opened while the internet was down, or a lookup failed: look everything up now (the owner lookup: every 10 minutes)
+      if (!S.ip || !S.trace || (!S.who && this.n % 5 === 0)) { force = true; if (Machine.again) { Machine.again.at = 0; Machine.retry = true; } }
       // A new address on the same network (the VPN moving you to another of its servers,
       // or the provider renewing) is checked again quietly; only a different network is news.
       let sameNet = false;
@@ -3160,6 +3212,7 @@ const Watch = {
         await Identity.load(); await Leaks.run(); await Exposure.load();
       } else if (this.n % 6 === 0) await Leaks.run();
       // re-checked on a timer too, so Basic's CHECKED FOR YOU stays current (same as the Windows app)
+      Machine.recheck();
       if (Date.now() - (DnsCheck.at || 0) > 600000) await DnsCheck.run();
       if (Date.now() - (Exposure.at || 0) > 4 * 3600e3) await Exposure.load();
     } finally { this.busy = false; }
@@ -3199,10 +3252,10 @@ const KEV = {
   GEAR: /asus|netgear|tp-?link|d-?link|linksys|zyxel|tenda|draytek|ubiquiti|mikrotik|synology|qnap|hikvision|dahua|arris|sagemcom|totolink|four-faith|digiever|actiontec|technicolor|belkin|edimax|buffalo|cisco/i,
   CISCO_HOME: /\brv\d|small business/i,
   BRAND: { asus: /asus/i, netgear: /netgear/i, tplink: /tp-?link/i, linksys: /linksys|belkin/i, eero: /eero/i, unifi: /ubiquiti|unifi/i, google: /google.*(wifi|nest)/i },
-  data: store.get('kev', null),   // { t, items: [{ id, v, p, d, r }] }
+  data: (d => Array.isArray(d?.items) ? d : null)(store.get('kev', null)),   // { t, items: [{ id, v, p, d, r }] }
   async refresh() {
     if (this.data && Date.now() - this.data.t < 20 * 3600e3) return this.render();
-    if (navigator.connection?.saveData) return this.render();
+    if (navigator.connection?.saveData) { this.failed = true; return this.render(); }
     try {
       const j = await fetchT(this.URL, { cache: 'default' }, 30000).then(r => r.json());
       const items = (j.vulnerabilities || [])
@@ -3210,10 +3263,10 @@ const KEV = {
         .map(x => ({ id: x.cveID, v: x.vendorProject, p: x.product, d: x.dateAdded, r: x.knownRansomwareCampaignUse === 'Known' }))
         .sort((a, b) => b.d.localeCompare(a.d));
       if (!items.length) throw new Error('empty');
-      this.data = { t: Date.now(), items }; store.set('kev', this.data);
+      this.data = { t: Date.now(), items }; this.failed = false; store.set('kev', this.data);
       Log.add(`Hacker Watch updated from CISA: ${this.year().length} holes in home network gear were added to its “being exploited” list in the past year.`, 'info');
       Ticker.refresh();
-    } catch { if (!this.data) Log.add('Hacker Watch could not reach CISA\'s list right now; it will try again tomorrow.', 'warn'); }
+    } catch { if (!this.data && !this.failed) Log.add('Hacker Watch could not reach CISA\'s list right now; it tries again every hour.', 'warn'); this.failed = true; }
     this.render();
   },
   days(d) { return Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5); },
@@ -3221,7 +3274,7 @@ const KEV = {
   mine() { const re = this.BRAND[Router.key]; return re && this.data ? this.data.items.filter(x => re.test(x.v + ' ' + x.p)) : null; },
   render() {
     const box = $('#kevBox'); if (!box) return;
-    if (!this.data) { box.innerHTML = '<span class="mu">Fetching CISA\'s list…</span>'; return; }
+    if (!this.data) { box.innerHTML = `<span class="mu">${this.failed ? "Couldn't get CISA's list · tries again every hour" : "Fetching CISA's list…"}</span>`; return; }
     const mine = this.mine(), brand = Router.cur.s;
     let head;
     if (mine) {
@@ -3229,7 +3282,7 @@ const KEV = {
       head = m30.length ? lv('bad', `${m30.length} new ${esc(brand)} hole${m30.length > 1 ? 's' : ''} under attack this month`) + ' <small>update your router now</small>'
         : yr.length ? lv('warn', `${yr.length} ${esc(brand)} hole${yr.length > 1 ? 's' : ''} attacked in the past year`) + ' <small>keep firmware updated</small>'
         : lv('ok', `nothing new for ${esc(brand)} in the past year`);
-    } else head = `<span class="info">◈ ${this.year().length} holes in home gear attacked in the past year</span> <small>pick your router in the checklist to see yours</small>`;
+    } else head = `<span class="info">◈ ${this.year().length} holes in home gear attacked in the past year</span> <small>${Router.key === 'other' ? 'pick your router in the checklist to see yours' : esc(brand) + ' updates its own boxes: nothing for you to install'}</small>`;
     const show = (mine && mine.length ? mine : this.data.items).slice(0, 3);
     box.innerHTML = `<div class="kevhead">${head}</div><ul class="kevlist">${show.map(x => `<li><time>${esc(x.d)}</time><a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="${esc(x.id)}">${esc(x.v)} ${esc(x.p)}</a>${x.r ? ' <span class="bad">ransomware</span>' : ''}</li>`).join('')}</ul>`
       + `<p class="note">Being on this list doesn't mean your model is affected, but it is why automatic firmware updates matter. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA's full list ↗</a></p>`;
@@ -3296,12 +3349,12 @@ function buildReport() {
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
-      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc(w ? (w.connection?.org || w.connection?.isp) + ' (AS' + w.connection?.asn + ')' : '—'))}
-      ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? `${t.tls} · ${t.kex} · ${t.http}` : '—'))}</table>
+      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
+      ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? [t.tls, t.kex, t.http].filter(Boolean).join(' · ') : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
     <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
       ${row('Live monitor', o ? `avg ${fmtMs(o.avg)}, jitter ${fmtMs(o.jit)}, loss ${o.loss.toFixed(1)}% · ${Monitor.outages.length} outage(s), ${fmtDur(Monitor.downtime())} down` : '—')}</table>
-    <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW}×${m.physH}`))}</table>
+    <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW ? m.physW + '×' + m.physH : 'screen size unknown'}`))}</table>
     <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>`;
 }
 function report() { buildReport(); Log.add('Report prepared — choose “Save as PDF” in the print window to keep it.', 'info'); setTimeout(() => window.print(), 50); }
@@ -3378,8 +3431,9 @@ function keys(e) {
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
   if (e.key === 'Escape') { if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
-  if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // holding a key down acts once
   const k = e.key;
+  if ($('.overlay.show') && !($('#help').classList.contains('show') && /^[?h]$/i.test(k))) return;   // a window is open: keys don't act on the page behind it
   const act = {
     '?': () => toggleHelp(), 'h': () => toggleHelp(), 's': () => Speed.run(), 'p': () => Monitor.togglePause(),
     '1': () => Monitor.setInterval(1), '2': () => Monitor.setInterval(2), '5': () => Monitor.setInterval(5),
@@ -3484,7 +3538,7 @@ const PLAIN_ALERT = {
   os: 'This computer runs Windows 10, which no longer gets free security updates. Plan to upgrade or replace it.',
   bloat: 'Video calls and games may stutter when someone in the house downloads. A router setting called QoS / Smart Queue fixes it.',
   plan: "Your internet is slower than the speed you pay for. Run the test again with a cable; if it's still slow, call your provider.",
-  kev: 'Criminals are attacking routers of your brand right now. Make sure your router installs its updates (first must-do below).',
+  kev: 'Criminals are attacking routers of your brand right now. Make sure your router installs its updates (“Firmware up to date” in the must-dos below).',
   tls: 'Your web browser is out of date. Update it (or restart it to finish an update).',
   dns: "Your internet doesn't block known scam and malware sites. A free router setting fixes it for every device in the house."
 };
@@ -3582,7 +3636,7 @@ const Basic = {
     // must-dos ticked long ago: settings drift, new devices arrive
     const stale = all.filter(i => Protocols.stale(i.id));
     if (stale.length) probs.push({ id: 'stale', level: 'warn', go: '', text: `${stale.length} must-do${stale.length === 1 ? ' was' : 's were'} ticked over 6 months ago. Worth checking ${stale.length === 1 ? "it's" : "they're"} still done: ${stale.slice(0, 2).map(i => i.t).join(', ')}${stale.length > 2 ? ` and ${stale.length - 2} more` : ''}.` });
-    const down = Monitor.outage || navigator.onLine === false;
+    const down = Monitor.outage || Monitor.offline();
     probs.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
     const red = probs.filter(p => p.level === 'bad' || p.level === 'crit');
     const next = all.find(i => !Protocols.done[i.id]);
@@ -3610,6 +3664,7 @@ const Basic = {
       : drops.week ? `No drops today · ${drops.week} in the last 7 days, longest ${span}` : 'No drops seen ' + Monitor.watchedSpan();
     let net;
     if (down) net = row('Internet', 'bad', 'Not working right now');
+    else if (Monitor.paused) net = row('Internet', 'off', 'Checking is paused', TOUCH ? 'Tap Resume in the Advanced view to start it again' : 'Press P to start it again');
     else if (Monitor.samples < 2) net = row('Internet', 'pend', 'Checking…');
     else { const deg = Monitor.degraded(), o = Monitor.overall(5 * 60000);
       net = deg ? row('Internet', 'warn', 'Working, but slow or patchy right now', esc(deg) + ' · ' + dropLine)
@@ -3637,8 +3692,10 @@ const Basic = {
     if (!S.machine) pc = row('This browser', 'pend', 'Checking…');
     else {
       const found = ['os', 'browser', 'tls'].filter(k => Alerts.items.has(k)), names = { os: 'Windows version', browser: /^iOS/.test(S.machine.os) ? 'iPhone / iPad update' : 'browser update', tls: 'old encryption' };
-      const pcWhen = Machine.again?.at ? `Checked ${when(Machine.again.at)} · again daily` : '';
+      const pcWhen = Machine.brAt ? `Checked ${when(Machine.brAt)} · again daily` : '';
       pc = found.length ? row('This browser', found.some(k => LV_RANK[Alerts.items.get(k).level] >= 2) ? 'bad' : 'warn', 'Worth a look: ' + found.map(k => names[k]).join(', '), pcWhen)
+                        : Machine.br === 'pend' ? row('This browser', 'pend', 'Checking…')
+                        : Machine.br === 'unk' ? row('This browser', 'unk', `${esc(S.machine.browser || 'Browser')} · ${esc(S.machine.os)}`, "Couldn't look up whether it's the newest version · the page tries again by itself")
                         : row('This browser', 'ok', `${esc(S.machine.browser || 'Browser')} up to date · ${esc(S.machine.os)}`, pcWhen);
     }
     const dnsWhen = DnsCheck.at ? `Tested ${when(DnsCheck.at)} · again every 10 minutes` : '';
@@ -3651,12 +3708,14 @@ const Basic = {
     else if (sh === null) doors = row('Open doors', 'unk', "The internet scanner database didn't answer", 'The page tries again by itself');
     else { const al = Alerts.items.get('exposure');
       doors = al ? row('Open doors', al.level === 'crit' || al.level === 'bad' ? 'bad' : 'warn', esc(al.text), 'Seen by internet scanners · Advanced → Exposure shows how to close them')
-                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at ${S.away ? "this home's" : 'your home'} address · looked up ${when(Exposure.at)}${Exposure.onVpn ? ' through the VPN' : ''}`); }
+                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at ${S.away ? "this home's" : 'your home'} address · looked up ${when(Exposure.goodAt)}${Exposure.onVpn ? ' through the VPN' : ''}`); }
     let kev;
-    if (!KEV.data) kev = row('Router flaws', 'pend', "Fetching CISA's list of flaws under attack…");
+    if (!KEV.data && KEV.failed) kev = row('Router flaws', 'unk', "Couldn't get CISA's list of flaws under attack", 'The page tries again every hour');
+    else if (!KEV.data) kev = row('Router flaws', 'pend', "Fetching CISA's list of flaws under attack…");
     else {
       const mine = KEV.mine(), kWhen = `CISA's list, checked ${when(KEV.data.t)} · again daily`;
-      if (!mine) kev = row('Router flaws', 'unk', 'Pick your router under My router (in the must-dos) to match it', kWhen);
+      if (!mine && Router.key !== 'other') kev = row('Router flaws', 'off', `${esc(Router.cur.s)} updates its own boxes · nothing for you to install`);
+      else if (!mine) kev = row('Router flaws', 'unk', 'Pick your router under My router (in the must-dos) to match it', kWhen);
       else { const m30 = mine.filter(x => KEV.days(x.d) <= 30).length, yr = KEV.year(mine).length, brand = esc(Router.cur.s);
         kev = m30 ? row('Router flaws', 'warn', `${m30} new ${brand} flaw${m30 > 1 ? 's' : ''} under attack this month · install the router's updates`, kWhen)
                   : row('Router flaws', 'ok', `No new ${brand} flaws under attack this month${yr ? ` (${yr} this year: keep auto-updates on)` : ''}`, kWhen); }
@@ -3773,10 +3832,17 @@ const Backup = {
     try {
       const j = JSON.parse(await file.text());
       if (!j || j.app !== 'Lock It Down' || typeof j.data !== 'object') throw new Error('This is not a Lock It Down backup file.');
+      if (!j.data) throw new Error('This backup file is empty.');
+      // check all of it before changing anything: a damaged file must not half-load
+      const KIND = { protocols: 0, protTime: 0, speedHistory: 1, outages: 1, vpnAsns: 1, awayAsns: 1 };
+      for (const [k, v] of Object.entries(j.data)) {
+        let x; try { x = JSON.parse(v); } catch { throw new Error(`This backup file is damaged ("${k}").`); }
+        if (k in KIND && (x === null || typeof x !== 'object' || Array.isArray(x) !== !!KIND[k])) throw new Error(`This backup file is damaged ("${k}").`);
+      }
       const n = Object.keys(JSON.parse(j.data.protocols || '{}')).length;
       if (!confirm(`Load this backup from ${new Date(j.saved).toLocaleString()}?\n\n${n} ticked item${n === 1 ? '' : 's'} plus settings will replace what this browser has now.`)) return;
       for (const [k, v] of Object.entries(j.data)) {
-        if (typeof v === 'string') { JSON.parse(v); localStorage.setItem(this.PREFIX + k, v); }
+        if (typeof v === 'string') { localStorage.setItem(this.PREFIX + k, v); }
       }
       location.reload();
     } catch (e) {
