@@ -1328,6 +1328,24 @@ const WhoIs = {
 };
 // Hosting, data-center and VPN companies (same list as the Windows app's VpnWatch.vb). Google Fiber is a home provider.
 const HOSTING = /amazon|aws|google(?!\s*fiber)|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|m247|datacamp|cdn77|leaseweb|choopa|vultr|contabo|cloudflare|zscaler|nord|express|proton|mullvad|surfshark|private internet|f\.?\s?n\.?\s?s\.?\s+holdings|ipxo|packethub|datapacket|zenlayer|tzulo|clouvider|xtom|g-?core|quadranet|psychz|hosting|data ?center|server|vpn/i;
+/* iCloud Private Relay (part of paid iCloud+) is not a VPN: it hides your address in Safari, but not in your other
+   apps. Recognized by Apple's own list of relay addresses (mask-api.icloud.com/egress-ip-ranges.csv, Dec 2026),
+   and only in Safari and iPhone/iPad browsers. Cloudflare's part of the list is shared with its WARP VPN, which its
+   trace page tells apart. */
+const APPLE_WEB = /^Apple/.test(navigator.vendor || '');   // Safari, and every iPhone / iPad browser
+const Relay = {
+  has(ip) {
+    const s = String(ip || '').toLowerCase(), m = s.match(/^(\d+)\.(\d+)\.(\d+)\.\d+$/);
+    if (!m) return /^(2a02:26f7|2a04:4e41|2a09:bac[23]|2606:54c[03]):/.test(s);
+    const k = m[1] + '.' + m[2], c = +m[3];
+    return k === '172.225' || (k === '172.224' && c >= 226) || (k === '172.226' && c <= 226) || (k === '104.28' && c >= 28 && c <= 151) || (k === '146.75' && c >= 128) || (k === '140.248' && c <= 49);
+  },
+  on() {
+    if (!APPLE_WEB || !this.has(S.ip)) return false;
+    return /^(104\.28\.|2a09:|2606:)/.test(S.ip) ? S.trace?.warp === 'off' : true;
+  },
+  DNS_FIX: "iCloud Private Relay looks up websites through Apple's partners, which don't block scam sites and can skip your router's filter. Safari has its own scam warning: check that it's on in Settings → Apps → Safari → Fraudulent Website Warning. To use your home's filter instead, turn the relay off for your home Wi-Fi: Settings → Wi-Fi → ⓘ next to your network → Limit IP Address Tracking off."
+};
 /* Which network is home and which is a VPN. Learned by itself in this browser (and you can
    correct it), so the leak check can tell a real leak from two VPN addresses. */
 const Nets = {
@@ -1371,6 +1389,16 @@ const Nets = {
     this.vpnSeen = Date.now(); store.set('vpnSeen', this.vpnSeen);
     if (o?.asn && !this.vpnAsns.includes(o.asn)) { this.vpnAsns.push(o.asn); store.set('vpnAsns', this.vpnAsns); }
   },
+  // Earlier versions took iCloud Private Relay for a VPN (or, rarely, for your home). Forget that, once.
+  unlearnRelay() {
+    if (!APPLE_WEB || store.get('relayFix', 0)) return;
+    const relay = a => [36183, 54113, 13335].includes(a), had = this.vpnAsns.length;
+    this.vpnAsns = this.vpnAsns.filter(a => !relay(a)); store.set('vpnAsns', this.vpnAsns);
+    if (had && !this.vpnAsns.length) { this.vpnSeen = 0; store.set('vpnSeen', 0); }   // no real VPN was ever seen: don't warn about one
+    this.awayAsns = this.awayAsns.filter(a => !relay(a)); store.set('awayAsns', this.awayAsns);
+    if (relay(this.home?.asn)) { this.home = null; store.set('homeNet', null); }
+    store.set('relayFix', 1);
+  },
   get guardOn() { return this.guard ?? !!this.vpnSeen; },
   setGuard(v) { this.guard = v; store.set('vpnGuard', v); },
   // the "this is my home internet / this is a VPN" links
@@ -1390,6 +1418,7 @@ const Nets = {
     Leaks.run();
   }
 };
+Nets.unlearnRelay();
 /* Visiting someone else's home (a friend's Wi-Fi). When the internet here isn't your home's and doesn't
    look like a VPN, Lock It Down tests THIS network (its address, open doors, speed) and keeps your plan
    speed, checklist ticks, router, speed tests and outages apart: the visit gets its own, remembered for
@@ -1427,7 +1456,7 @@ const Plan = {
 // server); at home or visiting, the one this page sees.
 function exposureTarget() {
   const page = Nets.of(S.who);
-  const onVpn = !S.away && (S.vpn === true || Nets.isVpn(page) || (!!Nets.home && !!page && !Nets.isHome(page, S.ip)));
+  const onVpn = !S.away && (S.relay || S.vpn === true || Nets.isVpn(page) || (!!Nets.home && !!page && !Nets.isHome(page, S.ip)));
   return { onVpn, ip: onVpn ? Nets.homeIp() : S.ip };
 }
 const Identity = {
@@ -1443,6 +1472,7 @@ const Identity = {
     S.ip6 = v6.status === 'fulfilled' && v6.value?.ip?.includes(':') ? v6.value.ip : null;
     S.ip = (ipify.status === 'fulfilled' && ipify.value?.ip) || S.who?.ip || S.trace?.ip || null;
     if (S.ip && S.ip.includes(':') && S.who?.ip && !S.who.ip.includes(':')) S.ip = S.who.ip;
+    S.relay = Relay.on();
     this.render();
     DnsCheck.run();
     return S.ip;
@@ -1461,9 +1491,9 @@ const Identity = {
       ['Malware filter', DnsCheck.row(hosting)],
       ['Provider', w ? `<span title="${esc((org || isp) + (isp && org && isp !== org ? ' · via ' + isp : ''))}">${esc(shortOrg(org || isp, w))}</span>` : '<span class="mu">—</span>', 'one'],
       ['Network', w?.connection?.asn ? `AS${w.connection.asn} <small>${esc(w.connection.domain || '')}</small>` : '—'],
-      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : S.vpn === true || hosting ? `${lv('ok', 'blocked by your VPN')} <small title="Nothing can slip around the VPN">safer</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
-      ['Connection', hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
-      ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a VPN</small>`],
+      ['IPv6', S.ip6 ? `${esc(S.ip6)}` : !S.relay && (S.vpn === true || hosting) ? `${lv('ok', 'blocked by your VPN')} <small title="Nothing can slip around the VPN">safer</small>` : S.vpn === false ? '<span class="mu">none from your provider</span> <small>not needed · hover IPv6 for how to get it</small>' : '<span class="mu">none on this connection</span> <small>not needed</small>'],
+      ['Connection', S.relay ? `<span class="info">iCloud Private Relay</span> <small>Apple's relay, not your home</small>` : hosting ? `<span class="info">VPN / data center</span> <small>${esc(t?.warp === 'on' ? 'Cloudflare WARP' : away ? 'not your home' : 'a hosting company')}</small>` : lv('ok', 'Home internet provider') + (S.away ? " <small>the home you're visiting</small>" : ''), 'one'],
+      ['Time zone', tzMatch == null ? '—' : tzMatch ? `${lv('ok', 'matches your clock')} <small>${esc(w.timezone.id)}</small>` : `<span class="info">differs from your clock</span> <small>IP says ${esc(w.timezone.id)} — normal on a ${S.relay ? 'relay' : 'VPN'}</small>`],
       ['Nearest relay', t?.colo ? `Cloudflare <b>${esc(t.colo)}</b> <small>data center</small>` : '—']
     ];
     $('#idkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd${r[2] ? ` class="${r[2]}"` : ''}>${r[1]}</dd>`).join('');
@@ -1501,15 +1531,18 @@ const DnsCheck = {
       const prev = this.state, prevVpn = this.vpn; this.state = filtered; this.at = Date.now();
       Identity.render();   // also notes whether a VPN is on (this.vpn)
       const vpn = this.vpn;
-      PLAIN_ALERT.dns = vpn ? "Your VPN doesn't block known scam and malware sites. One setting in your VPN app fixes it."
+      const relay = !!S.relay;
+      PLAIN_ALERT.dns = relay ? "iCloud Private Relay is on, and it doesn't block known scam and malware sites. Check that Safari's own scam warning is on."
+                            : vpn ? "Your VPN doesn't block known scam and malware sites. One setting in your VPN app fixes it."
                             : "Your internet doesn't block known scam and malware sites. A free router setting fixes it for every device in the house.";
-      PLAIN_FIX.dns = vpn ? this.VPN_FIX
+      PLAIN_FIX.dns = relay ? Relay.DNS_FIX : vpn ? this.VPN_FIX
                           : "Log in to your router and set its DNS servers to 1.1.1.2 and 1.0.0.2 (Cloudflare's malware-blocking DNS). Put them in both the WAN (internet) and LAN (DHCP) DNS settings.";
-      Alerts.set('dns', filtered ? null : 'warn', vpn ? "VPN's DNS has no malware filter" : 'DNS has no malware filter', '#p-id',
-        vpn ? "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's malware blocking — see Identity"
+      Alerts.set('dns', filtered ? null : 'warn', relay ? 'Private Relay has no malware filter' : vpn ? "VPN's DNS has no malware filter" : 'DNS has no malware filter', '#p-id',
+        relay ? "iCloud Private Relay doesn't block scam and malware sites — see Identity" : vpn ? "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's malware blocking — see Identity"
             : "Known scam and malware sites aren't blocked. Set 1.1.1.2 and 1.0.0.2 as DNS on your router — see Identity");
       if (prev !== filtered || (!filtered && prevVpn !== vpn)) Log.add(filtered
-        ? `DNS check: a known test malware site is blocked — ${vpn ? "your VPN's" : 'your'} DNS filters scam and malware sites ✓`
+        ? `DNS check: a known test malware site is blocked — ${vpn && !relay ? "your VPN's" : 'your'} DNS filters scam and malware sites ✓`
+        : relay ? 'DNS check: <b>a known test malware site loads through iCloud Private Relay</b>, which has no scam filter. Check that Safari → Fraudulent Website Warning is on.'
         : vpn ? "DNS check: <b>a known test malware site loads through your VPN</b> — the VPN's DNS skips your router's filter. Turn on the VPN app's malware / threat blocking, or set its custom DNS to <b>1.1.1.2</b> and <b>1.0.0.2</b>."
               : 'DNS check: <b>a known test malware site loads</b> — your DNS doesn\'t block scam and malware sites. Set <b>1.1.1.2</b> and <b>1.0.0.2</b> on your router (Defense Protocols → Router).', filtered ? 'ok' : 'warn');
       Protocols.refreshEvidence(); Score.updateSoon(); Banner.update(); Basic.tick?.();
@@ -1520,10 +1553,10 @@ const DnsCheck = {
   row(onVpn) {
     this.vpn = !!onVpn;
     if (this.state === null) return '<span class="mu">checking…</span>';
-    if (this.state) return `${lv('ok', 'blocks malware sites')} <small>test site blocked${onVpn ? ' · through your VPN' : ''}</small>`;
+    if (this.state) return `${lv('ok', 'blocks malware sites')} <small>test site blocked${S.relay ? ' · with Private Relay on' : onVpn ? ' · through your VPN' : ''}</small>`;
     if (!onVpn) return `${lv('warn', 'NO MALWARE FILTER')} <a href="#" data-fixdns>how to fix ›</a>`;
-    return `${lv('warn', 'NONE')} <small>in your VPN's DNS</small> <a href="#" data-fixdns>${this.showFix ? 'hide ‹' : 'how to fix ›'}</a>` +
-      (this.showFix ? `<div class="dnsfix">${esc(this.VPN_FIX)}</div>` : '');
+    return `${lv('warn', 'NONE')} <small>${S.relay ? 'in Private Relay' : "in your VPN's DNS"}</small> <a href="#" data-fixdns>${this.showFix ? 'hide ‹' : 'how to fix ›'}</a>` +
+      (this.showFix ? `<div class="dnsfix">${esc(S.relay ? Relay.DNS_FIX : this.VPN_FIX)}</div>` : '');
   }
 };
 
@@ -1547,7 +1580,8 @@ const Leaks = {
   run() { return this.busy || (this.busy = this.check().finally(() => { this.busy = null; })); },
   async check() {
     S.rtc = await this.webrtc();
-    const r = S.rtc, rows = [], page = Nets.of(S.who), warp = S.trace?.warp === 'on' || S.trace?.warp === 'plus', was = S.vpn;
+    const r = S.rtc, rows = [], page = Nets.of(S.who), warp = S.trace?.warp === 'on' || S.trace?.warp === 'plus', was = S.vpn, relay = S.relay = Relay.on();
+    const via = relay ? 'Private Relay' : 'the VPN';
     let vpn = null, leak = null;   // leak = [level, banner text, tip]
     if (!r.supported) rows.push(['WebRTC', `${lv('ok', 'disabled')} <small>nothing can leak</small>`]);
     else {
@@ -1555,23 +1589,23 @@ const Leaks = {
       rows.push(['Local IP', lan.length ? `${lv('warn', 'exposed: ' + esc(lan.join(', ')))} <small>sites can see your home network address</small>` : `${lv('ok', 'hidden')} <small>${r.host.length ? 'masked as .local' : 'not shared'}</small>`]);
       const pub = r.pub.filter(p => !p.includes(':')), other = S.ip ? pub.filter(p => p !== S.ip) : [];
       if (!pub.length) rows.push(['WebRTC IP', lv('ok', 'not revealed')]);
-      else if (!other.length) rows.push(['WebRTC IP', `${lv('ok', 'matches your IP')} <small>no VPN bypass</small>`]);
+      else if (!other.length) rows.push(['WebRTC IP', `${lv('ok', 'matches your IP')} <small>${relay ? 'the relay\'s address' : 'no VPN bypass'}</small>`]);
       else {
         // Web pages and WebRTC (video calls) left by different routes. Who owns the other address?
         const owners = await Promise.all(other.map(ip => Nets.owner(ip)));
         const list = other.map((ip, i) => `${esc(ip)} <small>(${esc(Nets.name(owners[i]))})</small>`).join(', ');
-        if (page && !Nets.isHome(page, S.ip)) Nets.sawVpn(page);
+        if (page && !relay && !Nets.isHome(page, S.ip)) Nets.sawVpn(page);
         if (other.some((ip, i) => Nets.isHome(owners[i], ip))) {
           vpn = true;
-          rows.push(['WebRTC IP', `${lv('crit', 'REAL LEAK: ' + list)} <small>that's your home internet: sites can find you even with the VPN on. Fixes below.</small>`]);
-          leak = ['crit', 'VPN leak: home address exposed', 'WebRTC reveals your real home address while the VPN is on'];
-        } else if (Nets.home || owners.every(o => Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o))) {
+          rows.push(['WebRTC IP', `${lv('crit', 'REAL LEAK: ' + list)} <small>that's your home internet: sites can find you even with ${via} on. Fixes below.</small>`]);
+          leak = ['crit', `${relay ? 'Relay' : 'VPN'} leak: home address exposed`, `WebRTC reveals your real home address while ${via} is on`];
+        } else if (Nets.home || owners.every((o, i) => (relay && Relay.has(other[i])) || Nets.same(o, page) || Nets.vpnish(o) || Nets.isVpn(o))) {
           vpn = page ? !Nets.isHome(page, S.ip) : null;
-          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small title="${list.replace(/<[^>]+>/g, '')}${Nets.home ? ` · your home network (${esc(Nets.home.name)}) stays hidden` : ''}">only VPN addresses seen</small>`]);
-        } else if (Nets.vpnish(page) || warp || Nets.isVpn(page)) {
+          rows.push(['WebRTC IP', `${lv('ok', 'no leak')} <small title="${list.replace(/<[^>]+>/g, '')}${Nets.home ? ` · your home network (${esc(Nets.home.name)}) stays hidden` : ''}">only ${relay ? 'relay' : 'VPN'} addresses seen</small>`]);
+        } else if (relay || Nets.vpnish(page) || warp || Nets.isVpn(page)) {
           vpn = true;
-          rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through a VPN. Fixes below.</small>`]);
-          leak = ['bad', 'Likely VPN leak (WebRTC)', 'WebRTC shows what looks like a home internet address while this page uses a VPN'];
+          rows.push(['WebRTC IP', `${lv('bad', 'likely leak: ' + list)} <small>looks like a home provider while this page goes through ${relay ? 'Private Relay' : 'a VPN'}. Fixes below.</small>`]);
+          leak = ['bad', `Likely ${relay ? 'relay' : 'VPN'} leak (WebRTC)`, `WebRTC shows what looks like a home internet address while this page uses ${relay ? 'Private Relay' : 'a VPN'}`];
         } else {
           rows.push(['WebRTC IP', `${lv('warn', 'not sure yet: ' + list)} <small>differs from this page's address. Turn your VPN off for a moment and reload the page${ORR} so Lock It Down learns your home address; then it can tell.</small>`]);
           leak = ['warn', 'Possible VPN leak', 'WebRTC shows a different address than this page; Lock It Down needs to learn your home address to be sure'];
@@ -1581,7 +1615,8 @@ const Leaks = {
     // VPN on or off, when the two routes agreed
     // Not home and not a VPN = someone else's home internet (a friend's Wi-Fi): test it as the home you're visiting
     let away = false;
-    if (vpn === null && S.ip && page) {
+    if (relay) vpn = null;   // neither a VPN nor plain home internet: it has its own wording everywhere
+    else if (vpn === null && S.ip && page) {
       const vpnLike = Nets.vpnish(page) || warp || Nets.isVpn(page), localTz = page.tz == null || page.tz === -new Date().getTimezoneOffset() * 60;
       if (Nets.home && Nets.isHome(page, S.ip)) vpn = false;
       else if (Nets.isAway(page)) { vpn = false; away = true; }   // you said so
@@ -1596,23 +1631,30 @@ const Leaks = {
     else if (!away && Visit.on && vpn != null) Log.add(vpn ? 'Left the network you were visiting: now on a VPN.' : "Back on your home internet: your own checklist, plan speed and speed tests are back.", 'info');
     else if (was != null && vpn != null && was !== vpn && !S.away) Log.add(vpn ? 'VPN switched <b>ON</b>: websites no longer see your home address.' : 'VPN switched <b>OFF</b>: websites can see your home address.', vpn ? 'ok' : Nets.guardOn ? 'bad' : 'info');
     S.vpn = vpn; S.leakLv = leak?.[0] || null; S.away = away;
-    if (away) Visit.enter(page); else if (vpn != null) Visit.leave();
+    if (away) Visit.enter(page); else if (vpn != null || relay) Visit.leave();
     if (Exposure.at && exposureTarget().ip !== Exposure.ip) Exposure.load();   // it looked up the wrong address before the VPN (or a visit) was spotted
-    $('#ipWhose').textContent = 'PUBLIC IP · ' + (away ? "THE NETWORK YOU'RE VISITING" : vpn === true ? "YOUR VPN'S, NOT YOUR HOUSE'S" : vpn === false ? 'YOUR HOUSE ON THE INTERNET' : 'HOW THE INTERNET SEES YOU');
-    const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak;
-    chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
-      : leak ? lv(leak[0], 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
+    $('#ipWhose').textContent = 'PUBLIC IP · ' + (away ? "THE NETWORK YOU'RE VISITING" : relay ? "APPLE'S RELAY, NOT YOUR HOUSE'S" : vpn === true ? "YOUR VPN'S, NOT YOUR HOUSE'S" : vpn === false ? 'YOUR HOUSE ON THE INTERNET' : 'HOW THE INTERNET SEES YOU');
+    const chip = $('#vpnChip'); chip.hidden = vpn == null && !leak && !relay;
+    chip.innerHTML = leak?.[0] === 'crit' ? lv('crit', relay ? 'RELAY LEAKING' : 'VPN LEAKING') + ' <small>your home address is exposed — see Leak Check</small>'
+      : leak ? lv(leak[0], relay ? 'RELAY MAY BE LEAKING' : 'VPN MAY BE LEAKING') + ' <small>see Leak Check</small>'
       : away ? `<span class="info">◈ VISITING</span> <small>testing ${esc(Visit.name)}, not your home</small>`
+      : relay ? '<span class="info">◈ iCLOUD PRIVATE RELAY</span> <small>hides your address in Safari, not in your other apps</small>'
       : vpn ? lv('ok', 'VPN ON') + ' <small>your home address is hidden</small>'
       : Nets.guardOn ? lv('bad', 'VPN OFF') + ' <small>websites see your home address</small>'
       : '<span class="info">◈ NO VPN</span> <small>home internet</small>';
     rows.unshift(['VPN', this.vpnCell(vpn, page)]);
-    if (leak && leak[0] !== 'warn') rows.push(['How to fix', `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then ${PRESS_R}.</small>`]);
+    if (leak && leak[0] !== 'warn') rows.push(['How to fix', relay ? `<small>Update your iPhone, iPad or Mac (Settings → General → Software Update): Apple fixes relay leaks in updates. To hide your address in every app, use a VPN app. Then ${PRESS_R}.</small>` : `<small>Turn on your VPN app's <b>leak protection</b> and <b>kill switch</b>, and use the full app, not only a browser extension. Or in the browser: <b>Brave</b> Settings → Privacy → WebRTC IP handling → “Disable non-proxied UDP”; <b>Chrome / Edge</b> the free “WebRTC Network Limiter” extension; <b>Firefox</b> about:config → media.peerconnection.enabled = false. Then ${PRESS_R}.</small>`]);
     Alerts.set('rtc', leak?.[0] || null, leak?.[1], '#p-id', leak?.[2]);
-    Alerts.set('vpn', vpn === false && !away && Nets.guardOn ? 'bad' : null, 'VPN is off', '#p-id', 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
+    PLAIN_ALERT.vpn = relay ? 'Your VPN is off. iCloud Private Relay still hides your address in Safari, but not in your other apps.' : 'Your VPN is off, so websites can see your home address. Turn it back on.';
+    Alerts.set('vpn', !Nets.guardOn || away ? null : relay ? 'warn' : vpn === false ? 'bad' : null, 'VPN is off', '#p-id', relay ? 'iCloud Private Relay hides your address in Safari, but not in your other apps. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity' : 'Websites can see your home address. Turn your VPN back on, or untick “warn me if my VPN is off” in Identity');
     const gpc = navigator.globalPrivacyControl === true, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
     rows.push(['Do-not-sell', gpc ? lv('ok', 'Global Privacy Control ON') : dnt ? lv('ok', 'Do Not Track ON') : '<span class="mu">off</span> <small>use Brave, DuckDuckGo or Firefox</small>']);
-    rows.push(['3rd-party cookies', navigator.cookieEnabled ? '<span class="mu">allowed</span> <small>block in Settings</small>' : lv('ok', 'cookies blocked')]);
+    // a page can't see this setting, so go by what each browser does unless you changed it
+    rows.push(['3rd-party cookies', !navigator.cookieEnabled ? lv('ok', 'cookies blocked')
+      : APPLE_WEB ? `${lv('ok', 'blocked by default')} <small>unless you turned off “Prevent Cross-Site Tracking”</small>`
+      : navigator.brave ? `${lv('ok', 'blocked by default')} <small>Brave Shields</small>`
+      : /Firefox\//.test(navigator.userAgent) ? `${lv('ok', 'kept apart by default')} <small>trackers can't follow you between sites</small>`
+      : '<span class="mu">allowed by default</span> <small>block in Settings</small>']);
     rows.push(['Watchdog', this.watchCell()]);
     $('#leakkv').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
     this.wire(); Identity.render(); Score.update();
@@ -1621,10 +1663,12 @@ const Leaks = {
     const nm = page ? Nets.name(page) : '', where = page ? esc(page.city && !nm.includes(page.city) ? nm + ', ' + page.city : nm) : '';
     let s;
     if (S.away) s = `<span class="info">◈ visiting</span> <small>${where} isn't your home internet: Lock It Down is testing this network</small>`;
+    else if (S.relay) s = `<span class="info">◈ iCloud Private Relay</span> <small>not a full VPN: it hides your home address in Safari, but not in your other apps</small>`;
     else if (vpn === true) s = `${lv('ok', 'ON')} <small>sites see ${where}</small>`;
     else if (vpn === false) s = Nets.guardOn ? `${lv('bad', 'OFF')} <small>sites see your home internet (${where}). Turn your VPN back on.</small>` : `<span class="info">◈ not in use</span> <small>sites see your home internet (${where})</small>`;
     else s = '<span class="mu">can\'t tell</span>';
     const guard = Nets.vpnSeen ? `<label class="chk"><input type="checkbox" id="vpnGuard"${Nets.guardOn ? ' checked' : ''}> warn me if my VPN is off</label>` : '';
+    if (S.relay) return s + guard;   // the address is on Apple's own list: nothing to correct
     return `${s}<span class="netfix">wrong? <a href="#" data-net="home">this is my home internet</a> · <a href="#" data-net="vpn">this is a VPN</a>${S.away ? '' : ` · <a href="#" data-net="away">I'm visiting</a>`}</span>${guard}`;
   },
   watchCell() {
@@ -1667,8 +1711,10 @@ const Exposure = {
     if (this.vpnNoHome) {
       S.shodan = null; Alerts.set('exposure', null);
       const old = Nets.home?.ip;   // known, but not seen for 3+ days: it may belong to someone else now
-      v.innerHTML = `<span class="orb mu"></span><span class="mu">VPN ON — HOME NOT CHECKED ${old ? 'RECENTLY' : 'YET'}</span>`;
-      note.innerHTML = old
+      v.innerHTML = `<span class="orb mu"></span><span class="mu">${S.relay ? 'PRIVATE RELAY' : 'VPN'} ON — HOME NOT CHECKED ${old ? 'RECENTLY' : 'YET'}</span>`;
+      note.innerHTML = S.relay
+        ? "iCloud Private Relay hides your home address, so this would only check Apple's relay. The easy way: open this page on a computer at home. Or, on this one, turn the relay off for a minute (iPhone / iPad: Settings → Wi-Fi → ⓘ next to your network → Limit IP Address Tracking off) and " + PRESS_R + ", then turn it back on."
+        : old
         ? "Your VPN hides your home address, and the one the app last saw is more than 3 days old (providers change it now and then), so it isn't checked. Turn the VPN off once and " + PRESS_R + " to refresh it."
         : "Your VPN hides your home address, so this would only check the VPN company's server. Turn the VPN off once and " + PRESS_R + ": the app learns your home address and checks it from then on, even with the VPN on.";
       ports.innerHTML = ''; vul.innerHTML = ''; Score.update(); return;
@@ -1699,7 +1745,7 @@ const Exposure = {
     Alerts.set('exposure', alert ? cls : null, alert, '#p-exp', visiting ? "What Shodan has recorded at this home's address — see Exposure" : 'What Shodan has recorded at your address — see Exposure');
     v.innerHTML = `<span class="orb ${cls === 'crit' ? 'bad' : cls}"></span><span class="${cls}">${LV[cls]} ${text}</span>`;
     note.innerHTML = d.none
-      ? `Shodan scans the whole internet every week and has <b>nothing</b> recorded at ${onVpn ? 'your home address (' + esc(ip) + ', looked up while your VPN is on)' : visiting ? `this home's address (${esc(Visit.name)})` : 'your address'} — scanners found no open doors. 👽 Excellent.`
+      ? `Shodan scans the whole internet every week and has <b>nothing</b> recorded at ${onVpn ? 'your home address (' + esc(ip) + ', looked up while ' + (S.relay ? 'Private Relay' : 'your VPN') + ' is on)' : visiting ? `this home's address (${esc(Visit.name)})` : 'your address'} — scanners found no open doors. 👽 Excellent.`
       : `Shodan's scanners recorded this at ${onVpn ? 'your home address ' + esc(ip) : visiting ? `this home's address (${esc(Visit.name)})` : 'your address'}${d.hostnames?.length ? ` (${esc(d.hostnames.slice(0, 2).join(', '))})` : ''}. It can be days old — confirm with ShieldsUP!. <a href="https://www.shodan.io/host/${encodeURIComponent(ip)}" target="_blank" rel="noopener">Full Shodan record ↗</a>`;
     ports.innerHTML = (d.ports || []).map(p => { const info = PORTS[p] || ['unknown service', 2]; const c = info[1] >= 3 ? 'bad' : info[1] === 2 ? 'warn' : ''; return `<span class="chip ${c}" title="${esc(info[0])}">${c ? LV[c] + ' ' : ''}${p} · ${esc(info[0])}</span>`; }).join('');
     vul.innerHTML = vulns.length ? `<b class="crit">⚠ Vulnerabilities:</b> ${vulns.slice(0, 8).map(c => `<a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`).join(' · ')}${vulns.length > 8 ? ` +${vulns.length - 8} more` : ''}<br>Update the router's firmware now, and close the open ports (Defense Protocols → Router).`
@@ -2361,7 +2407,7 @@ const Speed = {
       if (!u.bytes) throw new Error("Cloudflare's speed test server (speed.cloudflare.com) took no upload. A firewall, VPN, ad blocker or school/work network may block it");
       const dl = median(d.loaded), ul = median(u.loaded);
       const worst = Math.max(dl ?? idleMs, ul ?? idleMs);
-      const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', vpn: S.vpn === true, gb: (d.bytes + u.bytes) / 1e9 };
+      const res = { t: Date.now(), down: d.mbps, up: u.mbps, idle: idleMs, jit: idleJit, dl, ul, bloat: Math.max(0, worst - idleMs), grade: bloatGrade(Math.max(0, worst - idleMs)), colo: S.trace?.colo || '', vpn: S.vpn === true, relay: !!S.relay, gb: (d.bytes + u.bytes) / 1e9 };
       this.history.push(res); this.history = this.history.slice(-40); this.save();
       this.phase(`COMPLETE · ${new Date(res.t).toLocaleTimeString()}`);
       Log.add(`Speed test: <b>${fmtMbps(res.down)} Mbps down</b>, <b>${fmtMbps(res.up)} Mbps up</b>, lag ${fmtMs(idleMs)} idle → ${fmtMs(worst)} loaded (bufferbloat <b>${res.grade}</b>). Used ${res.gb.toFixed(2)} GB.`, gradeClass(res.grade) === 'bad' ? 'warn' : 'ok');
@@ -2396,7 +2442,7 @@ const Speed = {
     // Upload isn't graded: many plans upload far slower than they download. Same rule as the Windows app.
     const ratio = last.down / (plan || 100), gl = ratio >= .6 ? 'ok' : ratio >= .3 ? 'warn' : 'bad', pl = plan ? gl : null;
     PLAIN_ALERT.plan = plan ? `Your last speed test reached ${Math.round(last.down / plan * 100)}% of the ${plan.toLocaleString()} Mbps you pay for.` : `Your last speed test was slow: ${fmtMbps(last.down)} Mbps download.`;
-    PLAIN_FIX.plan = (last.vpn ? 'It ran with the VPN on, and a VPN slows things down: test once with it off. ' : '') +
+    PLAIN_FIX.plan = (last.relay ? 'It ran through iCloud Private Relay, which slows things down: test on a computer, or with the relay off. ' : last.vpn ? 'It ran with the VPN on, and a VPN slows things down: test once with it off. ' : '') +
       "Plug the computer into the router with a cable if you can, and test again. Still slow? Turn the router and modem off for 30 seconds, test again, then call your internet provider: this page keeps every test as proof. If your plan changed, update it in Settings.";
     Alerts.set('plan', gl === 'ok' ? null : gl, plan ? `Speed ${Math.round(last.down / plan * 100)}% of plan` : `Speed ${fmtMbps(last.down)} Mbps`, '#p-speed', plan ? `Last test reached ${Math.round(last.down / plan * 100)}% of the ${plan} Mbps you pay for` : `Last test reached ${fmtMbps(last.down)} Mbps`);
     $('#planNote').innerHTML = plan
@@ -2700,7 +2746,7 @@ const DnsGuide = {
     const r = Router.cur, k = Router.key, hosts = k === 'other' ? COMMON_HOSTS : r.hosts, locked = DNS_LOCKED.includes(k);
     const vpn = S.vpn === true;
     const now = DnsCheck.state === true ? lv('ok', 'Right now: scam and malware sites are blocked on this connection.')
-      : DnsCheck.state === false ? lv('warn', vpn ? "Right now your VPN is on, and its DNS doesn't block them. Turn the VPN off to set up and test the router."
+      : DnsCheck.state === false ? lv('warn', S.relay ? "Right now iCloud Private Relay is on, and it doesn't block them. Use another device, or turn the relay off, to set up and test the router." : vpn ? "Right now your VPN is on, and its DNS doesn't block them. Turn the VPN off to set up and test the router."
                                                   : "Right now nothing blocks scam and malware sites on your internet.")
       : '<span class="mu">Checking your connection…</span>';
     const copy = a => `<span>${a}<button class="btn small" data-copy="${a}">Copy</button></span>`;
@@ -2721,7 +2767,7 @@ const DnsGuide = {
         <li><h4>Change the DNS setting</h4><ol class="rsteps">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
           ${k !== 'other' && r.p?.dns ? `<p><small>Menus moved? Look for: ${esc(r.p.dns)}</small></p>` : ''}${devices}</li>`}
         <li><h4>Let your devices pick it up</h4><p>Restart the router, or on each device turn Wi-Fi off and on again. On a PC that's plugged in, unplug the cable for a few seconds (or restart it).</p></li>
-        <li><h4>Test it</h4><p>${vpn ? '<b>Turn your VPN off first</b> — a VPN uses its own DNS and skips the router. ' : ''}Press <b>Test now</b>. It tries to open a harmless test address that the filter should block.</p>
+        <li><h4>Test it</h4><p>${S.relay ? '<b>Turn iCloud Private Relay off first</b> (Settings → Wi-Fi → ⓘ next to your network → Limit IP Address Tracking off), because it can skip the router. ' : vpn ? '<b>Turn your VPN off first</b> — a VPN uses its own DNS and skips the router. ' : ''}Press <b>Test now</b>. It tries to open a harmless test address that the filter should block.</p>
           <p><button class="btn hot" id="dgTest">Test now</button></p><div class="dgres" id="dgRes">${this.result || ''}</div></li>
       </ol>`;
     $('#dgRouter').onchange = e => { Router.set(e.target.value); Protocols.show(Protocols.tab); Library.show(Library.cat); Speed.renderSummary(); KEV.render(); Basic.renderMust?.(); this.render(); };
@@ -2737,7 +2783,7 @@ const DnsGuide = {
     DnsCheck.busy = false; await DnsCheck.run();
     const vpn = S.vpn === true;
     this.result = DnsCheck.state === true ? lv('ok', '<b>It works.</b> Scam and malware sites are now blocked on this connection.') + (vpn ? ' <small>(through your VPN)</small>' : '')
-      : DnsCheck.state === false ? lv('warn', vpn ? "Not blocked — but your VPN is on, so this tested the VPN's DNS, not the router. Turn the VPN off and test again."
+      : DnsCheck.state === false ? lv('warn', S.relay ? "Not blocked, but iCloud Private Relay is on, so this may not have tested the router. Turn the relay off and test again." : vpn ? "Not blocked — but your VPN is on, so this tested the VPN's DNS, not the router. Turn the VPN off and test again."
                                                   : 'Not blocked yet.') + (vpn ? '' : ' <small>Devices remember old answers for a few minutes: turn Wi-Fi off and on (or wait 5 minutes) and test again. Still no? Check both DNS boxes were saved.</small>')
       : '<span class="mu">Couldn\'t test: is the internet working?</span>';
     this.render();
@@ -2756,7 +2802,7 @@ const Evidence = {
       case 'r-dns': {
         if (DnsCheck.state === null) return null;
         return DnsCheck.state ? ['ok', 'Tested: a known malware test site is blocked on this connection.']
-                              : ['warn', DnsCheck.vpn ? "Tested through your VPN: a known malware test site loads. The VPN's DNS skips the router — turn on the VPN app's malware blocking. Test again with the VPN off to check the router."
+                              : ['warn', DnsCheck.vpn ? S.relay ? "Tested through iCloud Private Relay: a known malware test site loads. The relay can skip your router's filter. Test on another device, or with the relay off, to check the router." : "Tested through your VPN: a known malware test site loads. The VPN's DNS skips the router — turn on the VPN app's malware blocking. Test again with the VPN off to check the router."
                                                       : 'Tested: a known malware test site loads on this connection — no filter.'];
       }
       case 'r-ports': {
@@ -3350,7 +3396,7 @@ function buildReport() {
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
     <table>${Score.labels.map((l, i) => row(l, vals[i] + '%')).join('')}</table>
     <h2>Internet identity</h2><table>
-      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
+      ${row('Public IP', esc(S.ip || '—'))}${row('VPN', S.relay ? 'no; iCloud Private Relay is on (hides the address in Safari only)' : S.vpn === true ? 'on' : S.vpn === false ? 'off (home internet)' : 'unknown')}${row('WebRTC leak', S.leakLv === 'crit' ? 'YES: home address exposed' : S.leakLv ? 'possible' : 'none found')}${row('IPv6', esc(S.ip6 || 'none'))}${row('Provider', esc((w && [w.connection?.org || w.connection?.isp, w.connection?.asn && `(AS${w.connection.asn})`].filter(Boolean).join(' ')) || '—'))}
       ${row('Location', esc(w ? [w.city, w.region, w.country].filter(Boolean).join(', ') : '—'))}${row('Encryption', esc(t ? [t.tls, t.kex, t.http].filter(Boolean).join(' · ') : '—'))}</table>
     <h2>Exposure</h2><table>${row('Shodan record', S.shodan === undefined ? 'not scanned' : S.shodan === null ? 'unavailable' : S.shodan.none ? 'nothing recorded — no open doors seen' : 'open ports: ' + esc((S.shodan.ports || []).join(', ') || 'none') + '; vulnerabilities: ' + esc((S.shodan.vulns || []).join(', ') || 'none'))}</table>
     <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString()}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
@@ -3674,15 +3720,16 @@ const Basic = {
     let sp;
     if (Speed.running) sp = row('Speed', 'pend', 'Testing… about 30 seconds');
     else if (last) sp = row('Speed', last.down / (plan || 100) >= .6 ? 'ok' : 'warn', `<b>${fmtMbps(last.down)}</b> Mbps download · <b>${fmtMbps(last.up)}</b> upload`,
-      (plan ? `${Math.round(last.down / plan * 100)}% of ${Visit.on ? 'their' : 'your'} ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + ` · tested ${when(last.t)}${last.vpn ? ' · VPN on' : ''}`);
+      (plan ? `${Math.round(last.down / plan * 100)}% of ${Visit.on ? 'their' : 'your'} ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + ` · tested ${when(last.t)}${last.vpn ? ' · VPN on' : last.relay ? ' · Private Relay on' : ''}`);
     else sp = row('Speed', 'unk', 'Not tested yet', 'Press Test my speed to see how fast your internet is.');
     // lag when busy (bufferbloat): every speed test measures it; hover the caption for what it means
     let lag;
     if (last?.grade && last.bloat != null) { const gc = gradeClass(last.grade);
       lag = row('Lag when busy', gc, `Grade ${last.grade} · +${Math.round(last.bloat)} ms`, gc === 'ok' ? 'Video calls and games stay smooth while someone downloads.' : 'Video calls may stutter while someone downloads.'); }
     else lag = row('Lag when busy', 'unk', 'Not tested yet', 'The speed test measures it too.');
-    const vpnRow = S.leakLv === 'crit' || S.leakLv === 'bad' ? row('VPN', 'bad', 'On, but it may be leaking your home address', 'See Advanced → Leak Check')
+    const vpnRow = S.leakLv === 'crit' || S.leakLv === 'bad' ? row(S.relay ? 'Private Relay' : 'VPN', 'bad', 'On, but it may be leaking your home address', 'See Advanced → Leak Check')
       : S.away ? row('VPN', 'off', `Visiting ${esc(Visit.name)}`, "Testing this network, not yours. Your checklist, plan speed and speed tests are kept apart.")
+      : S.relay ? row('VPN', Nets.guardOn ? 'warn' : 'off', Nets.guardOn ? 'Off · only iCloud Private Relay is on' : 'iCloud Private Relay is on', 'Hides your home address in Safari, but not in your other apps')
       : S.vpn === true ? row('VPN', 'ok', 'On · websites see the VPN, not your home address')
       : S.vpn === false ? (Nets.guardOn ? row('VPN', 'warn', 'Off · websites can see your home address') : row('VPN', 'off', 'Not in use'))
       : row('VPN', 'pend', 'Checking…');
@@ -3701,15 +3748,15 @@ const Basic = {
     }
     const dnsWhen = DnsCheck.at ? `Tested ${when(DnsCheck.at)} · again every 10 minutes` : '';
     const dns = DnsCheck.state === null ? row('Scam filter', 'pend', 'Testing…')
-      : DnsCheck.state ? row('Scam filter', 'ok', `Known scam and malware sites are blocked${DnsCheck.vpn ? ' (through your VPN)' : ''}`, dnsWhen)
-      : row('Scam filter', 'warn', `Scam and malware sites aren't blocked${DnsCheck.vpn ? ' through your VPN' : ''} · see the top of the page`, dnsWhen);
+      : DnsCheck.state ? row('Scam filter', 'ok', `Known scam and malware sites are blocked${S.relay ? ' (with Private Relay on)' : DnsCheck.vpn ? ' (through your VPN)' : ''}`, dnsWhen)
+      : row('Scam filter', 'warn', `Scam and malware sites aren't blocked${S.relay ? ' by iCloud Private Relay' : DnsCheck.vpn ? ' through your VPN' : ''} · see the top of the page`, dnsWhen);
     let doors; const sh = S.shodan;
     if (sh === undefined) doors = row('Open doors', 'pend', 'Checking…');
-    else if (Exposure.vpnNoHome) doors = row('Open doors', 'unk', "Can't be checked while the VPN is on", 'Turn the VPN off for a minute and reload this page' + ORR + ': the page learns your home address and checks it from then on');
+    else if (Exposure.vpnNoHome) doors = S.relay ? row('Open doors', 'unk', "Can't be checked while iCloud Private Relay is on", 'Open this page on a computer at home, or see Advanced → Exposure for how to pause the relay') : row('Open doors', 'unk', "Can't be checked while the VPN is on", 'Turn the VPN off for a minute and reload this page' + ORR + ': the page learns your home address and checks it from then on');
     else if (sh === null) doors = row('Open doors', 'unk', "The internet scanner database didn't answer", 'The page tries again by itself');
     else { const al = Alerts.items.get('exposure');
       doors = al ? row('Open doors', al.level === 'crit' || al.level === 'bad' ? 'bad' : 'warn', esc(al.text), 'Seen by internet scanners · Advanced → Exposure shows how to close them')
-                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at ${S.away ? "this home's" : 'your home'} address · looked up ${when(Exposure.goodAt)}${Exposure.onVpn ? ' through the VPN' : ''}`); }
+                 : row('Open doors', 'ok', "None on record · strangers can't reach in", `Internet scanners (Shodan) saw nothing at ${S.away ? "this home's" : 'your home'} address · looked up ${when(Exposure.goodAt)}${Exposure.onVpn ? (S.relay ? ' with Private Relay on' : ' through the VPN') : ''}`); }
     let kev;
     if (!KEV.data && KEV.failed) kev = row('Router flaws', 'unk', "Couldn't get CISA's list of flaws under attack", 'The page tries again every hour');
     else if (!KEV.data) kev = row('Router flaws', 'pend', "Fetching CISA's list of flaws under attack…");
@@ -3791,15 +3838,15 @@ async function main() {
   Boot.ok(lI, ip || say('UNREACHABLE', "Couldn't find it"), ip ? 'ok' : 'bad');
   if (ip) Log.add(`Public IP <b>${esc(ip)}</b>${S.who ? ` · ${esc(S.who.connection?.org || S.who.connection?.isp || '')} · ${esc([S.who.city, S.who.region].filter(Boolean).join(', '))}` : ''}`, 'info');
   // on a VPN the address belongs to the VPN's company, which isn't your provider
-  const page = Nets.of(S.who), viaVpn = !!page && !Nets.isHome(page, S.ip) && !Nets.isAway(page) && (Nets.isVpn(page) || Nets.vpnish(page));
-  const carrier = viaVpn ? Nets.home?.name || say('CLOAKED BY VPN', 'Hidden by your VPN') : S.who?.connection?.org || S.who?.connection?.isp || 'Unknown';
+  const page = Nets.of(S.who), viaVpn = !!S.relay || !!page && !Nets.isHome(page, S.ip) && !Nets.isAway(page) && (Nets.isVpn(page) || Nets.vpnish(page));
+  const carrier = viaVpn ? Nets.home?.name || (S.relay ? say('CLOAKED BY PRIVATE RELAY', 'Hidden by iCloud Private Relay') : say('CLOAKED BY VPN', 'Hidden by your VPN')) : S.who?.connection?.org || S.who?.connection?.isp || 'Unknown';
   Boot.ok(Boot.line(say('IDENTIFYING CARRIER', 'Your internet provider')), say(carrier.toUpperCase(), carrier), S.who ? 'ok' : 'warn');
   const lE = Boot.line(say('PROBING EXPOSURE (SHODAN)', 'Open doors into your network'));
   await Exposure.load();
   const seen = (S.shodan?.ports || []).length;
   Boot.ok(lE, S.shodan === null ? say('UNAVAILABLE', "Couldn't check") : S.shodan?.none ? say('NO OPEN DOORS', 'None seen') : say(`${seen} PORTS SEEN`, `${seen} seen`), S.shodan?.none ? 'ok' : 'warn');
   const lL = Boot.line(say('LEAK CHECK (WEBRTC)', 'VPN and leaks'));
-  const leaks = Leaks.run().then(() => S.leakLv === 'crit' ? Boot.ok(lL, say('LEAK FOUND', 'Leaking your home address'), 'bad') : Boot.ok(lL, say('COMPLETE', S.away ? `Visiting ${Visit.name}` : S.vpn === true ? 'VPN on' : S.vpn === false ? 'No VPN in use' : 'Checked'), 'ok'));
+  const leaks = Leaks.run().then(() => S.leakLv === 'crit' ? Boot.ok(lL, say('LEAK FOUND', 'Leaking your home address'), 'bad') : Boot.ok(lL, say('COMPLETE', S.away ? `Visiting ${Visit.name}` : S.relay ? 'iCloud Private Relay on' : S.vpn === true ? 'VPN on' : S.vpn === false ? 'No VPN in use' : 'Checked'), 'ok'));
   await Promise.race([Promise.all([machine, relays, leaks]), sleep(4000)]);
   Boot.ok(Boot.line(say('DEFENSE GRID ENGAGED', 'All set')), say('READY', 'Here are your results'), 'ok');
   Sound.good();
@@ -3900,6 +3947,8 @@ if (OneTab.paused()) OneTab.showPaused(); else { OneTab.start(); main(); }
    what it is · why you care · what to do. Works on content drawn later too (watched with a MutationObserver). */
 (() => {
   const GLOSS = [{"id":"bloat","t":"Bufferbloat · lag when the line is busy","a":["BUFFERBLOAT","BUFFERBLOAT GRADE","IDLE","LOADED","IDLE LAG","LAG DOWNLOADING","LAG UPLOADING","LAG WHEN BUSY"],"w":"How much extra delay your internet gets while it's busy: someone streaming, a backup uploading, a game updating. The router lets data pile up in a queue instead of taking turns.","y":"It's the number one reason video calls freeze, games lag and web pages stall when someone else is using the internet. A faster (more expensive) plan usually doesn't fix it.","d":"A or B is good. C or worse: turn on Smart Queue / SQM / QoS in your router's settings (names vary), then test again."},{"id":"ping","t":"Ping (latency)","a":["PING","AVG PING","PING (AVERAGE)","ROUTER PING","LATENCY","MODEM PING","PINGS SENT"],"w":"The time a tiny message takes to reach a server and come back, in milliseconds (ms). Like the delay on a long-distance phone call.","y":"Low ping makes everything feel snappy; high ping makes calls talk over each other and games lag. Speed (Mbps) is different: a fast plan can still have bad ping.","d":"Under 20 ms is great, 20-50 is fine, over 100 you'll notice. Weak Wi-Fi and VPNs add some; a cable helps."},{"id":"jitter","t":"Jitter","a":["JITTER"],"w":"How much the ping jumps around from one moment to the next.","y":"Calls and games need a steady flow. High jitter means choppy or robotic voices, even when the average ping looks fine.","d":"Under 5 ms is great, under 30 is OK. Wi-Fi interference and a busy line raise it; a network cable fixes most of it."},{"id":"loss","t":"Packet loss","a":["PACKET LOSS"],"w":"Pieces of data that never arrive and have to be sent again.","y":"Even 1-2% makes calls cut out and games jump around. It usually means a loose cable, weak Wi-Fi or a problem on the provider's line.","d":"0% is normal. If it stays above 0: restart the modem and router, try a cable, then call your provider with this app's report."},{"id":"speed","t":"Download & upload speed (Mbps)","a":["DOWNLOAD","UPLOAD","DOWNLOAD MBPS","UPLOAD MBPS","MBPS DOWNLOAD","SPEED"],"w":"How much data per second your line carries, in megabits per second. Download is into your home (streaming, web pages); upload is out (video calls, backups, sending photos).","y":"Shows whether you get what you pay for. One 4K stream needs about 25 Mbps; most homes need far less than they're sold.","d":"Over Wi-Fi, 50-70% of your plan is normal. Plug in a cable to see the real figure. Keep the history: it's proof if you ask your provider for a fix or a credit."},{"id":"router","t":"Router","a":["ROUTER"],"w":"The box that runs your home network: it makes the Wi-Fi, gives every device an address, and is the gate between your devices and the internet. Often it's in the same box as the modem.","y":"Everything you do online passes through it. A router with its default password or old software can let a stranger into every device in the house.","d":"Change its admin password, keep automatic updates on, turn off WPS and UPnP. Replace it when the maker stops sending updates."},{"id":"modem","t":"Modem (or fiber box / ONT)","a":["MODEM","MODEM LINK"],"w":"The box that connects your home to the provider's cable, phone line or fiber (a fiber one is called an ONT). It hands the internet to your router.","y":"When the internet drops but Wi-Fi still works, the modem or the line behind it is usually where it broke.","d":"If it keeps dropping: unplug it for 30 seconds, check the cables are tight, then call your provider. This app's outage log is your evidence."},{"id":"line","t":"Provider line · ISP routers","a":["PROVIDER LINE","PROVIDER ROUTERS","ISP ROUTERS","ROUTE CHECK"],"w":"The first routers outside your house, run by your internet provider. The app pings them every second.","y":"If your router answers but these don't, the problem is the provider's, not your equipment. That's exactly what to tell them when you call.","d":"Nothing to set. If this goes red while your router stays green, call your provider."},{"id":"isp","t":"Provider (ISP)","a":["PROVIDER"],"w":"Your internet service provider: the company you pay for internet.","y":"It can see which websites you visit (the names, not what you do there) unless you use a VPN, and it's who fixes the line when it's down.","d":"Run a speed test now and then. If you get much less than you pay for, the history here is your proof."},{"id":"pubip","t":"Public IP address","a":["PUBLIC IP ADDRESS","PUBLIC IP ADDRESS · YOUR HOUSE ON THE INTERNET","PUBLIC IP · YOUR HOUSE ON THE INTERNET","PUBLIC IP · YOUR VPN'S, NOT YOUR HOUSE'S","PUBLIC IP · THE NETWORK YOU'RE VISITING","PUBLIC IP · HOW THE INTERNET SEES YOU","YOUR IP","IP ADDRESS"],"w":"The address the whole internet sees for your home. Every website you visit gets it, and all your devices share it.","y":"It gives away your rough location (city) and your provider. Criminals' scanners try every address looking for open doors.","d":"Having one is normal. A VPN swaps it for the VPN's address. Keep your router's doors shut (see Exposure)."},{"id":"lanip","t":"Local IP address","a":["LOCAL IP"],"w":"This device's address inside your home network, usually starting 192.168. or 10. The router hands it out.","y":"Websites can't see it. It only matters inside the house, for example to find a printer, or when two devices end up with the same address.","d":"Nothing to do."},{"id":"dns","t":"DNS · malware filter","a":["DNS","DNS IN USE","DNS SERVER","MALWARE FILTER","SCAM FILTER"],"w":"DNS is the internet's phone book: it turns names like mybank.com into addresses. Some DNS services also refuse to look up known scam and malware sites.","y":"A filtering DNS is a free safety net: if someone in the family clicks a bad link in an email, the scam site simply won't open.","d":"Use Quad9 (9.9.9.9) or Cloudflare for Families (1.1.1.2) in your router, or turn on Secure DNS in your browser."},{"id":"kev","t":"Router flaws · Hacker Watch","a":["ROUTER FLAWS","HACKER WATCH"],"w":"CISA, the US government's cyber-defense agency, keeps a list of security holes that criminals are using right now. The app checks it every day for your router's brand.","y":"When a hole in your router's brand is on the list, criminals' programs are already scanning homes for it. A firmware update closes it.","d":"Keep the router's automatic updates on. If a new one appears this month, log in to the router and install any update it offers."},{"id":"vpn","t":"VPN","a":["VPN"],"w":"A VPN sends all your traffic through an encrypted tunnel to the VPN company's server, so websites see its address instead of yours.","y":"On public Wi-Fi it stops people nearby from snooping, and it hides your browsing from your provider. It does NOT stop scams, viruses or phishing emails.","d":"Use a reputable paid VPN on public Wi-Fi and when traveling. At home it's optional."},{"id":"leak","t":"VPN leak","a":["LEAK","LEAK CHECK","WEBRTC","WEBRTC IP"],"w":"A leak is when your real home address slips out while the VPN is on, often through WebRTC, a browser feature used for video calls.","y":"If it leaks, websites can still find your home address and location, so the VPN isn't doing its job.","d":"Turn on your VPN's leak protection / kill switch, and the WebRTC protection in its browser extension."},{"id":"ipv6","t":"IPv6","a":["IPV6"],"w":"The newer kind of internet address (long, with colons). The world ran out of the older IPv4 addresses, so IPv6 runs alongside them.","y":"Most homes work fine without it: your router shares one IPv4 address with all your devices. It matters with a VPN: many VPNs only carry IPv4, so they block IPv6 to stop it slipping around them.","d":"'Blocked by your VPN' is the safest result. 'None from your provider' is fine too. To get IPv6, ask your provider, then set IPv6 to automatic (DHCPv6) in the router's Internet settings and keep the VPN's leak protection on."},{"id":"asn","t":"Network (AS number)","a":["NETWORK"],"w":"The big network your address belongs to, named by an AS number: your provider's, or your VPN's while it's on.","y":"It's how websites tell home internet from a VPN or a data center, and why some streaming sites block VPNs.","d":"Nothing to do. It should name your provider or your VPN."},{"id":"tz","t":"Time zone check","a":["TIME ZONE"],"w":"The time zone websites guess from your IP address, compared with this computer's clock.","y":"When they don't match, sites can tell you're using a VPN, and some banks treat that as suspicious.","d":"With a VPN, pick a server in your own region to keep them matching."},{"id":"relay","t":"Nearest relay","a":["NEAREST RELAY"],"w":"The Cloudflare data center that answered you, named by its airport code (SEA is Seattle).","y":"It shows where your traffic joins the wider internet. Far away (with no VPN on) means websites load slower.","d":"Nothing to do."},{"id":"testsrv","t":"Test servers","a":["TEST SERVER"],"w":"Well-known servers on the internet (Cloudflare, Google, Apple) that the app times again and again to measure your connection.","y":"They're a yardstick for lag and dropouts, not part of your setup. 8.8.8.8 and 1.1.1.1 happen to be DNS servers too, but this is NOT your DNS: your devices may use a different one.","d":"Nothing to change here. Your own DNS (and whether it blocks scam sites) is the Malware filter row in Identity."},{"id":"tls","t":"TLS · the padlock","a":["TLS"],"w":"The encryption behind the padlock in your browser. TLS 1.3 is the newest version.","y":"Nobody between you and the website (café Wi-Fi, your provider) can read what you send, like passwords and card numbers.","d":"1.3 is ideal, 1.2 is fine. Anything older means an out-of-date system: run Windows Update."},{"id":"pq","t":"Quantum-safe encryption","a":["QUANTUM-SAFE"],"w":"A newer kind of encryption (ML-KEM) built to resist the quantum computers expected in the coming years.","y":"Spies and criminals can record encrypted traffic today and unlock it years from now. Quantum-safe encryption protects today's secrets from tomorrow's computers.","d":"Keep your browser and Windows updated; they switch it on for you. Chrome, Edge, Firefox and Safari already have it."},{"id":"sni","t":"Hidden SNI (site names)","a":["HIDDEN SNI"],"w":"When you open a website, its name is normally sent unencrypted at the start of the connection. A newer feature (ECH) hides it.","y":"Your provider or the café Wi-Fi can see which sites you visit, but not what you do or type there.","d":"Nothing needed: this is normal today. A VPN hides the names from your provider."},{"id":"proto","t":"Protocol (HTTP/2, HTTP/3)","a":["PROTOCOL"],"w":"The version of the web's language your connection uses. HTTP/3 is the newest.","y":"Newer versions load pages faster, especially on Wi-Fi and busy connections.","d":"Nothing to do."},{"id":"outage","t":"Outages","a":["OUTAGES","INTERNET OUTAGES","ROUTER OUTAGES","OUTAGES IN PERIOD","LAST OUTAGE","DOWNTIME","TIME DOWN"],"w":"Times the app couldn't reach the internet (or your router) for several checks in a row.","y":"One now and then is normal. Several a day points to a failing modem, a loose cable or a provider problem.","d":"Router fine but internet down = call your provider, and use this log as proof. Router down too = restart it and check its power and cables."},{"id":"doors","t":"Open doors (ports)","a":["OPEN DOORS","EXPOSURE"],"w":"Ports are numbered doors from the internet into your home. Normally your router keeps every one of them shut.","y":"An open door leads straight to a device inside: a camera, a network drive, a PC. Criminals scan for open doors around the clock.","d":"Close the ones you don't need: turn off UPnP and delete port forwards in the router's settings."},{"id":"upnp","t":"UPnP","a":["UPNP"],"w":"A router feature that lets any device in the house open doors to the internet by itself, without asking you.","y":"A hacked smart gadget or bad program can quietly open your network to the outside.","d":"Turn it off in the router unless a game console really needs it."},{"id":"gpc","t":"Do-not-sell signal (GPC)","a":["DO-NOT-SELL"],"w":"Global Privacy Control: a signal your browser can send asking every website not to sell or share your personal data.","y":"In California, Colorado and a growing list of states, websites must legally honor it.","d":"Firefox, Brave and DuckDuckGo have it built in. For Chrome or Edge, add the DuckDuckGo or Privacy Badger extension."},{"id":"cookies","t":"Third-party cookies","a":["3RD-PARTY COOKIES"],"w":"Cookies set by companies other than the site you're on, mostly advertising trackers.","y":"They follow you from site to site and build a profile of what you read, watch and buy.","d":"Block third-party cookies in your browser's privacy settings; it rarely breaks anything."},{"id":"passkey","t":"Passkeys","a":["PASSKEYS"],"w":"A replacement for passwords: you sign in with your fingerprint, face or device PIN instead.","y":"There's nothing to steal or type into a fake site, so passkeys can't be phished or leaked.","d":"Say yes when Google, Apple, Microsoft, Amazon or your bank offers you a passkey."},{"id":"wifi","t":"Wi-Fi signal","a":["SIGNAL","WI-FI"],"w":"How strong the router's Wi-Fi is where this computer sits.","y":"A weak signal means slower speeds, higher ping and dropouts, even when the internet itself is fine.","d":"Over 60% is good. Move closer, raise the router off the floor, or add a mesh point. A cable is always best."},{"id":"mac","t":"Router MAC address","a":["ROUTER MAC"],"w":"The router's hardware ID, set at the factory.","y":"If it changes and you didn't replace the router, another device may be pretending to be your router.","d":"Normally nothing. If it changed unexpectedly, restart the router and check its list of connected devices."},{"id":"guard","t":"VPN guard · watchdog","a":["VPN GUARD","WATCHDOG"],"w":"The app keeps rechecking your VPN and leaks in the background and warns you the moment something changes.","y":"VPNs drop quietly. Without a warning you could keep browsing on your home address without knowing.","d":"Turn it on if you rely on your VPN."},{"id":"os","t":"Operating system (Windows)","a":["WINDOWS","OPERATING SYSTEM"],"w":"The main software that runs the computer: Windows 11, Windows 10, macOS and so on.","y":"Only supported versions get security fixes. Windows 10 stopped getting them in October 2025, so every new hole stays open.","d":"Stay on a supported version. On Windows 10: upgrade to Windows 11 if the PC can, or sign up for Extended Security Updates."},{"id":"uptime","t":"Started (last restart)","a":["STARTED"],"w":"When this PC last fully restarted.","y":"Many updates only finish after a restart. 'Shut down' doesn't count: Windows' Fast Startup resumes where it left off.","d":"Choose Restart (not Shut down) at least once a week, or whenever Windows asks."},{"id":"ram","t":"Memory (RAM)","a":["MEMORY"],"w":"The computer's working space for open programs and browser tabs.","y":"When it's nearly full, everything slows down and programs can freeze or crash.","d":"Close tabs and programs you aren't using. If it's always full, the computer may need more memory."},{"id":"disk","t":"Free disk space","a":["DISK C:","DISK"],"w":"How much room is left on the main drive.","y":"Below about 10% free, Windows can't install updates and slows down.","d":"Run Storage cleanup, empty the Recycle Bin, and move big photo and video folders to OneDrive or an external drive."},{"id":"upd","t":"Windows updates","a":["UPDATES"],"w":"Windows Update installs security fixes, usually once a month.","y":"Most break-ins use holes that were fixed months earlier on computers that never installed the fix.","d":"Leave automatic updates on, and restart when Windows asks."},{"id":"av","t":"Antivirus","a":["ANTIVIRUS"],"w":"Software that blocks and removes harmful programs. Microsoft Defender is built into Windows and is good.","y":"Without it, a bad download or email attachment can run unchecked.","d":"Keep Microsoft Defender on (or one other well-known antivirus). Never run two at once: they fight each other."},{"id":"fw","t":"Firewall","a":["FIREWALL"],"w":"Windows' own filter that stops other computers from connecting to programs on this PC.","y":"On public Wi-Fi, or if a gadget at home gets hacked, it keeps other devices away from your files.","d":"Keep it on for all networks (private, public and work)."},{"id":"bl","t":"Drive lock (BitLocker / Device encryption)","a":["DRIVE LOCK"],"w":"Scrambles everything on the drive so it can only be read after you sign in.","y":"Without it, anyone who steals the laptop (or gets an old drive) can read your files just by plugging the drive into another computer.","d":"Turn it on and save the recovery key in your Microsoft account when Windows asks."},{"id":"boot","t":"Secure Boot · TPM","a":["BOOT · TPM"],"w":"Secure Boot only lets trusted software start the PC. The TPM is a security chip that keeps keys safe (BitLocker and Windows 11 need it).","y":"Together they stop malware that tries to load before Windows starts, where antivirus can't see it.","d":"Both should be on. They're switched on in the PC's UEFI (BIOS) setup; the box's hover note has the steps."},{"id":"hvci","t":"Memory integrity (core isolation)","a":["MEMORY INTEGRITY"],"w":"A Windows shield that walls off the core of Windows so malware can't tamper with it.","y":"It blocks a class of advanced attacks, including ones that use old, flawed drivers.","d":"Windows Security → Device security → Core isolation → Memory integrity: on. If an old device stops working, update its driver."},{"id":"clk","t":"Clock","a":["CLOCK"],"w":"Compares this PC's time with internet time.","y":"A wrong clock breaks secure websites (certificate errors), sign-in codes and the times in your logs.","d":"Settings → Time & language → Date & time → Set time automatically: on, then Sync now."},{"id":"pin","t":"Windows Hello PIN","a":["HELLO PIN"],"w":"Signing in with a PIN, your face or a fingerprint instead of your Microsoft password.","y":"A Hello PIN only works on this one PC, so someone who learns it can't use it anywhere else. Typing your account password is riskier.","d":"Settings → Accounts → Sign-in options → PIN (Windows Hello): set one up."},{"id":"dhealth","t":"Drive health","a":["DRIVE HEALTH"],"w":"The drive's own self-check for wear and failing parts.","y":"Drives often warn before they die. Anything other than healthy means your files are at risk.","d":"If it warns: copy your files somewhere else today, then replace the drive."},{"id":"backup","t":"Backup","a":["BACKUP"],"w":"A second copy of your files: OneDrive, Windows Backup, or an external drive.","y":"Ransomware, a dead drive, a spilled drink or a stolen laptop can wipe out photos and documents for good.","d":"Back up Desktop, Documents and Pictures to OneDrive, plus an external-drive copy now and then."},{"id":"startup","t":"Startup apps","a":["STARTUP APPS"],"w":"Programs that start by themselves when you sign in.","y":"Too many slow the PC down, and ones you don't recognize can be adware or worse.","d":"Settings → Apps → Startup: switch off anything you don't need or don't recognize."},{"id":"gpu","t":"Graphics driver","a":["GRAPHICS DRIVER","GRAPHICS"],"w":"The software that runs the computer's graphics chip.","y":"Old graphics drivers cause crashes and freezes, and now and then have security holes.","d":"Windows Update → Advanced options → Optional updates, or the maker's app (NVIDIA App, AMD Software, Intel Driver & Support Assistant)."},{"id":"browser","t":"Web browser","a":["BROWSER","THIS BROWSER"],"w":"The program you use for websites: Edge, Chrome, Safari or Firefox.","y":"Most scams start in the browser, and browsers fix security holes almost every week.","d":"Keep automatic updates on and restart the browser when it shows an update button."},{"id":"private","t":"Private window","a":["PRIVATE WINDOW"],"w":"A browser window that forgets your history and cookies when you close it.","y":"It only hides your browsing from other people using this computer. Websites, your provider and your employer still see it.","d":"Use it on shared or borrowed computers. For privacy from your provider, use a VPN."},{"id":"fp","t":"What websites can see about your device","a":["PROCESSOR","DISPLAY","WINDOW","NETWORK HINT","POWER","BROWSER FINGERPRINT · XENO-SIGNATURE"],"w":"Details any website can read without asking: processor cores, memory, screen size, battery, connection type and more.","y":"Put together, they make a 'fingerprint' that can recognize your browser even after you clear cookies.","d":"Nothing needed for most people. Brave, Safari and Firefox (strict mode) blur some of these details."},{"id":"conn","t":"Connection","a":["CONNECTION"],"w":"How this device reaches the internet: Wi-Fi or a cable, and whether it goes through a VPN.","y":"A cable is faster and steadier than Wi-Fi. A VPN changes the address websites see.","d":"For video calls and games, plug in a cable when you can. Keep the VPN on when you use public Wi-Fi."},{"id":"adblock","t":"Ad & scam blocker","a":["AD & SCAM BLOCKER"],"w":"A browser add-on that blocks ads, trackers and fake download buttons.","y":"Many scams arrive as ads: fake \"your PC is infected\" pop-ups, fake support phone numbers and fake download buttons.","d":"Add uBlock Origin Lite (Chrome, Edge) or uBlock Origin (Firefox). Brave has one built in."}];
+  // web page only: the Windows app never sees this
+  GLOSS.push({ id: 'relay', t: 'iCloud Private Relay', a: ["PUBLIC IP · APPLE'S RELAY, NOT YOUR HOUSE'S"], w: "An Apple feature (part of paid iCloud+) that sends Safari's traffic through two relays, so websites see a relay's address instead of your home's.", y: "It is not a VPN: your other apps can still show your home address.", d: "Fine to leave on. To hide your address in every app, use a VPN app." });
   const map = new Map(); GLOSS.forEach(g => g.a.forEach(a => map.set(a, g)));
   const byId = new Map(GLOSS.map(g => [g.id, g]));
   const SEL = 'dt, label, h2, h3, th, .g-read small, .grade label';
