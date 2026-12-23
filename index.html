@@ -1003,7 +1003,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
       </article>
       <div id="b-tools"></div>
       <p class="note" id="bStartNote" style="padding:0 .2rem">Want every gauge and chart? Press <b>Advanced</b> at the top right. To choose which view opens first, open <b>⚙ Settings</b>.</p>
-      <p class="note" style="padding:0 .2rem">Free general information. It can miss things, and it comes with no guarantee. <button class="tlink" data-win="terms">Good to know before you use this</button></p>
+      <p class="note" style="padding:0 .2rem">Free general information. It can miss things, and it comes with no guarantee. <button class="tlink" data-win="terms">Good to know before you use this</button><br><span id="pageVer"></span></p>
     </div>
   </main>
 
@@ -1604,7 +1604,10 @@ Nets.unlearnRelay();
    30 days in case you come back. Same rule as the Windows app. */
 /* Answers that belong to one home: yours, or the one you're visiting (kept with that visit).
    parts = steps with several companies, skipped = steps you decided against, later = put off, known = warnings you know about */
-const VERSION = '2026-12-23d';
+// The same number as the Windows and Mac apps, always shown with the date.
+// The date is this page's own; a letter behind it (…-23b) is for more than one change on a day and shows only in problem reports.
+const VERSION = '1.0.2', BUILT = '2026-12-23e';
+const versionText = () => { const [y, m, d] = BUILT.split('-').map(x => parseInt(x)); return `Version ${VERSION} · ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`; };
 const Kept = {
   home: {},
   get(k) {
@@ -4084,15 +4087,16 @@ const Win = {
   report() {
     return `<p class="lead">This opens a form on the page's GitHub site, in a new tab. You write it there, and nothing is sent until you post it.</p>`
       + `<div class="verd warn"><b class="warn">! Everybody can read what you post</b><p>Leave out passwords, internet addresses, and the names of your devices and Wi-Fi. Look at a screenshot closely before you add it: this page shows your address.</p></div>`
-      + `<p>The page fills in only this for a problem: <b>${esc(this.about())}, page of ${VERSION}</b>.</p><p>You need a free GitHub account. Don't have one? Then tell the person who sent you this page.</p>`
+      + `<p>The page fills in only this for a problem: <b>${esc(this.about())}, page version ${VERSION} (${BUILT})</b>.</p><p>You need a free GitHub account. Don't have one? Then tell the person who sent you this page.</p>`
       + `<div class="wbtns"><a class="btn hot" href="${esc(this.issue('problem'))}" target="_blank" rel="noopener">Something's wrong ↗</a><a class="btn" href="${esc(this.issue('idea'))}" target="_blank" rel="noopener">I have an idea ↗</a></div>`;
   },
   issue(k) {
     const q = k === 'idea' ? { labels: 'enhancement', body: 'What would you like the page to do?\n\n\nHow would it help you?\n\n' }
-      : { labels: 'bug', body: `What went wrong? What did you do, and what did you see?\n\n\nWhat did you expect instead?\n\n\n${this.about()}, page of ${VERSION}\n` };
+      : { labels: 'bug', body: `What went wrong? What did you do, and what did you see?\n\n\nWhat did you expect instead?\n\n\n${this.about()}, page version ${VERSION} (${BUILT})\n` };
     return 'https://github.com/mikeiem/Lock-It-Down/issues/new?' + new URLSearchParams(q);
   },
   init() {
+    $('#pageVer').textContent = versionText();
     $('#btnWinClose').onclick = () => this.close();
     $('#win').addEventListener('click', e => {
       if (e.target.id === 'win') return this.close();
