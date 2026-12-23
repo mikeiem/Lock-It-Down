@@ -549,7 +549,7 @@ html.basic #grid,html.basic #mnav,html.basic #ticker,html.basic #banner,html.bas
 html.basic .hstats{margin-left:auto}
 html.basic #bgc{opacity:.45}
 html.basic #top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-html.basic .hbtns>.btn:not(#btnHelp):not(#btnSettings){display:none}
+html.basic .hbtns>.btn:not(#btnHelp):not(#btnSettings):not(.sos){display:none}
 html.basic .brand .sub .asub{display:none}
 html.basic .brand .sub .bsub{display:inline}
 html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start}
@@ -614,6 +614,63 @@ html.basic #p-tools .ph .code{display:none}
 .startmode label{cursor:pointer;display:flex;gap:.4rem;align-items:center}
 .startmode .note{flex-basis:100%}
 p.startmode{display:block}
+/* Scam check, first hour, I pasted something, do this next, report */
+#win .ovbox{width:min(56rem,92vw)}
+#win .pb{font-size:1rem}
+#win .lead{font-size:1rem;margin:0 0 1rem;color:var(--tx)}
+#win p{font-size:.95rem}
+#win ul{margin:.3rem 0 0 1.2rem;color:var(--mu);font-size:.95rem;line-height:1.6}
+#win ul b,#win p b{color:var(--tx)}
+#win p b.ok,#win b.ok{color:var(--gr)}#win b.warn,#win p.warn{color:var(--am)}#win b.bad{color:var(--rd)}#win b.info{color:var(--cy)}#win b.mu{color:var(--mu)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--ln2)}
+.q b{display:block;font-size:1rem;color:#f0fdff;line-height:1.35}
+.q span{font-size:.9rem;color:var(--mu)}
+.yn{display:flex;gap:.4rem}
+.yn .btn{min-width:4rem;text-align:center}
+.verd{border:1px solid var(--ln);background:rgba(60,242,255,.04);padding:.75rem 1rem;margin-top:1rem}
+.verd>b{font-size:1.1rem}
+.verd.bad{border-color:var(--rd)}.verd.warn{border-color:var(--am)}.verd.ok{border-color:var(--gr)}
+#win .verd p{color:var(--tx);margin-top:.35rem}
+.wbtns,.wlinks{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.9rem}
+.wlinks{margin-top:.55rem}
+.wfoot{justify-content:space-between;font-size:.9rem}
+.nx{border:1px solid var(--ln);background:rgba(60,242,255,.04);padding:1rem 1.2rem}
+.nx small,.bnext small{font:700 .78rem var(--mono);letter-spacing:.1em;color:var(--cy)}
+.nx h3{font:700 1.3rem/1.35 var(--sans);color:#f0fdff;margin:.35rem 0}
+.nx h3.warn{color:var(--am)}.nx h3.bad,.nx h3.crit{color:var(--rd)}
+#win .nx .nxhow{color:var(--tx);font-size:1.02rem;white-space:pre-line}
+.bnext{grid-column:1/-1;display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--ln);background:rgba(60,242,255,.05);padding:.65rem .9rem}
+.bnext[hidden]{display:none}
+.bnext b{display:block;font-size:1.08rem;color:#f0fdff;line-height:1.35}
+.bnext>div{flex:1 1 16rem;min-width:0}
+.kn{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between;padding:.35rem 0;font-size:.95rem;color:var(--mu)}
+.kn b{color:var(--tx)}
+#bKnown:empty{display:none}#bKnown{grid-column:1/-1}
+/* steps with several companies */
+.parts{display:grid;gap:.45rem;margin-top:.5rem}
+.part{display:flex;flex-wrap:wrap;gap:.4rem .8rem;justify-content:space-between;align-items:center;border:1px solid var(--ln2);padding:.45rem .6rem}
+.part>div:first-child{flex:1 1 15rem;min-width:0}
+.part b{display:block;text-decoration:none!important}
+.part.set{opacity:.75}
+.part>div>span{display:block;color:var(--mu)}
+.pbtn{display:flex;gap:.35rem;flex-wrap:wrap}
+.skipp{margin-top:.6rem}
+.skipp .btn{margin-top:.35rem}
+.pi.skip,.bi.skip{opacity:.7}
+.pi .sk{display:none;font:800 .66rem var(--mono);letter-spacing:.1em;padding:.06rem .32rem;border:1px solid;flex:none;margin-left:auto;color:var(--mu)}
+.pi.skip .imp{display:none}.pi.skip .sk{display:inline-block}
+.bi.skip>div>b::after{content:"  – skipped";color:var(--mu);font-size:.8rem;letter-spacing:.1em}
+.bi.done .part b::after{content:none}
+.helpnow{display:flex;flex-wrap:wrap;gap:.5rem}
+/* Intel Feed settings */
+html.notk #ticker{display:none!important}
+#tk{font-size:var(--tks,.88rem)}
+#ticker{height:max(2.1rem,calc(var(--tks,.88rem)*2.1))}
+html.basic.tkb #ticker{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#02090f}
+html.basic.tkb #app{padding-bottom:4rem}
+@media (max-width:700px){.q{grid-template-columns:minmax(0,1fr)}.wbtns .btn{flex:1 1 auto;text-align:center}}
+/* room for the two extra buttons beside the warning banner (the keys are in Help and the tooltips) */
+@media (min-width:1600px) and (max-width:2300px){html:not(.basic) .hbtns kbd{display:none}html:not(.basic) .hbtns .btn{padding-left:.6rem;padding-right:.6rem}}
 /* Settings window */
 /* DNS guide */
 .dg{max-width:52rem}
@@ -702,6 +759,8 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       <div><label>DEFENSE</label><b id="hdrScore">--%</b></div>
     </div>
     <nav class="hbtns">
+      <button class="btn sos" data-win="scam" title="A strange call, message or offer? A few questions, then a plain answer (key C)">Scam?</button>
+      <button class="btn sos" data-win="hour" title="Scammed or hacked? What to do in the first hour (key E)">Hacked?</button>
       <button class="btn" id="btnReport">⎙ Report<kbd>X</kbd></button>
       <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
       <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
@@ -812,7 +871,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
             <div class="bigpct" id="scPct">--%</div>
             <div class="rank" id="scRank">ANALYZING…</div>
             <div class="note">Ticks in <b>Defense Protocols</b> plus live readings of your internet and browser.</div>
-            <div class="subh" style="margin-top:.3rem">BIGGEST WINS NEXT</div>
+            <div class="subh" style="margin-top:.3rem">BIGGEST WINS NEXT <button class="btn small" data-win="next" title="One thing at a time, the biggest risk first (key N)">Do this next</button></div>
             <ul class="wins" id="wins"></ul>
           </div>
         </div>
@@ -869,7 +928,9 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div class="bmeter"><small>MUST-DOS DONE</small><b id="bCount">–</b><div class="bbar"><i id="bBar" style="width:0"></i></div><p class="bmnote" id="bMustNote"></p></div>
           <div class="bmeter" title="Every row on the right with a ✓ ! ✕ or ? in front. The page re-checks them by itself."><small>AUTOMATIC CHECKS</small><b id="bAuto">–</b><div class="bbar"><i id="bAutoBar" style="width:0"></i></div><p class="bmnote" id="bAutoNote"></p></div>
         </div>
+        <div class="bnext" id="bNext" hidden></div>
         <ul class="bissues" id="bIssues"></ul>
+        <div id="bKnown"></div>
       </div>
     </article>
     <div class="bcol">
@@ -896,6 +957,10 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <dl class="bnet" id="bChecked"></dl>
           <p class="note bkey">✓ checked and fine · ! worth a look · ✕ fix now · ? can't tell yet. While this page is open it re-checks by itself: the internet every few seconds, the scam filter every 10 minutes, open doors every 4 hours and when your address changes, this browser and router flaws daily. A web page can't see the devices on your network, your router's log or this computer's security settings.</p>
         </div>
+      </article>
+      <article class="panel" id="b-sos">
+        <div class="ph"><h2>SOMETHING FEELS WRONG?</h2><span class="sub">Nothing you answer is saved</span></div>
+        <div class="pb helpnow"><button class="btn" data-win="scam">Is this a scam?</button><button class="btn" data-win="hour">I was scammed or hacked</button><button class="btn" data-win="paste">I pasted something</button></div>
       </article>
       <div id="b-tools"></div>
       <p class="note" id="bStartNote" style="font-size:.85rem;padding:0 .2rem">Want every gauge and chart? Press <b>Advanced</b> at the top right. To choose which view opens first, open <b>⚙ Settings</b>.</p>
@@ -926,6 +991,12 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-DNS</span><h2>BLOCK SCAM &amp; MALWARE SITES</h2><span class="sub">For every device in the house · about 10 minutes</span><span class="acts"><button class="btn small" id="btnDgClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb"><div class="dg" id="dgBody"></div></div>
+  </article>
+</div>
+<div class="overlay" id="win" role="dialog" aria-modal="true" aria-label="Help">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code" id="winCode"></span><h2 id="winTitle"></h2><span class="acts"><button class="btn small" id="btnWinClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb"><div class="dg" id="winBody" style="max-width:none"></div></div>
   </article>
 </div>
 <div class="overlay" id="fixes" role="dialog" aria-modal="true" aria-label="What to fix">
@@ -984,6 +1055,20 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
           <div class="setrow"><button class="btn small" id="setSave">⇩ Save a backup</button><button class="btn small" id="setLoad">⇧ Load a backup</button></div>
         </section>
         <section class="setsec">
+          <h3>INTEL FEED: THE LINE AT THE BOTTOM</h3>
+          <div class="setrow"><label><input type="checkbox" id="setTk"> Show it</label></div>
+          <div class="setrow"><label><input type="checkbox" id="setTkBasic"> Also in Basic</label></div>
+          <div class="setrow"><label>Speed: slow <input type="range" id="setTkSpeed" min="30" max="150" step="10"> fast</label></div>
+          <div class="setrow"><label>Text size: small <input type="range" id="setTkSize" min="80" max="150" step="5"> large</label></div>
+          <div class="setrow"><label><input type="checkbox" id="setTkStill"> Don't scroll: show one line at a time</label></div>
+          <div class="setrow"><label><input type="checkbox" id="setTkKev"> Hacker Watch: router and camera flaws criminals use now (CISA)</label></div>
+          <div class="setrow"><label><input type="checkbox" id="setTkTips"> Safety tips</label></div>
+        </section>
+        <section class="setsec">
+          <h3>WARNINGS YOU TURNED OFF</h3>
+          <div id="setKnown"></div>
+        </section>
+        <section class="setsec">
           <h3>ALERTS</h3>
           <p class="note">A web page can't send email or text alerts, and it only watches while it's open. When something turns red, the banner and the browser tab's title change, and the sound alarm (above) plays if the internet drops.</p>
         </section>
@@ -1031,6 +1116,8 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
       <dl>
         <dt>Password check</dt><dd>your password never leaves this page. Only the first 5 characters of its scrambled fingerprint go to Have I Been Pwned</dd>
         <dt>Email check</dt><dd>the address you type goes to XposedOrNot, which looks it up in known data breaches</dd>
+        <dt>Scam check and Do this next</dt><dd>your answers go nowhere. What you tick, skip or put off is saved only in this browser</dd>
+        <dt>Report a problem</dt><dd>opens a public form on GitHub in a new tab, with only your browser and system filled in. Nothing is sent until you post it</dd>
         <dt>Website check</dt><dd>the website name you type goes to Cloudflare, which says whether it's on its danger list</dd>
       </dl>
 
@@ -1050,11 +1137,15 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub"><span class="keyhint">Press Esc or ? to close</span></span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right<span class="keyhint"> (or the <kbd>V</kbd> key)</span>. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
+      <p class="startmode"><button class="btn small" data-win="next">Do this next</button> <button class="btn small" data-win="scam">Is this a scam?</button> <button class="btn small" data-win="hour">Scammed or hacked?</button> <button class="btn small" data-win="paste">I pasted something</button> <button class="btn small" data-win="report">Report a problem</button></p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <p class="startmode"><b>One tab at a time:</b> opening Lock It Down in a second tab or window stops the first one, so two copies can't undo each other's ticks or both run a speed test. The stopped one has a <b>Use it here</b> button.</p>
       <div class="keys">
         <div><kbd>?</kbd> or <kbd>H</kbd><span>Show / hide this help</span></div>
         <div><kbd class="gt" style="cursor:default">abc</kbd><span>Dotted-underlined words: point at them (or tap) to see what they are, why they matter and what to do</span></div>
+        <div><kbd>N</kbd><span>Do this next: one thing at a time, the biggest risk first</span></div>
+        <div><kbd>C</kbd><span>Is this a scam? A few questions, then a plain answer</span></div>
+        <div><kbd>E</kbd><span>Emergency: scammed or hacked, what to do in the first hour</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
         <div><kbd>⚙</kbd><span>Settings: start view, startup screen, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
         <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
@@ -1093,7 +1184,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bootScreen')) === false) d
         (5 characters of a password's hash), <b>XposedOrNot</b> (an email address you choose to check), Google/Cloudflare <b>STUN</b> servers (the WebRTC leak check; ipwho.is is then asked who owns any second address it finds), and <b>GitHub</b> (CISA's list of security holes criminals are using, about once a day). Your ticks, plan speed, test history and which network is your home are saved only in this browser.</p>
       <p><b>About the numbers.</b> A web page can't send real “ping” packets, so Vital Signs times a tiny secure web request to each relay — a little higher than a raw ping,
         but it shows drops, spikes and outages just as well. A speed test uses roughly 1–2 GB of data on a gigabit line; it runs by itself once a day (untick <b>auto daily</b> in Warp Core to stop that). A web page can't see your router's own log or other
-        devices on your network — that's what the Network Tester app is for.</p>
+        devices on your network — the free <a href="https://github.com/mikeiem/Lock-It-Down-Mac" target="_blank" rel="noopener">Lock It Down for Mac ↗</a> can (Apple silicon, macOS 14 or newer).</p>
       <p><b>Best results:</b> Chrome or Edge on a PC or Mac, plugged in by cable for the speed test. Safari works too (a few machine details are hidden by Safari for privacy).</p>
     </div>
   </article>
@@ -1158,7 +1249,8 @@ const Alerts = {
   set(id, level, text, go, tip) {
     if (!LV_RANK[level]) this.items.delete(id); else this.items.set(id, { level, text, go, tip });
     Banner.update();   // only called at run time, after Banner exists
-  }
+  },
+  shown() { return [...this.items].filter(([id]) => !Known.quiet(id)); }   // without the warnings you said you know about
 };
 async function fetchT(url, opts = {}, ms = 6000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -1468,6 +1560,46 @@ Nets.unlearnRelay();
    look like a VPN, Lock It Down tests THIS network (its address, open doors, speed) and keeps your plan
    speed, checklist ticks, router, speed tests and outages apart: the visit gets its own, remembered for
    30 days in case you come back. Same rule as the Windows app. */
+/* Answers that belong to one home: yours, or the one you're visiting (kept with that visit).
+   parts = steps with several companies, skipped = steps you decided against, later = put off, known = warnings you know about */
+const VERSION = '2026-12-23';
+const Kept = {
+  home: {},
+  get(k) {
+    if (Visit.on) return Visit.d[k] && typeof Visit.d[k] === 'object' ? Visit.d[k] : (Visit.d[k] = {});
+    return this.home[k] || (this.home[k] = store.get(k, {}));
+  },
+  save(k) { if (Visit.on) Visit.save(); else store.set(k, this.home[k] || {}); }
+};
+/* "I know": a warning you can't or don't want to fix right now is kept quiet, not solved. A real outage still warns. */
+const Known = {
+  GROUP: { bloat: 'slow', plan: 'slow', outages: 'slow', degraded: 'slow', dns: 'dns', kev: 'kev' },
+  WHAT: {
+    slow: { b: "I know it's slow", n: 'Slow internet', d: 14, t: 'Slow speed, lag and short drops stay quiet for 2 weeks. A real outage still warns.' },
+    dns: { b: "Don't warn me about this", n: 'No scam filter', d: 0, t: "Not every provider lets you change this. Your browser's own protection keeps working." },
+    kev: { b: 'My router is up to date', n: 'Attacks on my router brand', d: 30, t: 'Quiet for 30 days.' }
+  },
+  of(id) { return this.WHAT[this.GROUP[id]]; },
+  has(group) { const u = Kept.get('known')[group]; return u === 0 || u > Date.now(); },   // 0 = until you turn it back on
+  quiet(id) { return !!this.GROUP[id] && this.has(this.GROUP[id]); },
+  say(id) {
+    const g = this.GROUP[id], w = this.WHAT[g]; if (!w) return;
+    Kept.get('known')[g] = w.d ? Date.now() + w.d * 864e5 : 0; Kept.save('known');
+    Log.add(`Quiet from now on: <b>${esc(w.n)}</b>${w.d ? ' until ' + this.day(g) : ''}. ⚙ Settings turns it back on.`, 'info'); this.changed();
+  },
+  back(g) { delete Kept.get('known')[g]; Kept.save('known'); Log.add(`Warnings are back on: <b>${esc(this.WHAT[g]?.n || g)}</b>.`, 'info'); this.changed(); },
+  day(g) { return new Date(Kept.get('known')[g]).toLocaleDateString([], { month: 'short', day: 'numeric' }); },
+  list() { return Object.keys(this.WHAT).filter(g => this.has(g)); },
+  html() {
+    return this.list().map(g => `<div class="kn"><span><b>${esc(this.WHAT[g].n)}</b>: ${Kept.get('known')[g] ? 'quiet until ' + this.day(g) : 'you turned this warning off'}</span><button class="btn small" data-knownback="${g}">Turn back on</button></div>`).join('');
+  },
+  changed() { Banner.update(); Basic.tick(); Settings.known(); Win.refresh(); }
+};
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-known]'), b = e.target.closest('[data-knownback]');
+  if (k) { e.preventDefault(); Known.say(k.dataset.known); } else if (b) Known.back(b.dataset.knownback);
+});
+
 const Visit = {
   on: false, d: store.get('visit', null),   // { key, name, at, plan, router, done, time, speed }
   enter(o) {
@@ -2566,11 +2698,15 @@ const PROTOCOLS = [
     { id: 'a-unique', w: 3, t: 'A different password for every account', why: "When one site is breached, criminals try that email + password everywhere ('credential stuffing').", how: 'Start with email, bank, Amazon, Apple/Google/Microsoft. Use the leak checker (center) to test old favorites.' },
     { id: 'a-2fa', w: 3, t: 'Two-step verification on email, bank & big accounts', why: 'Even a stolen password is useless without the second step. Your email is the master key — protect it first.', how: 'Prefer passkeys or an authenticator app over text messages. Turn it on in each account\'s security settings.', links: [L('2FA Directory', 'https://2fa.directory/')] },
     { id: 'a-freeze', w: 3, t: 'Credit frozen (Equifax, Experian, TransUnion)', why: 'Stops anyone opening loans or cards in your name. Free in the US, and you can lift it in minutes.', how: 'Create an account at each bureau and freeze. Do your spouse and parents too.', links: [L('Equifax', 'https://www.equifax.com/personal/credit-report-services/credit-freeze/'), L('Experian', 'https://www.experian.com/freeze/center.html'), L('TransUnion', 'https://www.transunion.com/credit-freeze')] },
+    { id: 'a-gov', w: 2, t: "Claim your Social Security, E-Verify and IRS accounts before a criminal does", why: "With your Social Security number, a criminal can file your taxes, take a job in your name or redirect your benefits.", how: "Do these three yourself, so nobody can do them as you. All are free. Your spouse and parents need their own." },
+    { id: 'a-kids', w: 2, t: "Your kids' identity protected", why: "Nobody checks a child's Social Security number for years, so a thief can use it for a long time unseen.", how: "Do both for each child. Have the birth certificate, the Social Security card and your own ID ready." },
     { id: 'a-passkey', w: 2, t: 'Passkeys wherever offered', why: "Passkeys can't be phished, guessed or leaked in a breach.", how: 'Google, Microsoft, Apple, Amazon, PayPal and many banks support them: Account → Security → Passkeys.' },
     { id: 'a-hibp', w: 2, t: 'Email checked at Have I Been Pwned', why: 'Shows which breaches exposed your data, so you know which passwords to change.', how: 'Search your email address and turn on free notifications for future breaches.', links: [L('haveibeenpwned.com', 'https://haveibeenpwned.com/')] },
     { id: 'a-sim', w: 2, t: 'Phone carrier PIN / SIM-swap protection', why: 'SIM-swap thieves move your phone number to their phone to receive your bank codes.', how: 'T-Mobile: SIM Protection & Account Takeover Protection. Verizon: Number Lock. AT&T: Wireless Account Lock. Set an account PIN.' },
     { id: 'a-recovery', w: 2, t: 'Recovery email & phone are current', why: "If you get locked out, an old recovery number means you can't get back in — but a thief might.", how: 'Check recovery options in your Google, Microsoft and Apple accounts. Save backup codes somewhere safe.' },
     { id: 'a-alerts', w: 1, t: 'Bank & card alerts for every transaction', why: 'Fraud caught the same day is easy to reverse.', how: 'In each bank/card app: Alerts → every purchase, every transfer, every login from a new device.' },
+    { id: 'a-broker', w: 2, t: "Transfer lock on your brokerage accounts", why: "A thief can open an account in your name at another firm and have your investments moved there.", how: "Turn on the lock at each firm where you have investments. You can still trade, and you can take it off when you want to move money." },
+    { id: 'a-title', w: 1, t: "Free title fraud alert for your home", why: "A scammer can forge a deed, then sell or borrow against your house. Paid-off homes, rentals and empty land are hit most.", how: "Sign up with the county where the house is. Warning sign: your property tax or water bill stops coming." },
     { id: 'a-checkup', w: 1, t: 'Run the Google / Microsoft / Apple security checkups', why: 'Finds forgotten devices, old app access and weak settings in a few minutes.', how: 'Remove devices and apps you no longer use.', links: [L('Google Security Checkup', 'https://myaccount.google.com/security-checkup'), L('Microsoft security', 'https://account.microsoft.com/security')] }
   ] },
   { id: 'home', name: 'PHONE & HOME', axis: 'PHONE & HOME', items: [
@@ -2584,6 +2720,85 @@ const PROTOCOLS = [
     { id: 'h-public', w: 1, t: 'Careful on public Wi-Fi', why: 'Fake hotspots can impersonate a café or hotel network.', how: "Use your phone's hotspot or a reputable VPN when traveling; never click through certificate warnings." }
   ] }
 ];
+
+/* A step that is really several: one for each company, ticked on its own. x = the words on the "doesn't apply" button (none: it always applies). */
+const DONT = "I don't use this";
+const PARTS = {
+  'a-checkup': [
+    { id: 'google', n: 'Google', u: 'https://myaccount.google.com/security-checkup', x: DONT, h: 'Go through each item. Remove devices and apps you no longer use.' },
+    { id: 'microsoft', n: 'Microsoft', u: 'https://account.microsoft.com/security', x: DONT, h: 'Look at your recent sign-ins, and turn on two-step verification.' },
+    { id: 'apple', n: 'Apple', u: 'https://account.apple.com', x: DONT, h: 'Check your trusted phone numbers, and remove devices you no longer have.' }],
+  'a-freeze': [
+    { id: 'equifax', n: 'Equifax', u: 'https://www.equifax.com/personal/credit-report-services/credit-freeze/', h: 'Make a free account and freeze your credit.' },
+    { id: 'experian', n: 'Experian', u: 'https://www.experian.com/help/credit-freeze/', h: 'Choose the free security freeze, not a paid "lock".' },
+    { id: 'transunion', n: 'TransUnion', u: 'https://www.transunion.com/credit-freeze', h: 'Choose the free credit freeze.' }],
+  'a-gov': [
+    { id: 'ssa', n: 'my Social Security', u: 'https://www.ssa.gov/myaccount/', x: 'Not for me', h: 'Make your own account. You sign in with Login.gov or ID.me and need a photo ID. Then nobody can open it as you and redirect your benefits.' },
+    { id: 'everify', n: 'E-Verify Self Lock', u: 'https://www.e-verify.gov/employees/mye-verify', x: 'Not for me', h: 'Press CREATE ACCOUNT there. It makes a free "USCIS online account" with your email and a password, also for citizens. Then turn on Self Lock in myE-Verify, so nobody can use your number to get a job. Starting a new job yourself? Unlock it first.' },
+    { id: 'irs', n: 'IRS Identity Protection PIN', u: 'https://www.irs.gov/ippin', x: 'Not for me', h: 'A 6-digit PIN, new each year. Without it, nobody can file a tax return with your number. Keep it with your tax papers: you need it to file.' }],
+  'a-kids': [
+    { id: 'freeze', n: 'Freeze their credit', u: 'https://consumer.ftc.gov/articles/how-protect-your-child-identity-theft', x: 'No kids under 16', h: 'Free for children under 16, at all three bureaus. The FTC explains how. From 16 on they ask for it themselves.' },
+    { id: 'irs', n: 'Get them an IRS PIN', u: 'https://www.irs.gov/ippin', x: 'No kids', h: 'A parent asks for it with Form 15227 or at an IRS office (look under "If you can\'t enroll online"). It comes by mail in 4 to 6 weeks.' }],
+  'a-broker': [
+    { id: 'fidelity', n: 'Fidelity', u: 'https://www.fidelity.com/security/overview', x: DONT, h: 'Log in, open your security settings and turn on Money transfer lock (also called Money Transfer Lockdown). Turn it off for a moment when you move money yourself.' },
+    { id: 'schwab', n: 'Charles Schwab', u: 'https://www.schwab.com/contact-us', x: DONT, h: 'By phone: ask to block outgoing account transfers ("ACATS"). Ask whether the block ends by itself, and put that day in your calendar.' },
+    { id: 'vanguard', n: 'Vanguard', u: 'https://investor.vanguard.com/trust-security', x: DONT, h: 'Log in, open your security profile and turn on Outgoing transfer lock. You can still move money to your own bank.' },
+    { id: 'other', n: 'Another firm', u: 'https://www.finra.org/rules-guidance/key-topics/customer-account-transfers', x: DONT, h: 'Search its website for "transfer lock", or call and ask to block outgoing account transfers ("ACATS").' }],
+  'a-title': [
+    { id: 'county', n: "Find my county's alert", u: 'https://www.google.com/search?q=county+recorder+free+property+fraud+alert', x: "I don't own a home", h: "Add your county's name to the search, and pick the county's own website. You usually need your name and the parcel number from your property tax bill." }],
+  'a-sim': [
+    { id: 'tmobile', n: 'T-Mobile', u: 'https://www.t-mobile.com/support/plans-features/sim-protection', h: 'T-Life app → Manage → gear → Security → SIM Protection: on. Then add Port Out Protection to each line, under Manage add-ons.' },
+    { id: 'verizon', n: 'Verizon', u: 'https://www.verizon.com/support/knowledge-base-309293/', h: 'My Verizon app → Me (or Account) → edit profile and settings → Security: turn on SIM Protection and Number Lock. You need both.' },
+    { id: 'att', n: 'AT&T', u: 'https://www.att.com/support/article/wireless/000102016/', h: 'AT&T app → person icon → Wireless account lock → swipe to lock.' },
+    { id: 'other', n: 'Another carrier', u: 'https://www.fcc.gov/cell-phone-fraud', h: 'Call them and ask for SIM-swap protection, port-out protection and an account PIN.' }]
+};
+const ONE_IS_ENOUGH = ['a-sim'];   // most people have one phone company
+const Parts = {
+  // a step ticked as a whole counts as all of them
+  state(step, p) { return Kept.get('parts')[step + ':' + p.id] || (Protocols.done[step] ? '1' : ''); },
+  // the IRS closes its online PIN tool every year from mid-November to mid-January
+  irsClosed(d = new Date()) { const m = d.getMonth() + 1, x = d.getDate(); return m === 12 || m === 11 && x >= 16 || m === 1 && x < 16; },
+  rests(step, p) { return step === 'a-gov' && p.id === 'irs' && !this.state(step, p) && this.irsClosed(); },
+  open(step) { return ONE_IS_ENOUGH.includes(step) && PARTS[step].some(p => this.state(step, p) === '1') ? [] : PARTS[step].filter(p => !this.state(step, p)); },
+  note(step) {
+    const all = PARTS[step], open = this.open(step); if (Protocols.done[step] || !open.length || open.length === all.length) return '';
+    const n = all.filter(p => this.state(step, p) === '1').length;
+    return `${n ? n + ' done · ' : ''}still to do: ${open.map(p => p.n).join(' and ')}`;
+  },
+  set(step, id, v) {
+    const k = Kept.get('parts'), all = PARTS[step]; if (!all?.some(p => p.id === id)) return;
+    if (Protocols.done[step]) all.forEach(p => { k[step + ':' + p.id] = this.state(step, p); });   // was ticked as a whole: write each one down first
+    if (v) k[step + ':' + id] = v; else delete k[step + ':' + id];
+    Kept.save('parts');
+    const got = p => k[step + ':' + p.id];   // what is written down, whatever the step's own tick says
+    const done = ONE_IS_ENOUGH.includes(step) && all.some(p => got(p) === '1') || all.every(got); if (done !== !!Protocols.done[step]) { this.keep = true; Protocols.mark(step, done); this.keep = false; } else Protocols.redraw();
+  },
+  clear(step) { const k = Kept.get('parts'); PARTS[step].forEach(p => delete k[step + ':' + p.id]); Kept.save('parts'); },
+  html(step) {
+    if (!PARTS[step]) return '';
+    return '<div class="parts">' + PARTS[step].map(p => {
+      const s = this.state(step, p), key = step + ':' + p.id;
+      return `<div class="part${s ? ' set' : ''}"><div><b>${s === '1' ? '<span class="ok">✓</span> ' : s === '0' ? '<span class="mu">–</span> ' : ''}${esc(p.n)}</b><span>${esc(p.h)}${this.rests(step, p) ? ' <span class="info">The IRS tool is closed until mid-January.</span>' : ''}</span><a href="${esc(p.u)}" target="_blank" rel="noopener">Open ${esc(/^(Find|Freeze|Get|Another)/.test(p.n) ? 'the page' : p.n)}</a></div>`
+        + `<div class="pbtn">${s ? `<button class="btn small" data-part="${key}" data-v="">Undo</button>` : `<button class="btn small hot" data-part="${key}" data-v="1" aria-label="Done: ${esc(p.n)}">Done</button>${p.x ? `<button class="btn small" data-part="${key}" data-v="0" aria-label="${esc(p.x)}: ${esc(p.n)}">${esc(p.x)}</button>` : ''}`}</div></div>`;
+    }).join('') + '</div>';
+  }
+};
+// "This step isn't for me": counts as dealt with, but doesn't raise the score
+const Skips = {
+  has(id) { return !Protocols.done[id] && !!Kept.get('skipped')[id]; },
+  html(id) {
+    if (Protocols.done[id]) return '';
+    const ok = OK_WHEN[id];
+    return this.has(id) ? `<p class="skipp"><span class="mu">You skipped this step.</span> <button class="btn small" data-skip="${id}" data-v="">Put it back on my list</button></p>`
+      : `<p class="skipp">${ok ? `<b>When skipping is OK:</b> ${esc(ok)}<br>` : ''}<button class="btn small" data-skip="${id}" data-v="1">Skip it: I accept the risk</button></p>`;
+  },
+  set(id, on) { const k = Kept.get('skipped'); if (on) k[id] = Date.now(); else delete k[id]; Kept.save('skipped'); Protocols.redraw(); Score.update(); Banner.update(); Win.refresh(); }
+};
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-part]'), s = e.target.closest('[data-skip]');
+  if (p) { const [step, id] = p.dataset.part.split(':'); Parts.set(step, id, p.dataset.v); Win.refresh(); }
+  else if (s) Skips.set(s.dataset.skip, !!s.dataset.v);
+});
 
 /* Router brands: where each setting lives. A web page can't tell what router someone has,
    so they pick it; the choice is saved in this browser. Menu names vary by model and
@@ -2911,6 +3126,7 @@ const Protocols = {
   // when each item was ticked (ms). Ticks from before dates were kept count from the first visit that sees them.
   // After 6 months Basic asks for a quick "still done?" check, like the Windows app.
   homeTime: store.get('protTime', {}), STALE_DAYS: 183,
+  handled(id) { return !!this.done[id] || Skips.has(id); },
   stale(id) { return !!this.done[id] && Date.now() - (this.time[id] || Date.now()) > this.STALE_DAYS * 864e5; },
   stillDone() {
     const ids = Object.keys(this.done).filter(id => this.stale(id)); ids.forEach(id => { this.time[id] = Date.now(); });
@@ -2941,12 +3157,12 @@ const Protocols = {
     const where = { router: 'your router', pc: "your computer's settings", acct: 'your accounts', home: 'your phones and smart devices' }[p.id];
     const intro = `<p class="pintro">This page <b>can't see inside ${where}</b>, so everything starts unticked. Check each item (<b>▸ how</b> shows where) and tick the ones already done. MUST · SHOULD · NICE = how much it matters.</p>`;
     $('#pbody').innerHTML = Visit.note("ticks here are for this home only; yours are kept for when you're back.") + consoles + intro + '<ul class="plist">' + p.items.map(it => `
-      <li class="pi ${this.done[it.id] ? 'done' : ''}" id="pi-${it.id}">
+      <li class="pi ${this.done[it.id] ? 'done' : Skips.has(it.id) ? 'skip' : ''}" id="pi-${it.id}">
         <button class="hex" role="checkbox" aria-checked="${!!this.done[it.id]}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
-        <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span></div>
+        <div class="pt"><div class="pt1" data-how="${it.id}"><b>${esc(it.t)}</b><span class="imp w${it.w}">${prio(it.w)}</span><span class="dn">✓ DONE</span><span class="sk">SKIPPED</span></div>
           <p class="why">${esc(it.why)} <span class="mu">▸ how</span></p>
           <p class="ev" data-ev="${it.id}" hidden></p>
-          <div class="how" hidden>${esc(howText(it))}${it.id === 'r-dns' ? ' <button class="btn small hot" data-dnsguide>Step-by-step guide ›</button>' : ''}${Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}</div></div>
+          <div class="how" hidden>${esc(howText(it))}${it.id === 'r-dns' ? ' <button class="btn small hot" data-dnsguide>Step-by-step guide ›</button>' : ''}${PARTS[it.id] ? Parts.html(it.id) : Router.links(it).length ? '<br>' + Router.links(it).map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('') : ''}${it.id === 'c-paste' ? '<br><button class="btn small" data-win="paste">I already pasted something ›</button>' : ''}${Skips.html(it.id)}</div></div>
       </li>`).join('') + '</ul>';
     const sel = $('#selRouter');
     if (sel) sel.addEventListener('change', () => {
@@ -2962,17 +3178,27 @@ const Protocols = {
     $$('#pbody .pt1, #pbody .why').forEach(el => el.addEventListener('click', () => { const h = el.closest('.pt').querySelector('.how'); h.hidden = !h.hidden; }));
     this.renderTabs();
   },
+  // draws the list again, with the open how-to boxes still open
+  redraw() {
+    const open = $$('#pbody .pi').filter(li => !li.querySelector('.how').hidden).map(li => li.id);
+    this.show(this.tab); open.forEach(id => { const li = document.getElementById(id); if (li) li.querySelector('.how').hidden = false; });
+    Basic.renderMust();
+  },
+  mark(id, on) { if (!!this.done[id] !== on) this.toggle(id); this.redraw(); },
   toggle(id) {
     this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
+    if (PARTS[id]) { if (!this.done[id] && !Parts.keep) Parts.clear(id); queueMicrotask(() => this.redraw()); }
+    if (this.done[id] && Kept.get('skipped')[id]) { delete Kept.get('skipped')[id]; Kept.save('skipped'); }
     if (this.done[id]) this.time[id] = Date.now(); else delete this.time[id];
     this.save();
     const li = $('#pi-' + id); if (li) { li.classList.toggle('done', !!this.done[id]); li.querySelector('.hex').setAttribute('aria-checked', String(!!this.done[id])); }
     if (this.done[id]) Sound.tone(880, .08, 'triangle', .04);
-    this.renderTabs(); Score.update(); Basic.renderMust();
+    if (li) { li.classList.toggle('skip', Skips.has(id)); const sk = li.querySelector('.skipp'); if (sk) sk.hidden = !!this.done[id]; }
+    this.renderTabs(); Score.update(); Basic.renderMust(); Win.refresh();
   },
   // What the page measured itself, shown under the matching checklist item.
   refreshEvidence() {
-    $$('#pbody .ev').forEach(p => { const e = Evidence.for(p.dataset.ev); p.hidden = !e; if (e) p.innerHTML = lv(e[0], esc(e[1])); });
+    $$('#pbody .ev').forEach(p => { const e = Evidence.for(p.dataset.ev) || (PARTS[p.dataset.ev] && Parts.note(p.dataset.ev) ? ['info', Parts.note(p.dataset.ev)] : null); p.hidden = !e; if (e) p.innerHTML = lv(e[0], esc(e[1])); });
   },
   renderTabs() { $$('#ptabs .tab').forEach((b, k) => { const pc = this.pct(PROTOCOLS[k]); b.querySelector('span').textContent = pc + '%'; b.querySelector('.bar i').style.width = pc + '%'; }); },
   focus(id) {
@@ -3025,7 +3251,7 @@ const Score = {
     $('#scPct').textContent = total + '%'; $('#hdrScore').textContent = total + '%';
     const rank = total < 20 ? ['WIDE-OPEN SPECIMEN', 'warn'] : total < 40 ? ['TARGET-RICH ENVIRONMENT', 'warn'] : total < 60 ? ['SHIELDS RISING', 'warn'] : total < 80 ? ['FORTIFIED', 'ok'] : total < 95 ? ['LOCKED DOWN', 'ok'] : ['UNBREACHABLE', 'ok'];
     $('#scRank').textContent = rank[0]; $('#scRank').className = 'rank ' + rank[1];
-    const todo = PROTOCOLS.flatMap(p => p.items.map(i => ({ ...i, cat: p.name }))).filter(i => !Protocols.done[i.id]).sort((a, b) => b.w - a.w || (b.top || 0) - (a.top || 0));   // top: scam & phishing rules lead the picks
+    const todo = PROTOCOLS.flatMap(p => p.items.map(i => ({ ...i, cat: p.name }))).filter(i => !Protocols.handled(i.id)).sort((a, b) => b.w - a.w || (b.top || 0) - (a.top || 0));   // top: scam & phishing rules lead the picks
     const pickd = [], cats = new Set();
     for (const i of todo) { if (pickd.length >= 3) break; if (!cats.has(i.cat) || todo.length < 6) { pickd.push(i); cats.add(i.cat); } }
     for (const i of todo) { if (pickd.length >= 3) break; if (!pickd.includes(i)) pickd.push(i); }
@@ -3053,11 +3279,11 @@ const Banner = {
     }
   },
   update() {
-    const list = [...Alerts.items].map(([id, a]) => ({ ...a, id }));   // live link problems are added in front, so an outage heads the list
+    const list = Alerts.shown().map(([id, a]) => ({ ...a, id }));   // live link problems are added in front, so an outage heads the list
     // live link problems: computed fresh every time
     if (Monitor.outage) list.unshift({ level: 'crit', text: `Internet down ${fmtDur(Date.now() - Monitor.outage.start)}`, tip: 'No relay is answering — check the router and modem lights', go: '#p-tele', title: 'UPLINK LOST' });
     else if (Monitor.offline()) list.unshift({ level: 'crit', text: 'No network connection', tip: 'This computer reports no network connection', go: '#p-tele', title: 'ADAPTER OFFLINE' });
-    else if (Monitor.samples >= 2) { const deg = Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
+    else if (Monitor.samples >= 2) { const deg = !Known.quiet('degraded') && Monitor.degraded(); if (deg) list.unshift({ level: 'warn', text: 'Link degraded', tip: deg, go: '#p-tele' }); }
     list.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
     Watch.onBanner(list);
     this.list = list; Fixes.render();
@@ -3066,7 +3292,7 @@ const Banner = {
       if (Monitor.samples < 2) return this.set('cal', 'CALIBRATING SENSORS', 'Establishing uplink…');
       const o = Monitor.overall(Monitor.win * 60000);
       // the automatic checks are all fine; the must-dos are the user's part, so say how many are left
-      const musts = Basic.musts().flatMap(g => g.items), left = musts.filter(i => !Protocols.done[i.id]).length;
+      const musts = Basic.musts().flatMap(g => g.items), left = musts.filter(i => !Protocols.handled(i.id)).length;
       return this.set('ok', 'ALL SYSTEMS NORMAL', esc(`${o?.avg != null ? 'avg ' + fmtMs(o.avg) + ' · ' : ''}no problems found${left ? ` · ${left} must-do${left === 1 ? '' : 's'} still to tick` : ''} · watching ${fmtDur(Date.now() - S.started)}`));
     }
     const worst = list[0].level;
@@ -3410,6 +3636,214 @@ const KEV = {
   tips() { return this.data ? this.data.items.filter(x => this.days(x.d) <= 120).slice(0, 5).map(x => [`HACKER WATCH: CISA says criminals are exploiting ${x.v} ${x.p} (listed ${x.d}). Own one? Update its firmware today.`, x.id ? 'https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(x.id) : 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog']) : []; }
 };
 
+/* =====================================================================
+   HELP WHEN IT COUNTS — one window, five uses: is this a scam, the first hour
+   after a scam, "I pasted something", do this next, and report a problem.
+   The words match the Mac app. Nothing answered here is saved or sent.
+   ===================================================================== */
+const SCAM = [
+  ['first', 'Did they contact you first?', "A call, text, email, pop-up or message you weren't expecting."],
+  ['pay', 'Do they want gift cards, crypto, cash, gold or a wire transfer?', "Or money sent with a payment app, to somebody you don't know."],
+  ['code', 'Do they want a code, a password or a PIN?', '"Read me the number we just texted you."'],
+  ['control', 'Do they want to see your screen, or have you install or paste something?', '"I\'ll connect to your computer and fix it."'],
+  ['safe', 'Should you move your money to keep it safe, or for a sure profit?', '"Your account was hacked, move it here." "You can\'t lose."'],
+  ['secret', 'Should you keep it a secret, or stay on the line?', '"Don\'t tell the bank." "Don\'t hang up."'],
+  ['hurry', 'Is it urgent, or did you win something?', 'An arrest, a bill, a locked account, a prize.'],
+  ['known', 'Is it somebody you know, with a new number or suddenly in need of money?', 'Voices and video can be faked now.']
+];
+function scamAnswer(a) {
+  const y = k => a[k] === true;
+  if (y('pay') || y('code') || y('safe') || y('secret') || y('control') && y('first')) return { v: 'scam', lv: 'bad', t: 'Stop. This is how a scam works.', l: [
+    "Hang up, or close the message. You don't have to be polite, and you don't have to explain.",
+    y('pay') && 'No real company, bank, court or government office takes gift cards, crypto, gold or cash by courier.',
+    y('code') && 'A code is the key to your account. Nobody who is allowed in needs it from you.',
+    y('control') && 'Apple, Microsoft and your bank never call to fix your computer.',
+    y('safe') && 'A bank never asks you to move money to keep it safe, and nobody can promise a profit.',
+    y('secret') && 'Only a thief wants you to keep it secret. Tell somebody you trust now.'].filter(Boolean) };
+  if (y('control') || y('known') || y('hurry')) return { v: 'likely', lv: 'warn', t: "This could well be a scam. Don't do anything yet.", l: [
+    "Hang up or don't answer. Wait ten minutes: a real problem is still there then.",
+    y('known') ? 'Call the person back on the number you always used. Ask something only they know, or your family code word.'
+      : 'Call the company yourself, on a number from your card, a bill or its real website. Never one from the message.'] };
+  if (Object.keys(a).length < SCAM.length) return { v: 'none', lv: 'mu', t: 'Answer what you can', l: [] };
+  // never green: no list of questions can prove that somebody is honest
+  return y('first') ? { v: 'careful', lv: 'info', t: 'No clear sign of a scam. Still, check first.', l: ["Don't click or call back from the message. Open the app or type the website yourself, or use a number you already have."] }
+    : { v: 'nosign', lv: 'info', t: 'None of the usual signs.', l: ["That doesn't prove it's honest. If something feels wrong, ask somebody you trust before you pay or sign."] };
+}
+const HOUR = [
+  ['Call your bank or card company', 'Use the number on the back of your card, never one from a message, a pop-up or a search. Say you were scammed, and ask them to stop or reverse the payment.', []],
+  ['Change your email password', 'Email first: with it, a thief can reset all the others. Use a device you trust, not the one that may be hacked. Then change your bank and other important passwords.',
+    [['Google', 'https://myaccount.google.com/security'], ['Microsoft', 'https://account.microsoft.com/security'], ['Apple', 'https://account.apple.com']]],
+  ['Get your recovery plan', "Only if somebody used your name, your Social Security number or your accounts. IdentityTheft.gov is the government's free site. Press Get Started, not the login: you say what happened, and it makes a step-by-step plan and the letters you need. There is no account to make first; it offers you one at the end.", [['IdentityTheft.gov', 'https://www.identitytheft.gov/']]],
+  ['Report it', 'To the FTC and to the FBI. If you sent money, report it to the FBI today: the sooner they know, the better the chance to get it back.', [['ReportFraud.ftc.gov', 'https://reportfraud.ftc.gov/'], ['FBI: ic3.gov', 'https://www.ic3.gov/']]],
+  ['Freeze your credit', "At all three bureaus, if you haven't yet. It's free, and it stops new loans and cards in your name.", PARTS['a-freeze'].map(p => [p.n, p.u])],
+  ['Lock your government accounts', 'If somebody may have your Social Security number. Make these accounts yourself, before a thief makes them as you. The IRS tool is closed from mid-November to mid-January. How each one works is in the checklist, under ACCOUNTS.', PARTS['a-gov'].map(p => [p.n, p.u])]
+];
+/* Do this next: one thing at a time, the usual ways people lose money or accounts first, speed last. */
+const Next = {
+  ORDER: ['rtc', 'vpn', 'h-scam', 'a-2fa', 'c-paste', 'a-pm', 'a-unique', 'os', 'c-update', 'browser', 'tls', 'c-av', 'a-freeze', 'c-backup', 'c-enc', 'r-admin', 'r-remote', 'kev', 'r-fw', 'r-wpa', 'h-update', 'a-sim', 'a-recovery', 'dns', 'r-dns', 'c-fw', 'a-hibp', 'h-lock', 'h-codeword', 'a-gov', 'exposure', 'r-ports', 'r-upnp', 'c-browser', 'a-broker', 'a-passkey', 'a-kids'],
+  LAST: ['bloat', 'plan', 'outages'],
+  SAME: { dns: 'r-dns', exposure: 'r-ports', os: 'c-update', browser: 'c-browser', tls: 'c-browser', kev: 'r-fw' },   // a warning that says the same as a step
+  TIME: { 'h-scam': 5, 'c-paste': 2, 'a-freeze': 10, 'c-backup': 10, 'c-enc': 5, 'a-gov': 15, 'a-kids': 15, 'a-title': 10, 'r-guest': 15, 'r-fw': 10, 'h-codeword': 2, 'c-remove': 10, 'h-printer': 10 },
+  BITE: {   // too big for one sitting
+    'a-pm': 'Today only this: pick one (Bitwarden is free; Apple, Google and Microsoft have one built in) and save your email password in it.',
+    'a-unique': 'Today only this: give your email a new password that you use nowhere else. Tomorrow your bank, and then one a day.',
+    'a-2fa': 'Today only this: your email. Open its security page and turn on two-step verification. Your bank comes next time.',
+    'a-passkey': 'Today only this: add a passkey to one account, your Google, Apple or Microsoft one.',
+    'h-cams': 'Today only this: one camera or doorbell. Open its app, give it a new password and turn on two-step sign-in.',
+    'h-update': 'Today only this: your own phone. iPhone: Settings → General → Software Update → Automatic Updates. Android: Settings → System update. The rest of the family next time.',
+    'h-lock': 'Today only this: your own phone. A passcode of 6 digits or more, and Find My turned on.'
+  },
+  WPS: "Open your router's settings, look under Wi-Fi (Wireless) for WPS, and turn it off.",
+  all() {
+    const out = [], covered = new Set(Known.has('dns') ? ['r-dns'] : []);
+    for (const [id, a] of Alerts.shown()) {
+      if (this.SAME[id]) covered.add(this.SAME[id]);
+      out.push({ id: '!' + id, key: id, alert: id, lv: a.level, t: PLAIN_ALERT[id] || a.text, why: '', how: PLAIN_FIX[id] || a.tip || '', go: a.go });
+    }
+    for (const g of PROTOCOLS) for (const it of g.items) {
+      if (Protocols.done[it.id] || Skips.has(it.id) || covered.has(it.id)) continue;
+      const why = Basic.isMac() && EXPLAIN_MAC[it.id] || EXPLAIN[it.id]?.p || it.why, base = { key: it.id, step: it.id, w: it.w, lv: 'info', why };
+      const part = PARTS[it.id] && Parts.open(it.id).find(p => !Parts.rests(it.id, p));
+      if (PARTS[it.id] && !part) continue;   // what is left can't be done today
+      if (part) out.push({ ...base, id: it.id + ':' + part.id, part, t: it.id === 'a-title' ? it.t : `${it.t}: ${part.n}`, how: part.h, links: [{ t: 'Open ' + part.n, u: part.u }] });
+      else out.push({ ...base, id: it.id, bite: !!this.BITE[it.id], t: it.t, how: this.BITE[it.id] || howText(it) || this.WPS, links: Router.links(it) });
+    }
+    const rank = n => n.lv === 'bad' || n.lv === 'crit' ? 0 : this.LAST.includes(n.key) ? 9000 : this.ORDER.includes(n.key) ? 100 + this.ORDER.indexOf(n.key) : n.alert ? 1000 : 2000 - n.w;
+    return out.map((n, i) => [rank(n), i, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  },
+  list() { const l = Kept.get('later'), now = Date.now(); return this.all().filter(n => !(l[n.id] > now)); },
+  waiting() { const l = Kept.get('later'), now = Date.now(); return this.all().filter(n => l[n.id] > now).length; },
+  minutes(n) { return this.TIME[n.step || n.alert] || 5; },
+  off(id, days) {   // until the morning of that day, not to the minute
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days);
+    const l = Kept.get('later'); for (const k of Object.keys(l)) if (l[k] <= Date.now()) delete l[k];
+    l[id] = d.getTime(); Kept.save('later');
+  },
+  back() { const l = Kept.get('later'); Object.keys(l).forEach(k => delete l[k]); Kept.save('later'); }
+};
+const Win = {
+  cur: null, ans: {}, count: 0, from: null,
+  TITLE: { scam: ['?', 'IS THIS A SCAM?'], hour: ['SOS', 'SCAMMED OR HACKED? THE FIRST HOUR'], paste: ['RUN', 'I PASTED SOMETHING, OR RAN SOMETHING'], next: ['NEXT', 'DO THIS NEXT'], report: ['MSG', 'REPORT A PROBLEM OR AN IDEA'] },
+  open(k) {
+    if (!this.TITLE[k]) return;
+    if (!this.cur) this.from = document.activeElement;
+    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety']) $('#' + id).classList.remove('show');
+    this.cur = k; this.count = 0; if (k === 'scam') this.ans = {};
+    $('#winCode').textContent = 'ZΞ-' + this.TITLE[k][0]; $('#winTitle').textContent = this.TITLE[k][1]; $('#win').setAttribute('aria-label', this.TITLE[k][1]);
+    this.html = ''; this.render(); $('#win').classList.add('show'); $('#win .ovbox').scrollTop = 0; $('#btnWinClose').focus();
+  },
+  close() { this.cur = null; $('#win').classList.remove('show'); try { this.from?.focus(); } catch { } },
+  refresh() { if (this.cur === 'next') this.render(); },
+  render() {
+    const html = this[this.cur](); if (html === this.html) return;
+    this.html = html; $('#winBody').innerHTML = html; if (this.cur === 'scam') this.answer();
+  },
+  link: ([t, u]) => `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`,
+  step: (n, t, body) => `<li><h4>${esc(t)}</h4>${body}</li>`,
+
+  scam() {
+    return `<p class="lead">Think of the call, the message or the offer. One yes can be enough. Nothing you answer is saved.</p><div class="qs">`
+      + SCAM.map(([id, t, h]) => `<div class="q" role="group" aria-label="${esc(t)}"><div><b>${esc(t)}</b><span>${esc(h)}</span></div><div class="yn"><button class="btn" data-q="${id}" data-a="1" aria-pressed="false">Yes</button><button class="btn" data-q="${id}" data-a="0" aria-pressed="false">No</button></div></div>`).join('')
+      + `</div><div class="verd" id="scamOut" aria-live="polite"></div><div class="wbtns"><button class="btn" data-win="hour" id="scamPaid">I already paid or told them</button><button class="btn" id="scamAgain">Start over</button></div>`;
+  },
+  answer() {
+    $$('#winBody [data-q]').forEach(b => { const on = this.ans[b.dataset.q] === (b.dataset.a === '1'); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('hot', on); });
+    const r = scamAnswer(this.ans), o = $('#scamOut'); o.className = 'verd ' + r.lv;
+    o.innerHTML = `<b class="${r.lv}">${r.v === 'scam' ? '✕ ' : r.v === 'likely' ? '! ' : ''}${esc(r.t)}</b>${r.l.map(x => `<p>${esc(x)}</p>`).join('')}`;
+    $('#scamPaid').classList.toggle('hot', r.v === 'scam');
+  },
+
+  hour() {
+    return `<p class="lead"><b class="warn">! Is somebody in this computer right now, or did you let a caller in?</b> Turn off Wi-Fi first, or pull the network cable. Then do the steps below on your phone, with Wi-Fi off there too.</p>`
+      + '<ol class="dgsteps">' + HOUR.map(([t, x, l]) => `<li><h4>${esc(t)}</h4><p>${esc(x)}</p>${l.length ? `<div class="wlinks">${l.map(this.link).join('')}</div>` : ''}</li>`).join('') + '</ol>'
+      + `<div class="verd warn"><b class="warn">! Beware of "helpers"</b><p>Anyone who calls and offers to get your money back for a fee is a scammer, too. No bank or police officer asks you to move money to a "safe" account.</p></div>`
+      + '<div class="wbtns"><button class="btn" data-win="paste">I pasted or ran something</button><button class="btn" data-win="scam">Is this a scam?</button></div>';
+  },
+
+  paste() {
+    const mac = Basic.isMac();
+    const look = {
+      mac: `<p><b>On a Mac:</b></p><ul><li>System Settings → General → <b>Login Items &amp; Extensions</b>: switch off what you don't know.</li><li>Finder → Applications, sorted by <b>Date Added</b>: is there an app you didn't add?</li><li>System Settings → General → <b>Device Management</b> (or Profiles): there should be nothing you didn't put there.</li></ul><p>The free <a href="https://github.com/mikeiem/Lock-It-Down-Mac" target="_blank" rel="noopener">Lock It Down for Mac ↗</a> does this check for you.</p>`,
+      win: `<p><b>On a Windows PC:</b></p><ul><li>Settings → Apps → <b>Startup</b>: switch off what you don't know.</li><li>Settings → Apps → <b>Installed apps</b>, sorted by install date: remove what you didn't add. Look for AnyDesk, TeamViewer or ScreenConnect.</li></ul>`
+    };
+    const safe = {
+      mac: `<p><b>On a Mac:</b> run a free scan with Malwarebytes, and restart. Did you type your Mac's password when it asked, or did a scan find something? The only sure way is to erase the Mac and put your files back from a backup made before that day. Change the Mac's password in any case.</p>`,
+      win: `<p><b>On a Windows PC:</b> Windows Security → Virus &amp; threat protection → Scan options → <b>Microsoft Defender Antivirus (offline scan)</b>. It restarts the PC and takes about 15 minutes. If a scan finds something, the only sure way is Settings → System → Recovery → <b>Reset this PC</b> → Remove everything, and your files back from a backup made before that day.</p>`
+    };
+    const both = o => mac ? o.mac + o.win : o.win + o.mac;
+    return `<p class="lead">A website or a caller had you paste a line into Run, PowerShell or Terminal, or open a file? Do these in order.</p><ol class="dgsteps">`
+      + `<li><h4>Cut the thief off</h4><p>Turn off Wi-Fi now, or pull the network cable. This page stays readable without the internet: just don't close it.</p></li>`
+      + `<li><h4>See what it left</h4>${both(look)}<p><b>These thieves often take what they want in a minute and leave nothing behind.</b> So even when you find nothing: do step 3.</p></li>`
+      + `<li><h4>New passwords, from your phone or another computer</h4><p>Not on this computer: it may still be watching. In this order:</p><ol class="rsteps"><li>Email first: with it, a thief can reset all the others.</li><li>Your bank, cards and investments.</li><li>Apple, Google and Microsoft.</li><li>Your password manager's main password.</li><li>Then the rest, the ones with your card saved first.</li></ol>`
+      + `<p>In each account, also choose "Sign out of all devices". Thieves copy the sign-in itself, and a new password alone doesn't always stop that.</p><p class="warn">! Do you have cryptocurrency on this computer? Move it to a new wallet, made on another device, today.</p></li>`
+      + `<li><h4>Make the computer safe again</h4><p>Turn the internet back on for this.</p>${both(safe)}<div class="wlinks">${this.link(['Malwarebytes', 'https://www.malwarebytes.com/'])}</div></li></ol>`
+      + '<div class="wbtns"><button class="btn" data-win="hour">Money or accounts gone? The first hour</button></div>';
+  },
+
+  next() {
+    const l = Next.list(), n = l[0], wait = Next.waiting(), top = this.count ? `<b class="ok">✓ ${this.count} done just now.</b> Stop whenever you like: the rest waits.` : 'One thing at a time, the biggest risk first. Doing one a day is fine.';
+    const back = wait ? `<button class="btn small" data-nx="back">Show the ${wait} I put off</button>` : '';
+    if (!n) return `<p class="lead">${top}</p><div class="verd ok"><b class="ok">✓ ${wait ? 'Nothing else for now.' : 'Nothing left to do. The page keeps checking.'}</b></div><div class="wbtns">${back}</div>`;
+    const ev = n.step && Evidence.for(n.step), bad = n.lv === 'bad' || n.lv === 'crit', b = [];
+    if (n.alert) {
+      if (n.alert === 'dns' && !DnsCheck.vpn) b.push('<button class="btn hot" data-dnsguide>Show me step by step</button>');
+      if (n.alert === 'rtc' && S.leakWho && n.lv !== 'crit') b.push('<button class="btn hot" data-nx="leakvpn">My VPN\'s</button><button class="btn hot" data-nx="leakhome">My home internet\'s</button>');
+      if (n.alert === 'vpn') b.push('<button class="btn" data-nx="vpnoff">Stop warning me</button>');
+      if (Known.of(n.alert)) b.push(`<button class="btn" data-known="${n.alert}" title="${esc(Known.of(n.alert).t)}">${esc(Known.of(n.alert).b)}</button>`);
+      if (n.go) b.push(`<button class="btn" data-nx="go" data-go="${esc(n.go)}">Show me where ›</button>`);
+    } else if (n.part) {
+      b.push('<button class="btn hot" data-nx="part" data-v="1">I did it</button>'); if (n.part.x) b.push(`<button class="btn" data-nx="part" data-v="0">${esc(n.part.x)}</button>`);
+    } else {
+      if (n.bite) b.push('<button class="btn hot" data-nx="today" title="It comes back tomorrow for the next one">Done for today</button>');
+      b.push(`<button class="btn${n.bite ? '' : ' hot'}" data-nx="did">${n.bite ? 'All of them are done' : 'I did it'}</button>`);
+      if (n.step === 'r-dns') b.push('<button class="btn" data-dnsguide>Step-by-step guide</button>');
+    }
+    b.push(`<button class="btn" data-nx="not" title="Comes back ${bad ? 'tomorrow' : 'in 3 days'}">Not now</button>`);
+    return `<p class="lead">${top}</p><div class="nx" data-id="${esc(n.id)}"><small>ABOUT ${Next.minutes(n)} MINUTES</small><h3 class="${n.lv === 'info' ? '' : n.lv}">${n.lv === 'info' ? '' : LV[n.lv] + ' '}${esc(n.t)}</h3>${n.why ? `<p>${esc(n.why)}</p>` : ''}<p class="nxhow">${esc(n.how)}</p>${ev && ev[0] !== 'ok' ? `<p>${lv(ev[0], esc(ev[1]))}</p>` : ''}${n.links?.length ? `<div class="wlinks">${n.links.map(x => this.link([x.t, x.u])).join('')}</div>` : ''}</div>`
+      + `<div class="wbtns">${b.join('')}</div><div class="wbtns wfoot">${l.length > 1 ? `<span class="mu">${l.length - 1} more after this</span>` : ''}${back}</div>`;
+  },
+  doNext(b) {
+    const k = b.dataset.nx, n = Next.list()[0];
+    if (k === 'back') { Next.back(); }
+    else {
+      if (!n || $('#winBody .nx')?.dataset.id !== n.id) return this.render();   // the list changed meanwhile: show the new first one before acting on it
+      if (k === 'go') { this.close(); if (Mode.cur === 'basic') Mode.set('advanced'); setTimeout(() => jumpTo(b.dataset.go), 50); return; }
+      if (k === 'not') Next.off(n.id, n.lv === 'bad' || n.lv === 'crit' ? 1 : 3);
+      else if (k === 'today') { Next.off(n.id, 1); this.count++; }
+      else if (k === 'did') { this.count++; Protocols.mark(n.step, true); }
+      else if (k === 'part') { if (b.dataset.v === '1') this.count++; Parts.set(n.step, n.part.id, b.dataset.v); }
+      else if (k === 'vpnoff') { Nets.setGuard(false); Alerts.set('vpn', null); Leaks.run(); }
+      else if (k === 'leakvpn' || k === 'leakhome') { b.disabled = true; b.textContent = 'Checking…'; Nets.tellLeak(k.slice(4)); return; }
+    }
+    this.render(); Basic.tick(); $('#win .ovbox').scrollTop = 0; $('#btnWinClose').focus();
+  },
+
+  about() { const m = S.machine; return m ? `${m.browser || 'unknown browser'} ${m.ver || ''} on ${m.os || 'unknown system'}`.replace(/\s+/g, ' ') : 'unknown browser'; },
+  report() {
+    return `<p class="lead">This opens a form on the page's GitHub site, in a new tab. You write it there, and nothing is sent until you post it.</p>`
+      + `<div class="verd warn"><b class="warn">! Everybody can read what you post</b><p>Leave out passwords, internet addresses, and the names of your devices and Wi-Fi. Look at a screenshot closely before you add it: this page shows your address.</p></div>`
+      + `<p>The page fills in only this for a problem: <b>${esc(this.about())}, page of ${VERSION}</b>.</p><p>You need a free GitHub account. Don't have one? Then tell the person who sent you this page.</p>`
+      + `<div class="wbtns"><a class="btn hot" href="${esc(this.issue('problem'))}" target="_blank" rel="noopener">Something's wrong ↗</a><a class="btn" href="${esc(this.issue('idea'))}" target="_blank" rel="noopener">I have an idea ↗</a></div>`;
+  },
+  issue(k) {
+    const q = k === 'idea' ? { labels: 'enhancement', body: 'What would you like the page to do?\n\n\nHow would it help you?\n\n' }
+      : { labels: 'bug', body: `What went wrong? What did you do, and what did you see?\n\n\nWhat did you expect instead?\n\n\n${this.about()}, page of ${VERSION}\n` };
+    return 'https://github.com/mikeiem/Lock-It-Down/issues/new?' + new URLSearchParams(q);
+  },
+  init() {
+    $('#btnWinClose').onclick = () => this.close();
+    $('#win').addEventListener('click', e => {
+      if (e.target.id === 'win') return this.close();
+      const q = e.target.closest('[data-q]'), x = e.target.closest('[data-nx]');
+      if (q) { const v = q.dataset.a === '1'; if (this.ans[q.dataset.q] === v) delete this.ans[q.dataset.q]; else this.ans[q.dataset.q] = v; this.answer(); }
+      else if (x) this.doNext(x);
+      else if (e.target.closest('#scamAgain')) { this.ans = {}; this.answer(); $('#win .ovbox').scrollTop = 0; }
+      else if (e.target.closest('[data-dnsguide]')) this.close();
+    });
+    document.addEventListener('click', e => { const w = e.target.closest('[data-win]'); if (w) { e.preventDefault(); this.open(w.dataset.win); } });
+  }
+};
+
 // Identity / This Machine tabs (one panel's worth of room, so Identity doesn't need scrolling)
 const IdTabs = {
   cur: 'id',
@@ -3457,6 +3891,7 @@ const Fixes = {
       const b = (p.id === 'rtc' && S.leakWho && p.level !== 'crit' ? `<button class="btn small hot" data-fx="leakvpn">My VPN's</button><button class="btn small hot" data-fx="leakhome">My home internet's</button>` : '')
         + (p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-fx="dns">Show me step by step</button>' : '')
         + (p.id === 'vpn' ? '<button class="btn small" data-fx="vpnoff">Stop warning me</button>' : '')
+        + (Known.of(p.id) ? `<button class="btn small" data-known="${p.id}" title="${esc(Known.of(p.id).t)}">${esc(Known.of(p.id).b)}</button>` : '')
         + (p.go ? `<button class="btn small" data-fx="go" data-go="${esc(p.go)}">Show me where ›</button>` : '');
       return `<li class="${p.level}"><h4>${lv(p.level, '')}${esc(say)}</h4>${fix && fix !== say ? `<p>${esc(fix)}</p>` : ''}${b ? `<div class="fxb">${b}</div>` : ''}</li>`;
     }).join('') || `<li style="border-left-color:var(--gr)"><h4>${lv('ok', 'Nothing left to fix.')}</h4></li>`;
@@ -3486,7 +3921,8 @@ function clockTick() {
 function buildReport() {
   const w = S.who, t = S.trace, m = S.machine || {}, last = Speed.history[Speed.history.length - 1], o = Monitor.overall(30 * 60000), vals = Score.values();
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
-  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.done[i.id]).map(i => `<li>[${p.name}${i.w === 3 ? ' · MUST' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
+  const todo = PROTOCOLS.flatMap(p => p.items.filter(i => !Protocols.handled(i.id)).map(i => `<li>[${p.name}${i.w === 3 ? ' · MUST' : ''}] <b>${esc(i.t)}</b> — ${esc(howText(i))}</li>`)).join('');
+  const skipped = PROTOCOLS.flatMap(p => p.items.filter(i => Skips.has(i.id)).map(i => `<li>[${p.name}] ${esc(i.t)}</li>`)).join('');
   $('#report').innerHTML = `
     <h1>LOCK IT DOWN — Home Defense Report</h1><div>${new Date().toLocaleString([], T24())}${Visit.on ? ` · for the home you're visiting: ${esc(Visit.name)}` : ''}</div>
     <h2>Defense score: ${Math.round(mean(vals))}% · ${esc($('#scRank').textContent)}</h2>
@@ -3498,7 +3934,7 @@ function buildReport() {
     <h2>Speed &amp; lag</h2><table>${last ? row('Latest speed test', `${fmtMbps(last.down)} Mbps down / ${fmtMbps(last.up)} Mbps up — ${new Date(last.t).toLocaleString([], T24())}`) + row('Lag', `${fmtMs(last.idle)} idle, ${fmtMs(last.dl)} downloading, ${fmtMs(last.ul)} uploading — bufferbloat grade ${last.grade}`) + ($('#plan').value ? row('Plan', `${$('#plan').value} Mbps — delivering ${Math.round(last.down / $('#plan').value * 100)}%`) : '') : row('Latest speed test', 'none yet')}
       ${row('Live monitor', o ? `avg ${fmtMs(o.avg)}, jitter ${fmtMs(o.jit)}, loss ${o.loss.toFixed(1)}% · ${Monitor.outages.length} outage(s), ${fmtDur(Monitor.downtime())} down` : '—')}</table>
     <h2>This machine</h2><table>${row('System', esc(`${m.os || '—'} ${m.arch || ''}`))}${row('Browser', esc(`${m.browser || ''} ${m.ver || ''}`))}${row('Hardware', esc(`${m.cores || '?'} threads · ${m.gpu || 'GPU hidden'} · ${m.physW ? m.physW + '×' + m.physH : 'screen size unknown'}`))}</table>
-    <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>`;
+    <h2>Still to do</h2><ul>${todo || '<li>Nothing — every protocol complete.</li>'}</ul>${skipped ? `<h2>Skipped by choice</h2><ul>${skipped}</ul>` : ''}`;
 }
 function report() { buildReport(); Log.add('Report prepared — choose “Save as PDF” in the print window to keep it.', 'info'); setTimeout(() => window.print(), 50); }
 function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); else document.exitFullscreen?.(); }
@@ -3519,8 +3955,10 @@ const Settings = {
     $('#setSound').checked = Sound.on;
     $('#setClock24').checked = Clock24.on;
     $('#setBoot').checked = Boot.on;
+    this.known(); Ticker.fill();
     document.querySelectorAll('input[name=startMode]').forEach(r => { r.checked = r.value === store.get('startMode', 'basic'); });
   },
+  known() { const e = $('#setKnown'); if (e) e.innerHTML = Known.html() || '<p class="note">None. When a warning has an <b>I know</b> button and you press it, it shows up here, and you can turn it back on.</p>'; },
   show(on) {
     const o = $('#settings'); on = on ?? !o.classList.contains('show');
     if (on) { toggleHelp(false); this.fill(); }
@@ -3555,6 +3993,7 @@ const Settings = {
       store.set('bootScreen', e.target.checked);
       Log.add(`Startup screen ${e.target.checked ? 'ON' : 'OFF'} from the next time you open the page.`, 'info');
     });
+    Ticker.wire();
     $('#clock').onclick = () => Clock24.set(!Clock24.on);
     $('#setSave').onclick = () => Backup.save();
     $('#setLoad').onclick = () => $('#inBackup').click();
@@ -3575,7 +4014,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if ($('#fixes').classList.contains('show')) Fixes.close(); else if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if (Win.cur) Win.close(); else if ($('#fixes').classList.contains('show')) Fixes.close(); else if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // holding a key down acts once
   const k = e.key;
   if ($('.overlay.show') && !($('#help').classList.contains('show') && /^[?h]$/i.test(k))) return;   // a window is open: keys don't act on the page behind it
@@ -3586,6 +4025,7 @@ function keys(e) {
     'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'i': () => IdTabs.toggle(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
     '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
     't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
+    'n': () => Win.open('next'), 'c': () => Win.open('scam'), 'e': () => Win.open('hour'),
     'm': () => { $('#inEmail').focus(); flash('#p-tools'); },
     'a': () => Sound.toggle(), 'f': () => toggleFull(), 'v': () => Mode.set(Mode.cur === 'basic' ? 'advanced' : 'basic')
   }[k.length === 1 ? k.toLowerCase() : k];
@@ -3600,7 +4040,7 @@ function wire() {
   IdTabs.init();
   $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
-  Settings.init();
+  Settings.init(); Win.init();
   $('#btnFixClose').onclick = () => Fixes.close(); $('#fixBody').onclick = e => Fixes.act(e);
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || navigator.standalone) $('#btnFull').hidden = true;   // already full screen from the Home Screen
   $('#btnDgClose').onclick = () => DnsGuide.close();
@@ -3630,28 +4070,41 @@ function wire() {
    time instead of scrolling. Hover pauses it. */
 const Ticker = {
   i: 0, timer: 0, rt: 0,
+  o: Object.assign({ on: true, basic: false, speed: 70, size: 100, still: false, kev: true, tips: true }, store.get('ticker', {})),
   init() {
     this.base = [...TIPS].sort(() => Math.random() - .5);
-    this.tips = [...KEV.tips(), ...this.base];
+    this.pick();
     this.mq = matchMedia('(prefers-reduced-motion: reduce)');
     this.mq.addEventListener?.('change', () => this.render());
     this.w = innerWidth;
     addEventListener('resize', () => { clearTimeout(this.rt); this.rt = setTimeout(() => { if (innerWidth !== this.w) { this.w = innerWidth; this.render(); } }, 300); });
     this.render();
   },
-  refresh() { this.tips = [...KEV.tips(), ...this.base]; this.i = 0; this.render(); },
+  pick() { this.tips = [...(this.o.kev ? KEV.tips() : []), ...(this.o.tips ? this.base : [])]; this.i = 0; },
+  refresh() { this.pick(); this.render(); },
+  // the switches in Settings
+  BOX: { setTk: 'on', setTkBasic: 'basic', setTkStill: 'still', setTkKev: 'kev', setTkTips: 'tips' }, NUM: { setTkSpeed: 'speed', setTkSize: 'size' },
+  fill() { for (const [id, k] of Object.entries(this.BOX)) $('#' + id).checked = !!this.o[k]; for (const [id, k] of Object.entries(this.NUM)) $('#' + id).value = this.o[k]; },
+  wire() {
+    const save = () => { store.set('ticker', this.o); this.refresh(); };
+    for (const [id, k] of Object.entries(this.BOX)) $('#' + id).addEventListener('change', e => { this.o[k] = e.target.checked; save(); });
+    for (const [id, k] of Object.entries(this.NUM)) $('#' + id).addEventListener('input', e => { this.o[k] = +e.target.value; save(); });
+  },
   item([t, u]) { return `<a href="${esc(u)}" target="_blank" rel="noopener" title="Open ${esc(new URL(u).hostname)} in a new tab">${esc(t)}</a>`; },
   render() {
-    const tk = $('#tk'); clearInterval(this.timer);
-    if (this.mq.matches) {
+    const tk = $('#tk'), root = document.documentElement; clearInterval(this.timer);
+    root.classList.toggle('notk', !this.o.on || !this.tips.length); root.classList.toggle('tkb', !!this.o.basic);
+    root.style.setProperty('--tks', (.88 * clamp(+this.o.size || 100, 80, 150) / 100).toFixed(3) + 'rem');
+    if (!this.o.on || !this.tips.length) { tk.innerHTML = ''; return; }
+    if (this.mq.matches || this.o.still) {
       tk.classList.add('still');
       const show = () => { tk.innerHTML = this.item(this.tips[this.i++ % this.tips.length]); };
-      show(); this.timer = setInterval(show, 9000); return;
+      show(); this.timer = setInterval(() => { if (!tk.matches(':hover')) show(); }, 9000); return;
     }
     tk.classList.remove('still');
     const one = this.tips.map(t => this.item(t)).join('');
     tk.innerHTML = one + one;
-    tk.style.animationDuration = Math.max(30, tk.scrollWidth / 2 / 70) + 's';   // about 70 pixels a second
+    tk.style.animationDuration = Math.max(10, tk.scrollWidth / 2 / clamp(+this.o.speed || 70, 30, 150)) + 's';   // pixels a second
   }
 };
 /* =====================================================================
@@ -3664,6 +4117,9 @@ const Ticker = {
    (Network Tester HUD, Shared/defense-checklist.json).
    ===================================================================== */
 const EXPLAIN = {"r-admin":{"p":"The router has its own login, separate from the Wi-Fi password. Whoever knows it controls the whole home network.","g":"Anyone on your Wi-Fi (a guest, a hacked smart plug) could log in and change settings: redirect your web traffic to fake sites, open your network to the internet, or lock you out.","a":"Change it. It takes two minutes and the password manager remembers it for you."},"r-fw":{"p":"Firmware is the router's own software. Makers fix security holes with updates, and many routers can install them by themselves.","g":"Known holes stay open. Criminals scan the internet for routers with published flaws and break in automatically, often within days.","a":"Turn on automatic firmware updates (or check monthly)."},"r-remote":{"p":"Remote management lets you open the router's settings page from outside the house, over the internet.","g":"The router's login page is visible to the whole internet, where bots try passwords and known flaws day and night.","a":"Keep it off. Use the maker's app if you need to check on things while away."},"r-wpa":{"p":"WPA2 and WPA3 are the modern locks on Wi-Fi. WEP and old WPA (TKIP) are broken locks.","g":"Someone parked outside could crack the Wi-Fi in minutes and be inside your network.","a":"Use WPA2-AES or WPA3 (or the mixed WPA2/WPA3 mode)."},"r-wifipass":{"p":"The Wi-Fi password is what lets devices join. The one printed on the sticker may be guessable from the model.","g":"Everyone who ever got the password, and anyone who can guess it, can still get onto your home network.","a":"Use 4 or more random words, and change it if it's been handed out a lot."},"r-wps":{"p":"WPS is the 'press a button or type an 8-digit PIN to join' feature on many routers.","g":"On many routers the PIN can be guessed by software, which then reveals the Wi-Fi password.","a":"Turn it off. Type the password once on each device instead."},"r-upnp":{"p":"UPnP lets devices inside your home ask the router to open doors to the internet, with no questions asked.","g":"A hacked device (or bad software on a PC) can quietly open your network to the outside.","a":"Turn it off unless a game console needs it; then check ShieldsUP from time to time."},"r-ports":{"p":"Port forwarding is a permanent door from the internet to one device inside the house (a camera, a game server, a NAS).","g":"That device is reachable by anyone on the internet; if it has a flaw or weak password, it's a way in.","a":"Delete forwards you don't use; for remote access prefer the maker's app or a VPN."},"r-guest":{"p":"A guest or IoT network is a second Wi-Fi network that keeps smart gadgets apart from your computers and phones.","g":"If a cheap smart device gets hacked, it sits on the same network as your PCs and can try to reach them.","a":"Put TVs, plugs, appliances and cameras on a guest or IoT network when practical."},"r-dns":{"p":"DNS turns names like bank.com into addresses. Some DNS services also refuse to look up known scam and malware sites.","g":"No safety net when someone clicks a bad link: the scam site opens normally.","a":"Set the router's DNS to Quad9 (9.9.9.9) or Cloudflare for Families (1.1.1.2)."},"r-devices":{"p":"The router keeps a list of every device connected to your network.","g":"An unknown device (a neighbor on your Wi-Fi, or something you forgot about) could go unnoticed for a long time.","a":"Glance at the list once a month; the Network Devices tab here helps."},"r-eol":{"p":"Routers get security updates for some years. After that ('end of life') the maker stops fixing problems.","g":"New security holes are never fixed, and the router stays open to them for as long as you use it.","a":"Replace a router that no longer gets updates."},"c-update":{"p":"Windows and macOS fix security holes in their regular updates.","g":"Known holes stay open on this computer. Most break-ins use flaws that were fixed months earlier.","a":"Leave automatic updates on."},"c-paste":{"p":"A common scam shows a fake 'verify you are human' or 'fix this error' page that tells you to copy a command and paste it into Windows (Win+R) or Terminal.","g":"Pasting it runs the criminal's program with your rights: it can steal passwords and bank logins in seconds.","a":"No real website ever asks you to paste a command. Close the page."},"c-av":{"p":"Antivirus checks files and programs for known bad software. Microsoft Defender is built into Windows and is good enough.","g":"Known malware could run without anything stopping it.","a":"Keep Microsoft Defender (or one other reputable antivirus) on."},"c-enc":{"p":"Disk encryption (BitLocker on Windows, FileVault on a Mac) scrambles everything on the drive. Without your sign-in, the files are unreadable.","g":"If the computer or its drive is stolen, or thrown out without wiping, a thief can read everything on it: documents, photos, saved passwords, tax returns. They just plug the drive into another computer, no password needed.","a":"About 95% of people should turn BitLocker / FileVault on and save the recovery key somewhere safe (it's in your Microsoft or Apple account)."},"c-backup":{"p":"A backup is a second copy of your files. '3 copies, 1 away from home' survives a dead drive, ransomware, fire and theft.","g":"One failed drive, stolen laptop or ransomware attack could wipe out photos and documents for good.","a":"Use OneDrive / iCloud plus an external drive, or a backup service like Backblaze."},"c-fw":{"p":"The computer's own firewall blocks other machines from reaching programs on it.","g":"On public Wi-Fi (or if something on your home network is hacked), other devices could reach this computer directly.","a":"Keep the Windows Firewall on for all networks."},"c-memint":{"p":"Core isolation (memory integrity) and reputation-based protection are extra Windows shields that block tricks malware uses and warn about unknown downloads.","g":"Some advanced malware has an easier time, and scam downloads get fewer warnings.","a":"Turn both on unless a specific program or device stops working."},"c-std":{"p":"An administrator account can change anything on the computer. A standard account can't install programs or change system settings without asking for the admin password.","g":"If you open something bad, it gets full control of the computer instead of being stopped at a password prompt.","a":"Use a standard account day to day and keep the admin account for installs, especially for family members."},"c-browser":{"p":"The web browser is where most scams start. Updates fix holes, and an ad/scam blocker removes fake download buttons and 'your PC is infected' pop-ups.","g":"More scam ads and fake warnings get through, and old browser flaws can be used by bad sites.","a":"Keep the browser updated and add uBlock Origin (or Microsoft Edge's built-in protections)."},"c-lock":{"p":"The screen locks by itself after you step away, so someone can't just sit down and use your logged-in computer.","g":"Anyone in the house or office can read your email, open your bank tab or install something while you're away.","a":"Lock after 5–15 minutes; press Win+L when you walk away."},"c-remove":{"p":"Every program installed is something that can have security holes and needs updates.","g":"Old, forgotten programs (Java, old PDF readers, toolbars) can stay unpatched and become the way in.","a":"Uninstall what you no longer use, once or twice a year."},"c-startup":{"p":"Some programs open by themselves every time the computer starts. You can see the list and switch off what you don't need.","g":"A program that sneaked in can keep running without you noticing, and the computer may start slowly.","a":"Look through the list once, and again when the computer gets slow, shows ads, or you've installed something new."},"a-pm":{"p":"A password manager remembers a different strong password for every site, so you only remember one.","g":"Without one, people reuse passwords. When one site leaks, criminals try that password everywhere.","a":"Use the one built into your browser, Apple Passwords, or Bitwarden / 1Password."},"a-unique":{"p":"Using a different password for every account means one leak doesn't unlock the others.","g":"A leak at any one website can let criminals into your email, bank or shopping accounts.","a":"Let a password manager make a new password for each site."},"a-2fa":{"p":"Two-step verification asks for a code or a tap on your phone, as well as the password.","g":"Anyone who gets your password (from a leak or a fake login page) can walk straight into the account.","a":"Turn it on for email, banking, Apple/Google/Microsoft and shopping accounts."},"a-freeze":{"p":"A credit freeze stops anyone (including criminals) from opening new loans or cards in your name. It's free and you can lift it when you need credit.","g":"With your stolen details, someone could open accounts in your name and you'd find out months later.","a":"Freeze at all three bureaus; lift it for a day when you apply for credit."},"a-passkey":{"p":"Passkeys replace passwords with your phone's or computer's fingerprint / face / PIN. They can't be phished or leaked.","g":"You keep using passwords, which can be stolen by fake login pages.","a":"Say yes when Google, Apple, Microsoft, Amazon or your bank offers a passkey."},"a-hibp":{"p":"Have I Been Pwned is a free site that tells you which leaked databases your email address appears in.","g":"You might not know which of your passwords are already in criminals' hands.","a":"Check once, sign up for its free alerts, and change any reused password it turns up."},"a-sim":{"p":"A 'SIM swap' is when a criminal talks your phone company into moving your number to their phone, so they get your text-message codes.","g":"Someone could take over your phone number and use it to reset your email and bank passwords.","a":"Set a carrier PIN / Number Lock with your phone company."},"a-recovery":{"p":"The recovery email and phone are how you get back in if you forget a password or get hacked.","g":"If they're old or wrong, you could lose the account for good. If they belong to someone else, they could take it over.","a":"Check them on your main email, Apple/Google/Microsoft and bank accounts."},"a-alerts":{"p":"Your bank can text or email you whenever your card is used.","g":"Fraud on your card could go unnoticed until the statement arrives.","a":"Turn on alerts for every card transaction (or for anything over a small amount)."},"a-checkup":{"p":"Google, Microsoft and Apple each have a free security checkup page that walks you through your account settings.","g":"Old devices, forgotten app access or wrong recovery details may still be attached to your account.","a":"Run each checkup once a year (10 minutes)."},"h-update":{"p":"Phones and tablets get security fixes through system and app updates.","g":"Known holes stay open on the device you carry everywhere, with your email, photos and bank apps on it.","a":"Turn on automatic updates on every phone and tablet."},"h-scam":{"p":"House rules for calls, texts and emails: never give out codes, never pay with gift cards, and never click links in emails about your accounts — go to the website or app yourself.","g":"Scammers count on panic and hurry. Without agreed rules, a convincing call or a perfect-looking email can talk someone into paying, or into typing their password into a fake site.","a":"Agree the rules with the family, especially older parents and kids. Look at a real phishing email together so everyone knows the signs."},"h-lock":{"p":"A strong passcode plus Face/Touch ID protects a lost phone, and Find My lets you locate or erase it.","g":"A lost or stolen phone gives a stranger your email, photos, messages and banking apps.","a":"Use a 6+ digit passcode, Face/Touch ID and Find My on every phone."},"h-codeword":{"p":"A secret family word lets you check that a panicked call ('Grandma, I'm in jail, send money') really is family. Voices can now be faked with AI.","g":"An AI-cloned voice of a grandchild could be enough to make someone send money.","a":"Pick a word no one would guess and tell the family in person."},"h-apps":{"p":"Apps from the official App Store / Google Play are checked before they're listed. Permissions decide what an app can see.","g":"Apps from elsewhere (or with too many permissions) can steal data or spy on you.","a":"Install only from the official store and say no to permissions an app doesn't need."},"h-cams":{"p":"Cameras and doorbells are online all the time and show the inside of your home.","g":"Default passwords or old firmware can let strangers watch your cameras.","a":"Change the default password, turn on two-step login in the app, and keep updates on."},"h-printer":{"p":"Printers, network drives (NAS) and old gadgets are small computers that are rarely updated.","g":"An unpatched gadget can be the easy way into your network.","a":"Update them, turn off their cloud features if unused, and unplug what you don't use."},"h-public":{"p":"Public Wi-Fi in cafés, hotels and airports can be faked or watched by others.","g":"A fake hotspot can show fake login pages and steal what you type.","a":"Use your phone's hotspot or a reputable VPN when traveling."}};
+Object.assign(EXPLAIN, {"a-gov": {"p": "Whoever makes these accounts first controls them. Make sure that's you, not somebody with your stolen details.", "g": "A thief could collect your tax refund or change where your benefits go, and it can take years to clean up.", "a": "Do all three once. They keep protecting you."}, "a-kids": {"p": "Children have no credit history, which makes their Social Security number attractive to thieves. A freeze and a tax PIN stop that.", "g": "Your child could find out at 18 that somebody ran up debts in their name.", "a": "Do it once; it protects them until they need credit themselves."}, "a-broker": {"p": "A transfer lock keeps your investments where they are, even if somebody has your details.", "g": "Your savings could be moved to another firm before you notice.", "a": "Lock every account you aren't moving right now, retirement accounts too."}, "a-title": {"p": "Many counties email you for free when somebody files a paper about your house, so you hear of a fake one right away.", "g": "You might only find out when a stranger claims your house.", "a": "Use the county's free alert. The paid \"title lock\" offers only watch, too."}});
+// When it can be fine to skip a step
+const OK_WHEN = {"r-admin": "Almost never. The exception: routers managed only through an app with a strong account password and two-step login (eero, Google, some ISP boxes).", "r-fw": "Only if the router is replaced soon anyway. An old router with no updates should be replaced, not accepted.", "r-remote": "If you truly manage the router while away and it's protected by the maker's app with two-step login, not an open web page.", "r-wpa": "Not really. If an old gadget only supports old WPA, put it on its own guest network rather than weakening the main one.", "r-wifipass": "If the sticker password is long and random, and you haven't shared it widely, keeping it is a reasonable choice.", "r-wps": "If your router only has push-button WPS (no PIN), the risk is small. Someone would need to be in your home.", "r-upnp": "If an Xbox, PlayStation or similar really needs it for online games and voice chat, keeping it on is a common trade-off.", "r-ports": "For something you really use, that's kept updated and has a strong password, such as a VPN server you run.", "r-guest": "If you have few smart devices and they're from big makers that still send updates. Some gadgets also stop working with phone apps on a guest network.", "r-dns": "If every device already has good protection (Defender, a scam-blocking browser), or the family needs unfiltered DNS for work.", "r-devices": "If the Wi-Fi password is strong and rarely shared, checking now and then instead of monthly is fine.", "r-eol": "Only for a short time while you shop for a replacement.", "c-update": "Delaying a week or two to avoid a buggy update is fine; turning updates off is not.", "c-paste": "Never from a web page or pop-up. Only commands you understand from a source you trust (like this app's own help).", "c-av": "If another reputable antivirus is installed instead (Defender turns itself off then). Never with no antivirus at all.", "c-enc": "For a desktop that never leaves the house, in a home you consider secure, holding nothing very sensitive, and if you have reasons not to encrypt (say, data-recovery tools, dual-boot setups, or not wanting to risk losing the recovery key). Laptops should always be encrypted.", "c-backup": "If nothing on this computer matters (everything important already lives in OneDrive, iCloud or Google Drive).", "c-fw": "Only if a reputable security suite runs its own firewall instead.", "c-memint": "If an old driver or a game's anti-cheat refuses to work with memory integrity on. Leave reputation protection on anyway.", "c-std": "If you're the only, careful user and you always read the 'Do you want to allow…' prompts. Many experienced people choose this for convenience.", "c-browser": "If the browser updates itself (Edge, Chrome, Safari and Firefox all do) and you're careful, skipping the blocker is a reasonable choice.", "c-lock": "A desktop at home that only trusted people can reach. Many people accept this one.", "c-remove": "If the programs you keep are still updated by their makers.", "c-startup": "If you looked through the list before and know everything on it.", "a-pm": "If you truly use a different strong password everywhere some other way (e.g. a paper book kept safe at home).", "a-unique": "For throwaway accounts that hold nothing important. Never for email, bank, Apple/Google/Microsoft.", "a-2fa": "Rarely. Maybe for unimportant accounts. Email is the key to all others, so always protect it.", "a-freeze": "If you apply for credit very often and accept the extra risk, or use paid identity-theft monitoring instead.", "a-passkey": "If you already use a password manager and two-step login everywhere, passwords are fine.", "a-hibp": "If you already use unique passwords everywhere, a leak matters much less.", "a-sim": "If none of your important accounts use text-message codes (you use an app or passkeys instead).", "a-recovery": "Not really. It takes five minutes to check.", "a-alerts": "If you check your accounts every few days anyway.", "a-checkup": "If you've reviewed those settings recently.", "h-scam": "There's no good reason to skip this one. It costs nothing.", "h-update": "No, except an old tablet used only for videos, kept off your accounts.", "h-lock": "No: a phone holds more personal information than anything else you own.", "h-codeword": "If everyone already agrees to hang up and call back on the person's known number.", "h-apps": "No, for most people. Developers who install their own apps know the risk.", "h-cams": "If the camera isn't connected to the internet at all (local recording only).", "h-printer": "If it only works on your home network (no cloud or remote features) and it's from a maker still sending updates.", "h-public": "If you only browse sites with the padlock and never log in to important accounts on public Wi-Fi.", "a-gov": "If you have no Social Security number.", "a-kids": "If your children already look after their own credit.", "a-broker": "If you're about to move the account to another firm: lock it again afterwards.", "a-title": "If your county has no such alert: look up your deed on the county's website now and then."};
 const EXPLAIN_MAC = { 'c-av': "Macs have malware protection (XProtect) built in and always on, so you don't need to buy antivirus. Just keep automatic updates on." };
 // The problems the page can find, said plainly
 // What to do, shown when an issue in Basic is clicked (Basic stays open)
@@ -3705,7 +4161,7 @@ const Basic = {
     $('#bSpeedSkip').onclick = () => { Speed.autoCancel = true; };
     $('#bAllItems').onclick = e => { e.preventDefault(); Mode.set('advanced'); setTimeout(() => jumpTo('#p-prot'), 50); };
     $('#bIssues').addEventListener('click', e => {
-      if (e.target.closest('[data-dnsguide]')) return;   // the guide button opens its own window
+      if (e.target.closest('[data-dnsguide],[data-known]')) return;   // the guide button opens its own window
       const li = e.target.closest('li[data-go]'); if (!li) return; const go = li.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'adv') { Mode.set('advanced'); setTimeout(() => jumpTo(go), 50); return; }
       if (act === 'still') { Protocols.stillDone(); this.openIssue = null; this.renderMust(); return; }
@@ -3733,18 +4189,18 @@ const Basic = {
     const groups = this.musts(), mac = this.isMac();
     const names = { top: 'START HERE · MOST THEFT BEGINS WITH A CALL OR AN EMAIL', router: 'YOUR ROUTER', pc: 'THIS COMPUTER', acct: 'YOUR ACCOUNTS', home: 'PHONES & FAMILY' };
     $('#bMust').innerHTML = Visit.note("ticks here are for this home only; yours are kept for when you're back.") + groups.map(({ p, items }) => {
-      const done = items.filter(i => Protocols.done[i.id]).length;
+      const done = items.filter(i => Protocols.handled(i.id)).length;
       const router = p.id === 'router' ? `<label class="brouter">My router: <select class="sel" id="bRouter" title="Pick your router so the steps match its menus">${Object.entries(ROUTERS).map(([k, b]) => `<option value="${k}"${k === Router.key ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>` : '';
       return `<div class="bgrp"><div class="subh">${names[p.id] || p.name} <em>${done} of ${items.length} done</em></div>${router}<ul class="blist">` + items.map(it => {
         const x = EXPLAIN[it.id] || {}, on = !!Protocols.done[it.id], open = this.open.has(it.id), ev = Evidence.for(it.id);
         const plain = (mac && EXPLAIN_MAC[it.id]) || x.p || it.why;
         const links = Router.links(it);
-        const tick = on && !ev ? this.tickNote(it.id) : '';
-        return `<li class="bi${on ? ' done' : ''}${on && Protocols.stale(it.id) ? ' stale' : ''}" id="bi-${it.id}">
+        const tick = on && !ev ? this.tickNote(it.id) : PARTS[it.id] && Parts.note(it.id) ? `<span class="info">◈ ${esc(Parts.note(it.id))}</span>` : '';
+        return `<li class="bi${on ? ' done' : Skips.has(it.id) ? ' skip' : ''}${on && Protocols.stale(it.id) ? ' stale' : ''}" id="bi-${it.id}">
           <button class="hex" role="checkbox" aria-checked="${on}" aria-label="Done: ${esc(it.t)}" data-id="${it.id}"></button>
           <div><b>${esc(it.t)}</b><p class="bplain">${esc(plain)}</p>${ev ? `<p class="bev">${lv(ev[0], esc(ev[1]))}</p>` : ''}${tick ? `<p class="bev">${tick}</p>` : ''}
             <button class="bhowbtn" data-id="${it.id}" aria-expanded="${open}">${open ? 'Hide ▾' : 'Show me how ▸'}</button>
-            <div class="bhow"${open ? '' : ' hidden'}><p>${esc(howText(it))}</p>${x.g ? `<p><b>If you skip it:</b> ${esc(x.g)}</p>` : ''}${x.a ? `<p><b>Our advice:</b> ${esc(x.a)}</p>` : ''}${links.length ? '<p>' + links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('') + '</p>' : ''}</div></div></li>`;
+            <div class="bhow"${open ? '' : ' hidden'}><p>${esc(howText(it))}</p>${x.g ? `<p><b>If you skip it:</b> ${esc(x.g)}</p>` : ''}${x.a ? `<p><b>Our advice:</b> ${esc(x.a)}</p>` : ''}${PARTS[it.id] ? Parts.html(it.id) : ''}${links.length && !PARTS[it.id] ? '<p>' + links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('') + '</p>' : ''}${it.id === 'c-paste' ? '<p><button class="btn small" data-win="paste">I already pasted something ›</button></p>' : ''}${Skips.html(it.id)}</div></div></li>`;
       }).join('') + '</ul></div>';
     }).join('');
     this.tick();
@@ -3776,32 +4232,35 @@ const Basic = {
   tick() {
     if (Mode.cur !== 'basic') return;
     // — the must-do count —
-    const all = this.musts().flatMap(g => g.items), done = all.filter(i => Protocols.done[i.id]).length;
-    $('#bCount').textContent = `${done} of ${all.length}`; this.set('#bMustNote', `${done} ticked by you · saved in this browser`); $('#bBar').style.width = Math.round(done / all.length * 100) + '%';
+    const all = this.musts().flatMap(g => g.items), done = all.filter(i => Protocols.handled(i.id)).length, skips = all.filter(i => Skips.has(i.id)).length;
+    $('#bCount').textContent = `${done} of ${all.length}`; this.set('#bMustNote', `${done - skips} ticked by you${skips ? ` · ${skips} skipped` : ''} · saved in this browser`); $('#bBar').style.width = Math.round(done / all.length * 100) + '%';
     // — problems the page found, in plain words —
     const drops = Monitor.drops();
-    const probs = [...Alerts.items.entries()].map(([id, a]) => ({ ...a, id, text: PLAIN_ALERT[id] || (id === 'outages' ? `Your internet dropped out ${drops.today === 1 ? 'once' : drops.today + ' times'} today.` : [a.text, a.tip].filter(Boolean).join(': ')) }));
+    const probs = Alerts.shown().map(([id, a]) => ({ ...a, id, text: PLAIN_ALERT[id] || (id === 'outages' ? `Your internet dropped out ${drops.today === 1 ? 'once' : drops.today + ' times'} today.` : [a.text, a.tip].filter(Boolean).join(': ')) }));
     // must-dos ticked long ago: settings drift, new devices arrive
     const stale = all.filter(i => Protocols.stale(i.id));
     if (stale.length) probs.push({ id: 'stale', level: 'warn', go: '', text: `${stale.length} must-do${stale.length === 1 ? ' was' : 's were'} ticked over 6 months ago. Worth checking ${stale.length === 1 ? "it's" : "they're"} still done: ${stale.slice(0, 2).map(i => i.t).join(', ')}${stale.length > 2 ? ` and ${stale.length - 2} more` : ''}.` });
     const down = Monitor.outage || Monitor.offline();
     probs.sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
     const red = probs.filter(p => p.level === 'bad' || p.level === 'crit');
-    const next = all.find(i => !Protocols.done[i.id]);
+    const next = down ? null : Next.list()[0];
     let cls, head, line;
     if (down) { cls = 'bad'; head = 'Your internet is down'; line = "Check that the router and modem have their lights on. Turning them off for 30 seconds and back on fixes most drops. This page keeps checking."; }
     else if (red.length) { cls = 'bad'; head = red.length === 1 ? 'Fix this first' : `Fix these ${red.length} things first`; line = 'Something on your connection needs attention now (below). After that, carry on with your must-dos.'; }
     else if (done === all.length) { cls = 'ok'; head = "You're in good shape"; line = probs.length ? 'All your must-dos are done. A couple of small things are worth a look (below).' : "All your must-dos are done and nothing wrong was found. Check back every few months."; }
-    else if (!done) { cls = 'info'; head = "Let's lock it down"; line = `There are ${all.length} must-dos below. Do them one at a time and tick each one. Start with: <b>${esc(next.t)}</b>.`; }
-    else { cls = 'warn'; head = "You're on your way"; line = `${all.length - done} must-do${all.length - done === 1 ? '' : 's'} to go. Next: <b>${esc(next.t)}</b>.`; }
+    else if (!done) { cls = 'info'; head = "Let's lock it down"; line = `There are ${all.length} must-dos below. Do them one at a time and tick each one.`; }
+    else { cls = 'warn'; head = "You're on your way"; line = `${all.length - done} must-do${all.length - done === 1 ? '' : 's'} to go. One a day is fine.`; }
     const v = $('#b-verdict'); v.className = 'panel ' + (cls === 'info' ? '' : cls);
     const h = $('#bHead'); h.className = 'bhead ' + cls; if (h.textContent !== head) h.textContent = head;
     this.set('#bLine', line);
+    $('#bNext').hidden = !next;
+    this.set('#bNext', next ? `<div><small>DO THIS NEXT · ABOUT ${Next.minutes(next)} MINUTES</small><b>${esc(next.t)}</b></div><button class="btn hot" data-win="next">Show me how</button>` : '');
+    this.set('#bKnown', Known.html());
     const shown = down ? [] : this.allIssues ? probs : probs.slice(0, 4), extra = down ? 0 : probs.length - 4;
     if (extra <= 0) this.allIssues = false;
     this.set('#bIssues', shown.map(p => {
       const open = this.openIssue === p.id, fix = PLAIN_FIX[p.id] || p.tip || '';
-      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}${p.id === 'rtc' && S.leakWho && p.level !== 'crit' ? '<button class="btn small hot" data-act="leakvpn">My VPN\'s</button> <button class="btn small hot" data-act="leakhome">My home internet\'s</button> ' : ''}${p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-dnsguide>Show me step by step</button> ' : ''}${p.id === 'stale' ? '<button class="btn small hot" data-act="still">Still done</button> ' : ''}${p.go ? '<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a>' : ''}</div>` : '';
+      const box = open ? `<div class="bfix">${fix ? `<p>${esc(fix)}</p>` : ''}${p.id === 'vpn' ? '<button class="btn small" data-act="vpnoff">Stop warning me</button>' : ''}${p.id === 'rtc' && S.leakWho && p.level !== 'crit' ? '<button class="btn small hot" data-act="leakvpn">My VPN\'s</button> <button class="btn small hot" data-act="leakhome">My home internet\'s</button> ' : ''}${p.id === 'dns' && !DnsCheck.vpn ? '<button class="btn small hot" data-dnsguide>Show me step by step</button> ' : ''}${p.id === 'stale' ? '<button class="btn small hot" data-act="still">Still done</button> ' : ''}${Known.of(p.id) ? `<button class="btn small" data-known="${p.id}" title="${esc(Known.of(p.id).t)}">${esc(Known.of(p.id).b)}</button> ` : ''}${p.go ? '<a href="#" data-act="adv" onclick="return false">Show me the details (Advanced view) ›</a>' : ''}</div>` : '';
       return `<li class="${p.level}" data-id="${esc(p.id)}" data-go="${esc(p.go || '')}" title="${open ? 'Click to close' : 'Click for what to do'}">${lv(p.level, '')}<span>${esc(p.text)}</span>${box}</li>`;
     }).join('') + (extra > 0 ? `<li class="bmore-i" data-go="" data-more="${this.allIssues ? 'hide' : 'show'}">${this.allIssues ? '− Show fewer' : `+ ${extra} more thing${extra === 1 ? '' : 's'} worth a look ▸`}</li>` : ''));
     // — is my internet OK? — every row gets a mark; AUTOMATIC CHECKS counts them (the Windows app's rows, where a web page can see them)
@@ -3814,19 +4273,19 @@ const Basic = {
     if (down) net = row('Internet', 'bad', 'Not working right now');
     else if (Monitor.paused) net = row('Internet', 'off', 'Checking is paused', TOUCH ? 'Tap Resume in the Advanced view to start it again' : 'Press P to start it again');
     else if (Monitor.samples < 2) net = row('Internet', 'pend', 'Checking…');
-    else { const deg = Monitor.degraded(), o = Monitor.overall(5 * 60000);
+    else { const slow = Known.has('slow'), deg = !slow && Monitor.degraded(), o = Monitor.overall(5 * 60000);
       net = deg ? row('Internet', 'warn', 'Working, but slow or patchy right now', esc(deg) + ' · ' + dropLine)
-                : row('Internet', drops.today ? 'warn' : 'ok', 'Working well' + (o?.avg != null ? ` · answering in ${fmtMs(o.avg)}` : ''), dropLine); }
+                : row('Internet', drops.today && !slow ? 'warn' : 'ok', 'Working well' + (o?.avg != null ? ` · answering in ${fmtMs(o.avg)}` : ''), dropLine); }
     const last = Speed.history[Speed.history.length - 1], plan = Plan.get();
     let sp;
     if (Speed.running) sp = row('Speed', 'pend', 'Testing… about 30 seconds');
-    else if (last) sp = row('Speed', last.down / (plan || 100) >= .6 ? 'ok' : 'warn', `<b>${fmtMbps(last.down)}</b> Mbps download · <b>${fmtMbps(last.up)}</b> upload`,
-      (plan ? `${Math.round(last.down / plan * 100)}% of ${Visit.on ? 'their' : 'your'} ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + ` · tested ${when(last.t)}${last.vpn ? ' · VPN on' : last.relay ? ' · Private Relay on' : ''}`);
+    else if (last) sp = row('Speed', last.down / (plan || 100) >= .6 ? 'ok' : Known.has('slow') ? 'off' : 'warn', `<b>${fmtMbps(last.down)}</b> Mbps download · <b>${fmtMbps(last.up)}</b> upload`,
+      (plan ? `${Math.round(last.down / plan * 100)}% of ${Visit.on ? 'their' : 'your'} ${plan.toLocaleString()} Mbps plan` : 'Set your plan speed in Settings to grade it') + `${Known.has('slow') && last.down / (plan || 100) < .6 ? ' · known issue' : ''} · tested ${when(last.t)}${last.vpn ? ' · VPN on' : last.relay ? ' · Private Relay on' : ''}`);
     else sp = row('Speed', 'unk', 'Not tested yet', 'Press Test my speed to see how fast your internet is.');
     // lag when busy (bufferbloat): every speed test measures it; hover the caption for what it means
     let lag;
     if (last?.grade && last.bloat != null) { const gc = gradeClass(last.grade);
-      lag = row('Lag when busy', gc, `Grade ${last.grade} · +${Math.round(last.bloat)} ms`, gc === 'ok' ? 'Video calls and games stay smooth while someone downloads.' : 'Video calls may stutter while someone downloads.'); }
+      lag = row('Lag when busy', gc !== 'ok' && Known.has('slow') ? 'off' : gc, `Grade ${last.grade} · +${Math.round(last.bloat)} ms`, gc === 'ok' ? 'Video calls and games stay smooth while someone downloads.' : 'Video calls may stutter while someone downloads.'); }
     else lag = row('Lag when busy', 'unk', 'Not tested yet', 'The speed test measures it too.');
     const vpnRow = S.leakLv === 'crit' || S.leakLv === 'bad' ? row(S.relay ? 'Private Relay' : 'VPN', 'bad', 'On, but it may be leaking your home address', 'See Advanced → Leak Check')
       : S.away ? row('VPN', 'off', `Visiting ${esc(Visit.name)}`, "Testing this network, not yours. Your checklist, plan speed and speed tests are kept apart.")
@@ -3851,6 +4310,7 @@ const Basic = {
     const dnsWhen = DnsCheck.at ? `Tested ${when(DnsCheck.at)} · again every 10 minutes` : '';
     const dns = DnsCheck.state === null ? row('Scam filter', 'pend', 'Testing…')
       : DnsCheck.state ? row('Scam filter', 'ok', `Known scam and malware sites are blocked${S.relay ? ' (with Private Relay on)' : DnsCheck.vpn ? ' (through your VPN)' : ''}`, dnsWhen)
+      : Known.has('dns') ? row('Scam filter', 'off', "Scam and malware sites aren't blocked · you turned this warning off", dnsWhen)
       : row('Scam filter', 'warn', `Scam and malware sites aren't blocked${S.relay ? ' by iCloud Private Relay' : DnsCheck.vpn ? ' through your VPN' : ''} · see the top of the page`, dnsWhen);
     let doors; const sh = S.shodan;
     if (sh === undefined) doors = row('Open doors', 'pend', 'Checking…');
@@ -3985,7 +4445,7 @@ const Backup = {
       if (!j || j.app !== 'Lock It Down' || typeof j.data !== 'object') throw new Error('This is not a Lock It Down backup file.');
       if (!j.data) throw new Error('This backup file is empty.');
       // check all of it before changing anything: a damaged file must not half-load
-      const KIND = { protocols: 0, protTime: 0, speedHistory: 1, outages: 1, vpnAsns: 1, awayAsns: 1 };
+      const KIND = { protocols: 0, protTime: 0, speedHistory: 1, outages: 1, vpnAsns: 1, awayAsns: 1, parts: 0, skipped: 0, later: 0, known: 0, ticker: 0 };
       for (const [k, v] of Object.entries(j.data)) {
         let x; try { x = JSON.parse(v); } catch { throw new Error(`This backup file is damaged ("${k}").`); }
         if (k in KIND && (x === null || typeof x !== 'object' || Array.isArray(x) !== !!KIND[k])) throw new Error(`This backup file is damaged ("${k}").`);
