@@ -776,6 +776,7 @@ html.basic.tkb #app{padding-bottom:4rem}
 .ptake{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-top:.6rem}
 .ptake a.pic{display:block;border:1px solid var(--ln)}.ptake img{display:block;width:100%;height:auto}
 .ptake b{display:block;color:#f0fdff;margin:.5rem 0 .2rem}
+#talk video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--ln);margin-top:.6rem}
 #talk h4{color:var(--cy);font-size:1rem;margin:1.4rem 0 .2rem}
 #podNow{position:fixed;right:1rem;bottom:3.4rem;z-index:70;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;max-width:calc(100vw - 2rem);padding:.5rem .7rem;border:1px solid var(--cy);background:#03121a;font-size:.92rem;color:var(--tx)}
 #podNow[hidden]{display:none}
@@ -1015,8 +1016,8 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
         <div class="pb helpnow"><button class="btn" data-win="scam">Is this a scam?</button><button class="btn" data-win="virus">A window says I have a virus</button><button class="btn" data-win="spy">Is somebody in my computer?</button><button class="btn" data-win="wifi">Is my Wi-Fi set up right?</button><button class="btn" data-win="hour">I was scammed or hacked</button><button class="btn" data-win="paste">I pasted something</button><button class="btn hot" data-win="ask">Ask family for help</button></div>
       </article>
       <article class="panel" id="b-listen">
-        <div class="ph"><h2>RATHER LISTEN?</h2><span class="sub">The podcast</span></div>
-        <div class="pb"><p class="bline">Two hosts talk you through all of this in plain words. Play it in the car or on a walk. There is a short one (26 minutes) and a long one (64 minutes).</p><div class="wbtns"><button class="btn hot" data-talk>♫ Listen to the podcast</button></div></div>
+        <div class="ph"><h2>RATHER LISTEN OR WATCH?</h2><span class="sub">Podcast and video</span></div>
+        <div class="pb"><p class="bline">Two hosts talk you through all of this in plain words. Play it in the car or on a walk. There is a short one (26 minutes) and a long one (64 minutes). The workshop video is there too.</p><div class="wbtns"><button class="btn hot" data-talk>♫ Listen to the podcast</button></div></div>
       </article>
       <article class="panel" id="b-net">
         <div class="ph"><h2>IS MY INTERNET OK?</h2></div>
@@ -1071,9 +1072,9 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
     <div class="pb"><div class="dg" id="winBody" style="max-width:none"></div></div>
   </article>
 </div>
-<div class="overlay" id="talk" role="dialog" aria-modal="true" aria-label="Podcast and slides">
+<div class="overlay" id="talk" role="dialog" aria-modal="true" aria-label="Podcast and workshop">
   <article class="panel ovbox">
-    <div class="ph"><span class="code">ZΞ-POD</span><h2>PODCAST AND SLIDES</h2><span class="acts"><button class="btn small" id="btnTalkClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="ph"><span class="code">ZΞ-POD</span><h2>PODCAST AND WORKSHOP</h2><span class="acts"><button class="btn small" id="btnTalkClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <p class="talkp">Protecting yourself is easier when somebody explains it. These come from Mike's free Lock It Down workshop in December 2026. If you only have half an hour, play the short podcast.</p>
       <div class="pods">
@@ -1092,6 +1093,10 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
       </div>
       <p class="note" style="margin-top:.7rem">It keeps playing when you close this window, and this browser remembers your place. Topic times are approximate. The two hosts are AI voices, made with Google's AI from Mike's slides. They can get a detail wrong: this page and the official sites come first. Shortened a little for privacy.</p>
       <div class="wbtns"><button class="btn" id="btnTalkLink">Copy a link to share</button></div>
+      <h4>Watch the workshop</h4>
+      <p class="talkp">The live Teams workshop: Mike explains every step with the slides. 36 minutes.</p>
+      <video id="talkVid" controls playsinline preload="none" aria-label="Recording of the Lock It Down workshop"></video>
+      <p class="note" style="margin-top:.5rem">Best on Wi-Fi: it's 57 MB. Shortened to protect the privacy of guests, family and friends.</p>
       <h4>To look at or print</h4>
       <div class="ptake">
         <div><a class="pic" data-ws="lock-it-down-slides.pdf" target="_blank" rel="noopener"><img data-ws="slides-small.jpg" width="800" height="450" loading="lazy" alt="First slide: Lock It Down, the identity and fraud protection playbook"></a><b>The slides</b><p class="note">47 slides: the five layers, a checklist of 12 free steps, and picture guides for iPhone, Android and Windows.</p><div class="wbtns"><a class="btn small" data-ws="lock-it-down-slides.pdf" target="_blank" rel="noopener">Open the slides (PDF, 7 MB)</a></div></div>
@@ -1243,7 +1248,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub"><span class="keyhint">Press Esc or ? to close</span></span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right<span class="keyhint"> (or the <kbd>V</kbd> key)</span>. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
-      <p class="startmode"><button class="btn small" data-talk>♫ Podcast and slides</button> <button class="btn small" data-win="next">Do this next</button> <button class="btn small" data-win="scam">Is this a scam?</button> <button class="btn small" data-win="hour">Scammed or hacked?</button> <button class="btn small" data-win="paste">I pasted something</button> <button class="btn small" data-win="ask">Ask family for help</button> <button class="btn small" data-win="report">Report a problem</button> <button class="btn small" data-win="terms">Good to know</button></p>
+      <p class="startmode"><button class="btn small" data-talk>♫ Podcast and workshop</button> <button class="btn small" data-win="next">Do this next</button> <button class="btn small" data-win="scam">Is this a scam?</button> <button class="btn small" data-win="hour">Scammed or hacked?</button> <button class="btn small" data-win="paste">I pasted something</button> <button class="btn small" data-win="ask">Ask family for help</button> <button class="btn small" data-win="report">Report a problem</button> <button class="btn small" data-win="terms">Good to know</button></p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <p class="startmode"><b>One tab at a time:</b> opening Lock It Down in a second tab or window stops the first one, so two copies can't undo each other's ticks or both run a speed test. The stopped one has a <b>Use it here</b> button.</p>
       <div class="keys">
@@ -1252,7 +1257,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
         <div><kbd>N</kbd><span>Do this next: one thing at a time, the biggest risk first</span></div>
         <div><kbd>C</kbd><span>Is this a scam? A few questions, then a plain answer</span></div>
         <div><kbd>E</kbd><span>Emergency: scammed or hacked, what to do in the first hour</span></div>
-        <div><kbd>K</kbd><span>The podcast (short or long) and the slides from the live workshop</span></div>
+        <div><kbd>K</kbd><span>The podcast (short or long), and the video and slides of the live workshop</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
         <div><kbd>⚙</kbd><span>Settings: start view, startup screen, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
         <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
@@ -4049,7 +4054,8 @@ const Win = {
   open(k, from) {
     if (!this.TITLE[k]) return;
     if (!this.cur) { this.from = from || document.activeElement; this.key = k; }
-    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety', 'talk']) $('#' + id).classList.remove('show');
+    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety']) $('#' + id).classList.remove('show');
+    if (Talk.shown()) { $('#talk').classList.remove('show'); $('#talkVid').pause(); Talk.now(); }
     if (k !== 'next' || !this.did) this.count = 0; this.cur = k; this.pick = null; this.did = false; if (k === 'scam') this.ans = {};
     $('#winCode').textContent = 'ZΞ-' + this.TITLE[k][0]; $('#winTitle').textContent = this.TITLE[k][1]; $('#win').setAttribute('aria-label', this.TITLE[k][1]);
     this.html = ''; this.render(); $('#win').classList.add('show'); $('#win .ovbox').scrollTop = 0; $('#btnWinClose').focus();
@@ -4261,11 +4267,13 @@ const Talk = {
   load() {   // nothing is fetched before the window is opened
     if (this.ready) return; this.ready = true;
     $$('#talk [data-ws]').forEach(x => { x[x.tagName === 'IMG' ? 'src' : 'href'] = this.WS + x.dataset.ws; });
+    const v = $('#talkVid'); v.poster = this.WS + 'slides-small.jpg'; v.src = this.WS + 'lock-it-down-workshop.mp4';
+    v.addEventListener('play', () => this.stop());
     for (const k in this.FILE) {
       const a = this.pod(k); let saved = 0; a.src = this.WS + this.FILE[k];
       a.addEventListener('timeupdate', () => { if (!a.paused && Math.abs(a.currentTime - saved) >= 15) this.keep(k, saved = a.currentTime); });
       a.addEventListener('pause', () => { if (a.currentTime) this.keep(k, saved = a.ended ? 0 : a.currentTime); this.now(); });
-      a.addEventListener('play', () => { for (const o in this.FILE) if (o !== k) this.pod(o).pause(); $(`#talk [data-res="${k}"]`).hidden = true; this.now(); });
+      a.addEventListener('play', () => { v.pause(); for (const o in this.FILE) if (o !== k) this.pod(o).pause(); $(`#talk [data-res="${k}"]`).hidden = true; this.now(); });
       a.addEventListener('ended', () => this.now());
     }
   },
@@ -4284,7 +4292,7 @@ const Talk = {
     $('#talk').classList.add('show'); $('#talk .ovbox').scrollTop = 0; $('#btnTalkClose').focus(); this.now();
   },
   close() {
-    $('#talk').classList.remove('show'); this.now(); if (location.hash === '#podcast') history.replaceState(null, '', location.pathname + location.search);
+    $('#talk').classList.remove('show'); $('#talkVid').pause(); this.now(); if (location.hash === '#podcast') history.replaceState(null, '', location.pathname + location.search);
     const f = this.from?.isConnected && this.from.offsetParent ? this.from : $$('[data-talk]').find(b => b.offsetParent); try { f?.focus(); } catch { }
   },
   stop() { for (const k in this.FILE) this.pod(k).pause(); },
