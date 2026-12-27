@@ -747,7 +747,7 @@ html.basic.tkb #app{padding-bottom:4rem}
   html.basic #basic{grid-template-columns:minmax(0,1fr)}
   /* phones: verdict, internet, checkers, then the must-do list */
   #basic .bcol{display:contents}
-  #b-net{order:1}#b-checked{order:2}#b-tools{order:3}#b-must{order:4}#bStartNote{order:5}
+  #b-net{order:1}#b-listen{order:1}#b-checked{order:2}#b-tools{order:3}#b-must{order:4}#bStartNote{order:5}
   .bmeters{gap:1.2rem;flex-wrap:wrap}
   html.basic #top{flex-wrap:wrap}
   #b-verdict .pb{grid-template-columns:minmax(0,1fr);padding:1rem}
@@ -759,6 +759,27 @@ html.basic.tkb #app{padding-bottom:4rem}
   .modesw button{padding:.55rem .7rem}
 }
 .ttnote{font-size:.76rem;margin:0;line-height:1.35}
+/* Podcast and slides from the live workshop */
+#talk .ovbox{width:min(60rem,94vw)}
+.pods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem;margin-top:1rem}
+.pod{border:1px solid var(--ln);background:rgba(60,242,255,.04);padding:.9rem 1rem;min-width:0}
+.pod.first{border-color:var(--cy)}
+.pod small{display:block;font:700 .8rem var(--sans);letter-spacing:.08em;color:var(--cy)}
+.pod h3{font:800 1.2rem/1.3 var(--sans);color:#f0fdff;margin:.2rem 0 .3rem}
+#talk .pod p,#talk .talkp{margin:0;font-size:.97rem;line-height:1.5;color:var(--tx)}
+.pod audio{display:block;width:100%;margin:.7rem 0 .4rem}
+.pod summary{cursor:pointer;color:var(--cy);font-size:.95rem;padding:.4rem 0}
+.jump{display:grid;gap:.35rem;margin-top:.2rem}
+.jump .btn{display:flex;gap:.8rem;width:100%;text-align:left;white-space:normal;letter-spacing:.02em;text-transform:none}
+.jump .btn i{font:700 .9rem var(--mono);color:var(--cy);min-width:3.4rem;text-align:right}
+.pod .wbtns{margin-top:.6rem}
+.ptake{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-top:.6rem}
+.ptake a.pic{display:block;border:1px solid var(--ln)}.ptake img{display:block;width:100%;height:auto}
+.ptake b{display:block;color:#f0fdff;margin:.5rem 0 .2rem}
+#talk h4{color:var(--cy);font-size:1rem;margin:1.4rem 0 .2rem}
+#podNow{position:fixed;right:1rem;bottom:3.4rem;z-index:70;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;max-width:calc(100vw - 2rem);padding:.5rem .7rem;border:1px solid var(--cy);background:#03121a;font-size:.92rem;color:var(--tx)}
+#podNow[hidden]{display:none}
+#b-listen .bline{margin-top:0}
 </style>
 </head>
 <body>
@@ -796,6 +817,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
       <button class="btn sos bigbtn" id="btnBig" aria-pressed="false" title="Make everything easier to read">Bigger text</button>
       <button class="btn sos" data-win="scam" title="A strange call, message or offer? A few questions, then a plain answer (key C)">Scam?</button>
       <button class="btn sos" data-win="hour" title="Scammed or hacked? What to do in the first hour (key E)">Hacked?</button>
+      <button class="btn sos" data-talk title="Listen to the Lock It Down podcast: the short one or the long one (key K)">♫ Podcast</button>
       <button class="btn" id="btnReport">⎙ Report<kbd>X</kbd></button>
       <button class="btn" id="btnSound">♪ Sound<kbd>A</kbd></button>
       <button class="btn" id="btnFull">⛶<kbd>F</kbd></button>
@@ -992,6 +1014,10 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
         <div class="ph"><h2>WORRIED ABOUT SOMETHING?</h2><span class="sub">Nothing you answer is saved</span></div>
         <div class="pb helpnow"><button class="btn" data-win="scam">Is this a scam?</button><button class="btn" data-win="virus">A window says I have a virus</button><button class="btn" data-win="spy">Is somebody in my computer?</button><button class="btn" data-win="wifi">Is my Wi-Fi set up right?</button><button class="btn" data-win="hour">I was scammed or hacked</button><button class="btn" data-win="paste">I pasted something</button><button class="btn hot" data-win="ask">Ask family for help</button></div>
       </article>
+      <article class="panel" id="b-listen">
+        <div class="ph"><h2>RATHER LISTEN?</h2><span class="sub">The podcast</span></div>
+        <div class="pb"><p class="bline">Two hosts talk you through all of this in plain words. Play it in the car or on a walk. There is a short one (26 minutes) and a long one (64 minutes).</p><div class="wbtns"><button class="btn hot" data-talk>♫ Listen to the podcast</button></div></div>
+      </article>
       <article class="panel" id="b-net">
         <div class="ph"><h2>IS MY INTERNET OK?</h2></div>
         <div class="pb">
@@ -1045,6 +1071,36 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
     <div class="pb"><div class="dg" id="winBody" style="max-width:none"></div></div>
   </article>
 </div>
+<div class="overlay" id="talk" role="dialog" aria-modal="true" aria-label="Podcast and slides">
+  <article class="panel ovbox">
+    <div class="ph"><span class="code">ZΞ-POD</span><h2>PODCAST AND SLIDES</h2><span class="acts"><button class="btn small" id="btnTalkClose">Close<kbd>Esc</kbd></button></span></div>
+    <div class="pb">
+      <p class="talkp">Protecting yourself is easier when somebody explains it. These come from Mike's free Lock It Down workshop in December 2026. If you only have half an hour, play the short podcast.</p>
+      <div class="pods">
+        <section class="pod first">
+          <small>START HERE · 26 MINUTES</small><h3>The short podcast</h3><p>The steps that matter most, and why. Good for a drive or a walk, and to send to your parents.</p>
+          <audio id="pod-short" controls preload="none" aria-label="The short podcast"></audio>
+          <div class="wbtns"><button class="btn small hot" data-res="short" hidden></button><a class="btn small" data-ws="lock-it-down-podcast-short.m4a" download>Download (19 MB)</a></div>
+          <details><summary>Jump to a topic</summary><div class="jump"><button class="btn small" data-pod="short" data-t="0"><i>0:00</i><span>Why identity theft is worse than a stolen card</span></button><button class="btn small" data-pod="short" data-t="124"><i>2:04</i><span>Freeze your credit</span></button><button class="btn small" data-pod="short" data-t="251"><i>4:11</i><span>Claim your IRS, work and Social Security accounts</span></button><button class="btn small" data-pod="short" data-t="348"><i>5:48</i><span>Protect your kids</span></button><button class="btn small" data-pod="short" data-t="422"><i>7:02</i><span>Your email is the master key</span></button><button class="btn small" data-pod="short" data-t="499"><i>8:19</i><span>Stop someone stealing your phone number</span></button><button class="btn small" data-pod="short" data-t="592"><i>9:52</i><span>Password managers and passkeys</span></button><button class="btn small" data-pod="short" data-t="680"><i>11:20</i><span>Lock your investments</span></button><button class="btn small" data-pod="short" data-t="785"><i>13:05</i><span>Home title fraud</span></button><button class="btn small" data-pod="short" data-t="862"><i>14:22</i><span>Updates</span></button><button class="btn small" data-pod="short" data-t="950"><i>15:50</i><span>Your router</span></button><button class="btn small" data-pod="short" data-t="1068"><i>17:48</i><span>Cloned voices and scam texts</span></button><button class="btn small" data-pod="short" data-t="1430"><i>23:50</i><span>Scammed? The first hour</span></button></div></details>
+        </section>
+        <section class="pod">
+          <small>ALL THE DETAILS · 64 MINUTES</small><h3>The long podcast</h3><p>The same steps, with the story behind each trick: how criminals do it, and how each lock stops them.</p>
+          <audio id="pod-long" controls preload="none" aria-label="The long podcast"></audio>
+          <div class="wbtns"><button class="btn small hot" data-res="long" hidden></button><a class="btn small" data-ws="lock-it-down-podcast-long.m4a" download>Download (47 MB)</a></div>
+          <details><summary>Jump to a topic</summary><div class="jump"><button class="btn small" data-pod="long" data-t="0"><i>0:00</i><span>A robbery with no broken window</span></button><button class="btn small" data-pod="long" data-t="294"><i>4:54</i><span>Freeze your credit</span></button><button class="btn small" data-pod="long" data-t="558"><i>9:18</i><span>An IRS PIN stops tax fraud</span></button><button class="btn small" data-pod="long" data-t="648"><i>10:48</i><span>Lock your number so nobody works under it</span></button><button class="btn small" data-pod="long" data-t="850"><i>14:10</i><span>Protect your kids</span></button><button class="btn small" data-pod="long" data-t="1034"><i>17:14</i><span>Your email is the master key</span></button><button class="btn small" data-pod="long" data-t="1212"><i>20:12</i><span>Stop someone stealing your phone number</span></button><button class="btn small" data-pod="long" data-t="1464"><i>24:24</i><span>Passkeys, in plain words</span></button><button class="btn small" data-pod="long" data-t="1780"><i>29:40</i><span>Lock your investments</span></button><button class="btn small" data-pod="long" data-t="1966"><i>32:46</i><span>Home title fraud</span></button><button class="btn small" data-pod="long" data-t="2170"><i>36:10</i><span>Updates</span></button><button class="btn small" data-pod="long" data-t="2288"><i>38:08</i><span>Your router, and a free test</span></button><button class="btn small" data-pod="long" data-t="2689"><i>44:49</i><span>Cloned voices and the family safe word</span></button><button class="btn small" data-pod="long" data-t="2920"><i>48:40</i><span>Scam texts and the four red flags</span></button><button class="btn small" data-pod="long" data-t="3080"><i>51:20</i><span>The phantom hacker scam</span></button><button class="btn small" data-pod="long" data-t="3278"><i>54:38</i><span>Talk to your teenagers</span></button><button class="btn small" data-pod="long" data-t="3538"><i>58:58</i><span>Scammed? The first hour</span></button></div></details>
+        </section>
+      </div>
+      <p class="note" style="margin-top:.7rem">It keeps playing when you close this window, and this browser remembers your place. Topic times are approximate. The two hosts are AI voices, made with Google's AI from Mike's slides. They can get a detail wrong: this page and the official sites come first. Shortened a little for privacy.</p>
+      <div class="wbtns"><button class="btn" id="btnTalkLink">Copy a link to share</button></div>
+      <h4>To look at or print</h4>
+      <div class="ptake">
+        <div><a class="pic" data-ws="lock-it-down-slides.pdf" target="_blank" rel="noopener"><img data-ws="slides-small.jpg" width="800" height="450" loading="lazy" alt="First slide: Lock It Down, the identity and fraud protection playbook"></a><b>The slides</b><p class="note">47 slides: the five layers, a checklist of 12 free steps, and picture guides for iPhone, Android and Windows.</p><div class="wbtns"><a class="btn small" data-ws="lock-it-down-slides.pdf" target="_blank" rel="noopener">Open the slides (PDF, 7 MB)</a></div></div>
+        <div><a class="pic" data-ws="lock-it-down-playbook.png" target="_blank" rel="noopener"><img data-ws="playbook-small.jpg" width="800" height="447" loading="lazy" alt="One-page picture: freeze your credit, secure your email, agree on a family safe word"></a><b>The one-page picture</b><p class="note">The whole idea on one page. Print it for the fridge, or send it to the family.</p><div class="wbtns"><a class="btn small" data-ws="lock-it-down-playbook.png" target="_blank" rel="noopener">Open the picture (4 MB)</a></div></div>
+      </div>
+    </div>
+  </article>
+</div>
+<div id="podNow" hidden><span>♫ Podcast playing</span><button class="btn small" id="podPause">Pause</button><button class="btn small" data-talk>Open</button></div>
 <div class="overlay" id="fixes" role="dialog" aria-modal="true" aria-label="What to fix">
   <article class="panel ovbox">
     <div class="ph"><span class="code">ZΞ-FIX</span><h2>WHAT TO FIX</h2><span class="sub">What was found, and what to do about it</span><span class="acts"><button class="btn small" id="btnFixClose">Close<kbd>Esc</kbd></button></span></div>
@@ -1187,7 +1243,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
     <div class="ph"><span class="code">ZΞ-??</span><h2>CONTROLS &amp; ABOUT</h2><span class="sub"><span class="keyhint">Press Esc or ? to close</span></span><span class="acts"><button class="btn small" id="btnHelpClose">Close<kbd>Esc</kbd></button></span></div>
     <div class="pb">
       <p class="startmode">Switch views any time with <b>Basic | Advanced</b> at the top right<span class="keyhint"> (or the <kbd>V</kbd> key)</span>. Which view opens first, your internet plan, your router, the VPN warning, sound and backups are in <b>⚙ Settings</b>.</p>
-      <p class="startmode"><button class="btn small" data-win="next">Do this next</button> <button class="btn small" data-win="scam">Is this a scam?</button> <button class="btn small" data-win="hour">Scammed or hacked?</button> <button class="btn small" data-win="paste">I pasted something</button> <button class="btn small" data-win="ask">Ask family for help</button> <button class="btn small" data-win="report">Report a problem</button> <button class="btn small" data-win="terms">Good to know</button></p>
+      <p class="startmode"><button class="btn small" data-talk>♫ Podcast and slides</button> <button class="btn small" data-win="next">Do this next</button> <button class="btn small" data-win="scam">Is this a scam?</button> <button class="btn small" data-win="hour">Scammed or hacked?</button> <button class="btn small" data-win="paste">I pasted something</button> <button class="btn small" data-win="ask">Ask family for help</button> <button class="btn small" data-win="report">Report a problem</button> <button class="btn small" data-win="terms">Good to know</button></p>
       <p class="touchonly"><b>On a phone or tablet:</b> just tap. The keys below are shortcuts for computers with a keyboard. Use the bar under the banner to jump between sections, and tap an item in the banner to go straight to it.</p>
       <p class="startmode"><b>One tab at a time:</b> opening Lock It Down in a second tab or window stops the first one, so two copies can't undo each other's ticks or both run a speed test. The stopped one has a <b>Use it here</b> button.</p>
       <div class="keys">
@@ -1196,6 +1252,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
         <div><kbd>N</kbd><span>Do this next: one thing at a time, the biggest risk first</span></div>
         <div><kbd>C</kbd><span>Is this a scam? A few questions, then a plain answer</span></div>
         <div><kbd>E</kbd><span>Emergency: scammed or hacked, what to do in the first hour</span></div>
+        <div><kbd>K</kbd><span>The podcast (short or long) and the slides from the live workshop</span></div>
         <div><kbd>V</kbd><span>Switch between Basic and Advanced</span></div>
         <div><kbd>⚙</kbd><span>Settings: start view, startup screen, internet plan, router, VPN warning, sound, backups, and <b>Is this safe?</b></span></div>
         <div><kbd>S</kbd><span>Run a speed test (speed + lag under load), in Warp Core</span></div>
@@ -3992,7 +4049,7 @@ const Win = {
   open(k, from) {
     if (!this.TITLE[k]) return;
     if (!this.cur) { this.from = from || document.activeElement; this.key = k; }
-    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety']) $('#' + id).classList.remove('show');
+    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety', 'talk']) $('#' + id).classList.remove('show');
     if (k !== 'next' || !this.did) this.count = 0; this.cur = k; this.pick = null; this.did = false; if (k === 'scam') this.ans = {};
     $('#winCode').textContent = 'ZΞ-' + this.TITLE[k][0]; $('#winTitle').textContent = this.TITLE[k][1]; $('#win').setAttribute('aria-label', this.TITLE[k][1]);
     this.html = ''; this.render(); $('#win').classList.add('show'); $('#win .ovbox').scrollTop = 0; $('#btnWinClose').focus();
@@ -4193,6 +4250,61 @@ const Win = {
   }
 };
 
+// Podcast and slides. The files are in the workshop folder beside this page; a copy opened from a disk plays them from the website.
+const Talk = {
+  WS: location.protocol === 'file:' ? 'https://mikeiem.github.io/Lock-It-Down/workshop/' : 'workshop/',
+  FILE: { short: 'lock-it-down-podcast-short.m4a', long: 'lock-it-down-podcast-long.m4a' }, from: null, ready: false,
+  clock: t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'),
+  pod: k => $('#pod-' + k), shown: () => $('#talk').classList.contains('show'),
+  spots() { const s = store.get('podSpot', {}); return s && typeof s === 'object' ? s : {}; },
+  keep(k, t) { const s = this.spots(); s[k] = Math.floor(t); store.set('podSpot', s); },
+  load() {   // nothing is fetched before the window is opened
+    if (this.ready) return; this.ready = true;
+    $$('#talk [data-ws]').forEach(x => { x[x.tagName === 'IMG' ? 'src' : 'href'] = this.WS + x.dataset.ws; });
+    for (const k in this.FILE) {
+      const a = this.pod(k); let saved = 0; a.src = this.WS + this.FILE[k];
+      a.addEventListener('timeupdate', () => { if (!a.paused && Math.abs(a.currentTime - saved) >= 15) this.keep(k, saved = a.currentTime); });
+      a.addEventListener('pause', () => { if (a.currentTime) this.keep(k, saved = a.ended ? 0 : a.currentTime); this.now(); });
+      a.addEventListener('play', () => { for (const o in this.FILE) if (o !== k) this.pod(o).pause(); $(`#talk [data-res="${k}"]`).hidden = true; this.now(); });
+      a.addEventListener('ended', () => this.now());
+    }
+  },
+  playing() { return Object.keys(this.FILE).map(this.pod).find(a => !a.paused && !a.ended); },
+  now() { $('#podNow').hidden = this.shown() || !this.playing(); },
+  play(k, t) {
+    const a = this.pod(k), go = () => { a.currentTime = t; };
+    if (a.readyState) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+    a.play().catch(() => { });
+  },
+  open(from) {
+    this.load(); this.from = from || document.activeElement; if (Win.cur) Win.close();
+    for (const id of ['settings', 'help', 'fixes', 'dnsguide', 'safety']) $('#' + id).classList.remove('show');
+    const s = this.spots();
+    for (const k in this.FILE) { const b = $(`#talk [data-res="${k}"]`); b.hidden = !(s[k] > 30) || this.pod(k).currentTime > 0; b.textContent = 'Go on where you stopped: ' + this.clock(s[k] || 0); }
+    $('#talk').classList.add('show'); $('#talk .ovbox').scrollTop = 0; $('#btnTalkClose').focus(); this.now();
+  },
+  close() {
+    $('#talk').classList.remove('show'); this.now(); if (location.hash === '#podcast') history.replaceState(null, '', location.pathname + location.search);
+    const f = this.from?.isConnected && this.from.offsetParent ? this.from : $$('[data-talk]').find(b => b.offsetParent); try { f?.focus(); } catch { }
+  },
+  stop() { for (const k in this.FILE) this.pod(k).pause(); },
+  init() {
+    $('#btnTalkClose').onclick = () => this.close(); $('#podPause').onclick = () => this.stop();
+    $('#talk').addEventListener('click', e => {
+      if (e.target.id === 'talk') return this.close();
+      const j = e.target.closest('[data-pod]'), r = e.target.closest('[data-res]');
+      if (j) this.play(j.dataset.pod, +j.dataset.t); else if (r) { const t = this.spots()[r.dataset.res] || 0; this.play(r.dataset.res, t); }
+    });
+    $('#btnTalkLink').onclick = e => {
+      const b = e.currentTarget, url = 'https://mikeiem.github.io/Lock-It-Down/#podcast', ok = () => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy a link to share'; }, 2500); };
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok, () => prompt('Copy this link:', url));
+    };
+    document.addEventListener('click', e => { const b = e.target.closest('[data-talk]'); if (b) { e.preventDefault(); this.open(b); } });
+    const hash = () => { if (location.hash === '#podcast') this.open(); };
+    addEventListener('hashchange', hash); hash();
+  }
+};
+
 // Identity / This Machine tabs (one panel's worth of room, so Identity doesn't need scrolling)
 const IdTabs = {
   cur: 'id',
@@ -4373,7 +4485,7 @@ function keys(e) {
   if (!Boot.gone) return;   // the first key only skips the intro
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape' && Speed.counting) { Speed.autoCancel = true; return; }
-  if (e.key === 'Escape') { if (Win.cur) Win.close(); else if ($('#fixes').classList.contains('show')) Fixes.close(); else if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
+  if (e.key === 'Escape') { if (Talk.shown()) Talk.close(); else if (Win.cur) Win.close(); else if ($('#fixes').classList.contains('show')) Fixes.close(); else if ($('#safety').classList.contains('show')) Settings.safety(false); else if ($('#dnsguide').classList.contains('show')) DnsGuide.close(); else if ($('#settings').classList.contains('show')) Settings.show(false); else if ($('#help').classList.contains('show')) toggleHelp(false); else if (tag === 'input' || tag === 'select') e.target.blur(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // holding a key down acts once
   const k = e.key;
   if ($('.overlay.show') && !($('#help').classList.contains('show') && /^[?h]$/i.test(k))) return;   // a window is open: keys don't act on the page behind it
@@ -4384,7 +4496,7 @@ function keys(e) {
     'g': () => Exposure.shieldsUp(), 'r': () => rescan(), 'i': () => IdTabs.toggle(), 'x': () => report(), 'l': () => { Library.show(Library.cat + 1); flash('#p-lib'); },
     '[': () => Protocols.show(Protocols.tab - 1), ']': () => Protocols.show(Protocols.tab + 1),
     't': () => { $('#inThreat').focus(); flash('#p-tools'); }, 'b': () => { $('#inBreach').focus(); flash('#p-tools'); },
-    'n': () => Win.open('next'), 'c': () => Win.open('scam'), 'e': () => Win.open('hour'),
+    'n': () => Win.open('next'), 'c': () => Win.open('scam'), 'e': () => Win.open('hour'), 'k': () => Talk.open(),
     'm': () => { $('#inEmail').focus(); flash('#p-tools'); },
     'a': () => Sound.toggle(), 'f': () => toggleFull(), 'v': () => Mode.set(Mode.cur === 'basic' ? 'advanced' : 'basic')
   }[k.length === 1 ? k.toLowerCase() : k];
@@ -4399,7 +4511,7 @@ function wire() {
   IdTabs.init();
   $('#btnShields').onclick = () => Exposure.shieldsUp();
   $('#btnReport').onclick = report; $('#btnFull').onclick = toggleFull; $('#btnSound').onclick = () => Sound.toggle();
-  Settings.init(); Win.init();
+  Settings.init(); Win.init(); Talk.init();
   $('#btnFixClose').onclick = () => Fixes.close(); $('#fixBody').onclick = e => Fixes.act(e);
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || navigator.standalone) $('#btnFull').hidden = true;   // already full screen from the Home Screen
   $('#btnDgClose').onclick = () => DnsGuide.close();
