@@ -1687,7 +1687,7 @@ Nets.unlearnRelay();
    parts = steps with several companies, skipped = steps you decided against, later = put off, known = warnings you know about */
 // The same number as the Windows and Mac apps, always shown with the date.
 // The date is this page's own; a letter behind it (…-23b) is for more than one change on a day and shows only in problem reports.
-const VERSION = '1.0.5', BUILT = '2026-12-30';
+const VERSION = '1.0.6', BUILT = '2026-12-30';
 const versionText = () => { const [y, m, d] = BUILT.split('-').map(x => parseInt(x)); return `Version ${VERSION} · ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`; };
 const Kept = {
   home: {},
