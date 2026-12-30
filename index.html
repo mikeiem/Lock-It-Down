@@ -98,7 +98,7 @@ h1{font:800 2.15rem/1 var(--sans);letter-spacing:.3em;background:linear-gradient
 kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;opacity:.7;border-radius:3px;margin-left:.4rem;text-transform:none}
 
 /* ---------- grid ---------- */
-#grid{display:grid;grid-template-columns:21fr 50fr 29fr;gap:.7rem;min-height:0}
+#grid{display:grid;grid-template-columns:minmax(0,21fr) minmax(0,50fr) minmax(0,29fr);gap:.7rem;min-height:0}
 .colA{display:grid;grid-template-rows:var(--idh,1.55fr) minmax(0,1fr);gap:.7rem;min-height:0}
 /* Identity and This Machine share the top of the left column: two tabs, one shows at a time.
    IdTabs.fit() makes the top row exactly as tall as Identity needs (so it never scrolls), and the
@@ -117,7 +117,7 @@ kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;op
 #idkv dd.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vpnchip{margin-top:.3rem;font:700 .83rem var(--mono);letter-spacing:.08em}
 .vpnchip small{font-weight:400;letter-spacing:0;color:var(--mu)}
-.colB{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.1fr 1.06fr .98fr;gap:.7rem;min-height:0}
+.colB{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1.1fr 1.06fr .98fr;gap:.7rem;min-height:0}
 .colD{display:grid;grid-template-rows:var(--idh,1.55fr) minmax(0,1fr);gap:.7rem;min-height:0}
 #p-tele{grid-column:1 / span 2}
 
@@ -226,7 +226,7 @@ kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;op
 .sig{font:700 1.05rem var(--mono);letter-spacing:.12em;color:var(--vi);text-shadow:0 0 .6rem rgba(180,140,255,.6)}
 
 /* ---------- telemetry ---------- */
-.tele{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:.6rem;padding:.6rem .9rem .7rem 1rem}
+.tele{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:.6rem;padding:.6rem .9rem .7rem 1rem}
 .chartbox{position:relative;min-height:0;min-width:0;border:1px solid var(--ln2);background:rgba(0,10,16,.55)}
 .chartbox canvas{position:absolute;inset:0;width:100%;height:100%}
 .radarside{display:flex;flex-direction:column;gap:.5rem;min-height:0;width:24rem}
@@ -241,10 +241,10 @@ kbd{font:700 .7rem var(--mono);border:1px solid currentColor;padding:0 .28rem;op
 .ctr{border:1px solid var(--ln2);padding:.32rem .6rem;background:rgba(60,242,255,.04)}
 .ctr label{display:block;font:700 .74rem var(--mono);letter-spacing:.1em;color:var(--mu)}
 .ctr b{font:700 1.4rem var(--mono);color:#fff}
-select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:1px solid var(--ln);padding:.28rem .35rem;cursor:pointer}
+select.sel{font:600 .8rem var(--mono);color:var(--cy);-webkit-appearance:none;appearance:none;background:#041219 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%233cf2ff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right .45rem center/.65rem;border:1px solid var(--ln);border-radius:0;padding:.28rem 1.5rem .28rem .45rem;cursor:pointer}
 
 /* ---------- speed ---------- */
-.speed{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:.5rem .8rem;padding:.6rem .9rem .75rem 1rem}
+.speed{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:.5rem .8rem;padding:.6rem .9rem .75rem 1rem}
 .gauge{position:relative;container-type:inline-size;aspect-ratio:1/1;height:100%;max-width:100%}
 .gwrap{min-height:0;height:100%;display:flex;justify-content:center;align-items:center}
 .gauge svg{width:100%;height:100%;overflow:visible}
@@ -264,7 +264,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
 .grade label{font:700 .7rem var(--mono);letter-spacing:.08em;color:var(--mu);text-align:center}
 .plan{display:flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--mu)}
 .plan.auto{gap:.3rem;cursor:pointer;white-space:nowrap}.plan.auto input{width:auto;accent-color:var(--cy)}
-.plan input{width:5.5rem;font:600 .88rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
+.plan input{width:6.8rem;font:600 .88rem var(--mono);color:#fff;background:#041219;border:1px solid var(--ln);padding:.25rem .4rem}
 .hist{display:flex;align-items:flex-end;gap:3px;height:3.2rem;border-bottom:1px solid var(--ln2)}
 .hist div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%;min-width:0}
 .hist i{flex:1;background:var(--cy);box-shadow:0 0 .4rem var(--cy);min-height:2px}
@@ -519,6 +519,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
 }
 @media (max-width:700px){
   .ph h2{white-space:normal}
+  #bMust .brouter{flex-wrap:wrap;white-space:normal}
 }
 .ovbox a.btn{display:inline-block}   /* a link button in a sentence gets its own height, so it can't cover the text */
 @media (max-width:1599px){.ovbox p .btn.small{margin:.15rem 0}}
@@ -535,7 +536,7 @@ select.sel{font:600 .8rem var(--mono);color:var(--cy);background:#041219;border:
   .btn.small{padding:.5rem .7rem}
   .hex{width:2rem;height:2.1rem}
   .lc{padding:.4rem .6rem}
-  select.sel{padding:.45rem .4rem}
+  select.sel{padding:.45rem 1.5rem .45rem .5rem}
   .pt1{padding:.15rem 0}
   li.bi .hex{width:2.5rem;height:2.6rem}
   .bhowbtn{min-height:44px}
@@ -599,6 +600,8 @@ html.basic #basic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1f
 .blist{list-style:none;display:flex;flex-direction:column;gap:.55rem}
 .bi{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem .7rem;background:rgba(60,242,255,.035);border:1px solid var(--ln2)}
 .bi .hex{flex:none;width:1.9rem;height:2rem}
+.bi>div{flex:1;min-width:0;overflow-wrap:break-word}   /* long words and buttons wrap instead of running off a small phone */
+.bi .btn,.ovbox .btn,.habits .btn,#bNext .btn{white-space:normal;max-width:100%}
 .bi b{font-size:1.02rem;color:#fff;line-height:1.35}
 .bi .bplain{font-size:.96rem;color:var(--mu);line-height:1.5;margin-top:.2rem}
 .bi .bev{font-size:.93rem;margin-top:.25rem}
@@ -1228,7 +1231,7 @@ try { if (JSON.parse(localStorage.getItem('lockitdown.bigText')) === true) docum
         <dt>Google and Apple</dt><dd>timing only, to see how quickly your internet answers. Google also helps with the VPN leak check and lists the newest Chrome version (Mozilla does that for Firefox)</dd>
         <dt>ipify and ipwho.is</dt><dd>tell you your public address, provider and rough city (ip.sb and ipinfo.io are backups)</dd>
         <dt>Shodan</dt><dd>a well-known security search engine. It's asked what it already has on file about your address; this doesn't start a scan</dd>
-        <dt>malware.testcategory.com</dt><dd>Cloudflare's harmless test address. It holds no malware; it only shows whether bad sites are blocked for you</dd>
+        <dt>malware.testcategory.com<br>www.testcategory.com</dt><dd>Cloudflare's harmless test addresses. They hold no malware; they only show whether bad sites are blocked for you</dd>
         <dt>A Google ad address</dt><dd>only to see whether your ad blocker stops it. The ad code is never run and no ad is shown</dd>
       </dl>
 
@@ -1379,6 +1382,8 @@ async function fetchT(url, opts = {}, ms = 6000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
   try { return await fetch(url, { cache: 'no-store', ...opts, signal: c.signal }); } finally { clearTimeout(t); }
 }
+// why a lookup got no answer, in plain words (browsers only say "Failed to fetch" or "Load failed")
+const whyNot = e => e?.name === 'AbortError' ? 'the service took too long to answer' : e instanceof TypeError ? "couldn't reach the service" : e?.message || String(e);
 const GLYPHS = '⏃⏚☊⎅⟒⎎☌⊑⟟⟊☍⌰⋔⋏⍜⌿⍾⍀⌇⏁⎍⎐⍙⌖⊬⋉';
 const glyphs = n => Array.from({ length: n }, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
 $$('.glyph').forEach(e => e.textContent = glyphs(+e.dataset.n || 6));
@@ -1820,19 +1825,21 @@ const Identity = {
    malware.testcategory.com is Cloudflare's test address: Cloudflare for Families (1.1.1.2)
    and Quad9 (9.9.9.9) refuse to look it up, plain DNS (1.1.1.1, 8.8.8.8, most providers)
    finds it. So if it loads, nothing is filtering. Checked only when a normal site loads,
-   so being offline never reads as "filtered". With a VPN on, the VPN's DNS is what's tested. */
+   so being offline never reads as "filtered"; and
+   "blocked" needs its harmless sister www.testcategory.com (same servers) to load, so a server that's down doesn't either. With a VPN on, the VPN's DNS is what's tested. */
 const DnsCheck = {
-  state: null, busy: false,   // null = not known yet, true = filtered, false = not filtered
+  state: null, busy: false, unsure: false,   // null = not known yet, true = filtered, false = not filtered; unsure = the last test gave no answer
   async run() {
     if (this.busy) return; this.busy = true;
     try {
       const loads = u => fetchT(u, { mode: 'no-cors', cache: 'no-store' }, 7000).then(() => true, () => false);
+      this.unsure = true;   // until this test has an answer
       if (!await loads('https://www.cloudflare.com/cdn-cgi/trace?r=' + rnd())) return;   // offline: can't tell
       const bad = () => loads('https://malware.testcategory.com/?r=' + rnd());
       let filtered = !await bad();
       // one lost request isn't proof of a filter: it must fail twice, with the internet still working after
-      if (filtered) { await sleep(1200); filtered = !await bad(); if (filtered && !await loads('https://www.cloudflare.com/cdn-cgi/trace?r=' + rnd())) return; }
-      const prev = this.state, prevVpn = this.vpn; this.state = filtered; this.at = Date.now();
+      if (filtered) { await sleep(1200); filtered = !await bad(); if (filtered && !await loads('https://www.testcategory.com/?r=' + rnd())) return; }
+      const prev = this.state, prevVpn = this.vpn; this.state = filtered; this.unsure = false; this.at = Date.now();
       Identity.render();   // also notes whether a VPN is on (this.vpn)
       const vpn = this.vpn;
       const relay = !!S.relay;
@@ -1856,7 +1863,7 @@ const DnsCheck = {
   VPN_FIX: "Your VPN uses its own DNS, which skips your router's filter. Turn on the VPN app's own malware blocking — ExpressVPN: Add-ons → Advanced Protection → Block malicious sites · NordVPN: shield icon → Threat Protection · Surfshark: Settings → VPN settings → CleanWeb · Proton VPN: NetShield → Block malware · Mullvad: Settings → VPN settings → DNS content blockers → Malware · PIA: MACE · CyberGhost: Block content · Windscribe: R.O.B.E.R.T. → Malware. Or set its custom DNS to 1.1.1.2 and 1.0.0.2. Then reload this page" + ORR + " to test again.",
   row(onVpn) {
     this.vpn = !!onVpn;
-    if (this.state === null) return '<span class="mu">checking…</span>';
+    if (this.state === null) return `<span class="mu">${this.unsure && !this.busy ? "couldn't test it · tries again by itself" : 'checking…'}</span>`;
     if (this.state) return `${lv('ok', 'malware filter on')} <small>test site blocked${S.relay ? ' · with Private Relay on' : onVpn ? ' · through your VPN' : ''}</small>`;
     if (!onVpn) return `${lv('warn', 'NO MALWARE FILTER')} <a href="#" data-fixdns>how to fix ›</a>`;
     return `${lv('warn', 'NONE')} <small>${S.relay ? 'in Private Relay' : "in your VPN's DNS"}</small> <a href="#" data-fixdns>${this.showFix ? 'hide ‹' : 'how to fix ›'}</a>` +
@@ -2054,7 +2061,7 @@ const Exposure = {
       if (S.shodan && this.goodIp === ip) return;   // same address: the last answer still stands
       S.shodan = null; Alerts.set('exposure', null); ports.innerHTML = vul.innerHTML = '';
       v.innerHTML = '<span class="orb mu"></span><span class="mu">SCAN SERVICE UNREACHABLE</span>';
-      note.textContent = 'Shodan did not answer (' + e.message + '). Use the ShieldsUP! probe below.';
+      note.textContent = 'Shodan did not answer (' + whyNot(e) + '). Use the ShieldsUP! probe below.';
       Score.update(); return;
     }
     this.goodIp = ip; this.goodAt = Date.now();
@@ -2739,7 +2746,7 @@ const Speed = {
       Sound.good();
       this.renderSummary(); this.renderHistory(); Score.update();
     } catch (e) {
-      this.phase('ABORTED'); Log.add('Speed test failed: ' + esc(e.message || e), 'bad');
+      this.phase('ABORTED'); Log.add('Speed test failed: ' + esc(whyNot(e)), 'bad');
     } finally {
       this.running = false; Monitor.held = false; $('#btnSpeed').disabled = false;
     }
@@ -3199,7 +3206,8 @@ const DnsGuide = {
     $('#dgRes').innerHTML = '<span class="mu">Testing…</span>';
     DnsCheck.busy = false; await DnsCheck.run();
     const vpn = S.vpn === true;
-    this.result = DnsCheck.state === true ? lv('ok', '<b>It works.</b> The test address for bad sites is now blocked. A filter like this stops many bad sites, not all of them.') + (vpn ? ' <small>(through your VPN)</small>' : '')
+    this.result = DnsCheck.unsure ? '<span class="mu">Couldn\'t test it just now. Is the internet working? Wait a minute and test again.</span>'
+      : DnsCheck.state === true ? lv('ok', '<b>It works.</b> The test address for bad sites is now blocked. A filter like this stops many bad sites, not all of them.') + (vpn ? ' <small>(through your VPN)</small>' : '')
       : DnsCheck.state === false ? lv('warn', S.relay ? "Not blocked, but iCloud Private Relay is on, so this may not have tested the router. Turn the relay off and test again." : vpn ? "Not blocked — but your VPN is on, so this tested the VPN's DNS, not the router. Turn the VPN off and test again."
                                                   : 'Not blocked yet.') + (vpn ? '' : ' <small>Devices remember old answers for a few minutes: turn Wi-Fi off and on (or wait 5 minutes) and test again. Still no? Check both DNS boxes were saved.</small>')
       : '<span class="mu">Couldn\'t test: is the internet working?</span>';
@@ -3479,7 +3487,7 @@ const Threat = {
       else { const ip = (plain.Answer || []).filter(a => a.type === 1).map(a => a.data)[0]; msg = `<b class="ok">✓ ${esc(host)} is not on Cloudflare's threat list</b>${ip ? ` <span class="mu">(${esc(ip)})</span>` : ''}. That's good, not a guarantee — brand-new scam sites appear daily. Double-check: ${vt}`; }
       if (/(^|\.)xn--/.test(host)) msg += ' <b class="warn">! This name uses special letters.</b> Scammers use look-alike letters to copy a known site: if you expected a normal English name, don\'t open it.';
       out.innerHTML = msg;
-    } catch (e) { if (n0 === this.n) out.innerHTML = lv('warn', `Scan failed: ${esc(e.message || e)} — try again in a moment.`); }
+    } catch (e) { if (n0 === this.n) out.innerHTML = lv('warn', `Scan failed: ${esc(whyNot(e))} — try again in a moment.`); }
   }
 };
 const COMMON = ['password', '123456', 'qwerty', 'letmein', 'welcome', 'admin', 'iloveyou', 'monkey', 'dragon', 'football', 'baseball', 'sunshine', 'princess', 'abc123', 'master', 'shadow', 'superman', 'trustno1', 'login', 'starwars', 'hello', 'freedom', 'whatever', 'qazwsx', 'password1'];
@@ -3520,7 +3528,7 @@ const Breach = {
       out.innerHTML = (n
         ? `<b class="crit">⚠ PWNED — seen ${n.toLocaleString()} time${n > 1 ? 's' : ''} in data breaches.</b> Criminals try these first, however strong it looks. Stop using it everywhere.`
         : `<b class="ok">✓ Not found in any known breach.</b> ${lv(s.cls, 'Strength: ' + s.label)} <span class="mu">— a fast offline attack would crack it ${s.t}.</span>`);
-    } catch (e) { if (n0 !== this.n) return; out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)} — try again in a moment.`); }
+    } catch (e) { if (n0 !== this.n) return; out.innerHTML = lv('warn', `Check failed: ${esc(whyNot(e))} — try again in a moment.`); }
     if ($('#inBreach').value === pw) { $('#inBreach').value = ''; $('#inBreach').type = 'password'; this.meter(''); }   // not if the next one is already being typed
   }
 };
@@ -3558,7 +3566,7 @@ const EmailCheck = {
         + ` Details &amp; alerts: ${hibp} <span class="mu">(clicking it copies your address, ready to paste there)</span>`;
       Log.add(`Email breach check: found in <b>${names.length}</b> known breach${names.length > 1 ? 'es' : ''}.`, 'warn');
     } catch (e) {
-      out.innerHTML = lv('warn', `Check failed: ${esc(e.message || e)}. You can search directly at `) + hibp;
+      out.innerHTML = lv('warn', `Check failed: ${esc(whyNot(e))}. You can search directly at `) + hibp;
     }
   }
 };
@@ -4838,7 +4846,7 @@ const Basic = {
                         : row('This browser', 'ok', `${esc(S.machine.browser || 'Browser')} up to date · ${esc(S.machine.os)}`, pcWhen);
     }
     const dnsWhen = DnsCheck.at ? `Tested ${when(DnsCheck.at)} · again every 10 minutes` : '';
-    const dns = DnsCheck.state === null ? row('Scam filter', 'pend', 'Testing…')
+    const dns = DnsCheck.state === null ? DnsCheck.unsure && !DnsCheck.busy ? row('Scam filter', 'unk', "Couldn't test it just now", 'The page tries again by itself') : row('Scam filter', 'pend', 'Testing…')
       : DnsCheck.state ? row('Scam filter', 'ok', `A test address for bad sites was blocked${S.relay ? ' (with Private Relay on)' : DnsCheck.vpn ? ' (through your VPN)' : ''}`, dnsWhen)
       : Known.has('dns') ? row('Scam filter', 'off', "Scam and malware sites aren't blocked · you turned this warning off", dnsWhen)
       : row('Scam filter', 'warn', `Scam and malware sites aren't blocked${S.relay ? ' by iCloud Private Relay' : DnsCheck.vpn ? ' through your VPN' : ''} · see the top of the page`, dnsWhen);
